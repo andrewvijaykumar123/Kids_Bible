@@ -1,0 +1,56 @@
+{
+  "status": "ok",
+  "deployment": {
+    "id": "dpl_CHoBotdanrQXMa5FgcaDVftyyZtb",
+    "url": "https://kids-bible-8clfrmg6e-andrew-vijay-kumar-s-s-projects.vercel.app",
+    "productionUrl": "https://kids-bible-eight.vercel.app",
+    "inspectorUrl": "https://vercel.com/andrew-vijay-kumar-s-s-projects/kids-bible/CHoBotdanrQXMa5FgcaDVftyyZtb",
+    "readyState": "READY",
+    "target": "production",
+    "environment": "production",
+    "deploymentApiUrl": "https://api.vercel.com/v13/deployments/dpl_CHoBotdanrQXMa5FgcaDVftyyZtb",
+    "buildMachine": {
+      "cores": 2,
+      "memory": 8192,
+      "machine": "basic",
+      "selectionType": "fixed",
+      "selectionSource": "plan-default"
+    },
+    "deploymentProtection": [
+      "vercel_authentication"
+    ]
+  },
+  "stages": [
+    {
+      "name": "uploading",
+      "durationMs": 3572
+    },
+    {
+      "name": "queued",
+      "durationMs": 1198
+    },
+    {
+      "name": "building",
+      "durationMs": 32601
+    },
+    {
+      "name": "aliasing",
+      "durationMs": 2
+    }
+  ],
+  "message": "Deployment kids-bible-8clfrmg6e-andrew-vijay-kumar-s-s-projects.vercel.app ready. Production URL: https://kids-bible-eight.vercel.app",
+  "next": [
+    {
+      "command": "vercel git connect --non-interactive",
+      "when": "Automatically deploy changes on every push"
+    },
+    {
+      "command": "vercel curl https://kids-bible-eight.vercel.app",
+      "when": "Verify deployment, including when Deployment Protection is enabled"
+    },
+    {
+      "command": "vercel inspect kids-bible-8clfrmg6e-andrew-vijay-kumar-s-s-projects.vercel.app --non-interactive",
+      "when": "Inspect deployment"
+    }
+  ]
+}

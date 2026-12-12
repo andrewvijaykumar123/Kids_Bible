@@ -2,6 +2,8 @@
 
 **With you, always.**
 
+[Live application](https://kids-bible-eight.vercel.app) · [Quality gate](https://github.com/andrewvijaykumar123/Kids_Bible/actions/workflows/quality.yml)
+
 An age-adaptive, Christ-centred Bible companion for young people aged 3–18. The app combines illustrated Scripture stories, speech narration, reflective activities, age-shaped real-life guidance, a parent space, and installable offline support.
 
 This repository contains a deployable MVP.
@@ -40,6 +42,8 @@ The pilot requires no database, accounts, analytics, or AI key and remains usefu
 npm ci
 npm run dev
 ```
+
+Node.js 24 is the pinned runtime for development, CI, and Vercel (`.nvmrc`).
 
 Open `http://localhost:3000`.
 

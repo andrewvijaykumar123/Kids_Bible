@@ -1,0 +1,29 @@
+> [debug] [2026-12-12T08:17:27.169Z] Found config in file "D:\Projects\Kids Bible\Kids Bible\vercel.json"
+Vercel CLI 69.1.0
+> [debug] [2026-12-12T08:17:27.187Z] Agent/TTY/nonInteractive: isAgent=false agentName=none stdin.isTTY=undefined --non-interactive=false explicitFalse=false => nonInteractive=false
+> [debug] [2026-12-12T08:17:27.188Z] user supplied known subcommand: "login"
+> [debug] [2026-12-12T08:17:28.489Z] Device Authorization response: HTTP 200
+> 
+  Visit https://vercel.com/oauth/device?user_code=NCMR-DFLH
+
+> [debug] [2026-12-12T08:17:28.515Z] Spinner invoked (Waiting for authentication...) with a 300ms delay
+> [debug] [2026-12-12T08:17:28.781Z] Device Access Token response: HTTP 400
+> [debug] [2026-12-12T08:17:34.277Z] Device Access Token response: HTTP 400
+> [debug] [2026-12-12T08:17:39.732Z] Device Access Token response: HTTP 400
+> [debug] [2026-12-12T08:17:45.534Z] Device Access Token response: HTTP 400
+> [debug] [2026-12-12T08:17:50.915Z] Device Access Token response: HTTP 400
+> [debug] [2026-12-12T08:17:56.359Z] Device Access Token response: HTTP 400
+> [debug] [2026-12-12T08:18:02.280Z] Device Access Token response: HTTP 400
+> [debug] [2026-12-12T08:18:07.912Z] Device Access Token response: HTTP 400
+> [debug] [2026-12-12T08:18:13.334Z] Device Access Token response: HTTP 200
+[2K[1A[2K[G> [debug] [2026-12-12T08:18:13.336Z] Valid access token, skipping token refresh.
+> [debug] [2026-12-12T08:18:13.337Z] #1 → GET https://api.vercel.com/v2/user
+> [debug] [2026-12-12T08:18:13.694Z] #1 ← 200 OK: bom1:bom1:sfo1::7svcv-1797063493382-a3680de15586 [357ms]
+> [debug] [2026-12-12T08:18:13.696Z] The saved login is not the login of this run, so its details were not saved.
+> [debug] [2026-12-12T08:18:13.706Z] Saved credentials in "~\AppData\Roaming\com.vercel.cli\Data"
+
+✓ Logged in as andrewvijaykumar123-2065
+> [debug] [2026-12-12T08:18:13.891Z] Vercel CLI 69.1.0
+
+> [debug] [2026-12-12T08:18:14.539Z] Telemetry event tracked
+> [debug] [2026-12-12T08:18:14.561Z] Telemetry subprocess exited with code 0
