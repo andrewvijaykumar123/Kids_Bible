@@ -374,11 +374,14 @@
   .testament-toggle button { flex: 1; }
   .book-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .book-tile { min-height: 70px; }
+  /* Long book names (Deuteronomy, Song of Solomon) should wrap instead of
+     truncating on a phone. */
+  .book-tile-body strong { white-space: normal; line-height: 1.25; text-overflow: clip; overflow-wrap: anywhere; }
   .bible-grown-up-note { grid-template-columns: 1fr; gap: 0.55rem; }
   .bible-grown-up-icon { justify-self: start; }
 
   .bible-reader-hero { flex-direction: column; padding: 1.1rem; border-radius: 22px; }
-  .bible-reader-hero h1 { font-size: 2.8rem; }
+  .bible-reader-hero h1 { font-size: clamp(2.2rem, 11vw, 2.8rem); }
   .bible-reader-tools { width: 100%; }
   .bible-reader-tools .button { width: 100%; }
   .bible-chapter-strip { top: 74px; top: calc(env(safe-area-inset-top) + 4.625rem); grid-template-columns: auto 1fr auto; padding: 0.35rem; }
@@ -403,4 +406,3 @@
   .bible-guidance-icon { display: none; }
   .bible-guidance-question { grid-column: 1; }
 }
-
