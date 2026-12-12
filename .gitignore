@@ -27,6 +27,14 @@ npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
 .pnpm-debug.log*
+*.log
+
+# local deployment/auth artifacts
+.vercel-deploy*
+.vercel-login*
+.gh-auth*
+.github-push*
+.tools/
 
 # env files
 .env*
