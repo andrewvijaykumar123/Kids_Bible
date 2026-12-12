@@ -32,7 +32,7 @@ export const aiRequestSchema = z.discriminatedUnion("feature", [
   }),
   z.object({
     feature: z.literal("companion_followup"),
-    ageId: z.enum(["16-18"]),
+    ageId: ageIdSchema,
     topicId: z.string().min(2).max(40),
     question: z.string().trim().min(2).max(240),
   }),
@@ -113,4 +113,3 @@ export interface AiWorkerContext {
   glossaryTerm?: string;
   glossaryDefinition?: string;
 }
-
