@@ -3,6 +3,7 @@
 import { Sparkles } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { AiLoading, AiResponseView } from "@/components/ai/ai-response";
+import { useAiEnabled } from "@/components/ai/use-ai-enabled";
 import type { AgeId } from "@/content/types";
 import { requestAi } from "@/lib/ai/client";
 import type { AiApiResponse } from "@/lib/ai/contracts";
@@ -25,10 +26,11 @@ export function AiWordHelp({
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(false);
   const controller = useRef<AbortController | null>(null);
+  const aiEnabled = useAiEnabled("helpers", AI_HELPERS_ENABLED);
 
   useEffect(() => () => controller.current?.abort(), []);
 
-  if (!AI_HELPERS_ENABLED) return null;
+  if (!aiEnabled) return null;
 
   const run = async () => {
     controller.current?.abort();
@@ -64,7 +66,12 @@ export function AiWordHelp({
         <Sparkles size={14} /> Explain in this verse
       </button>
       {loading && <AiLoading label="Connecting the word to this verse…" />}
-      {error && <p className="ai-inline-error">The word helper did not connect. The definition above still helps.</p>}
+      {error && (
+        <p className="ai-inline-error" role="alert">
+          The word helper did not connect. The definition above still helps.
+          <button className="text-button" type="button" onClick={run}>Try again</button>
+        </p>
+      )}
       {result && <AiResponseView response={result} onRetry={run} />}
     </div>
   );

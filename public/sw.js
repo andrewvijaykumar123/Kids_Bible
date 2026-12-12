@@ -1,4 +1,4 @@
-const VERSION = "kids-bible-v3";
+const VERSION = "kids-bible-v4";
 const SHELL_CACHE = `${VERSION}-shell`;
 const PAGES_CACHE = `${VERSION}-pages`;
 const ASSETS_CACHE = `${VERSION}-assets`;
@@ -19,9 +19,12 @@ const SHELL = [
 
 self.addEventListener("install", (event) => {
   event.waitUntil(
-    caches.open(SHELL_CACHE).then((cache) =>
-      Promise.allSettled(SHELL.map((path) => cache.add(new Request(path, { cache: "reload" })))),
-    ),
+    caches
+      .open(SHELL_CACHE)
+      .then((cache) =>
+        Promise.allSettled(SHELL.map((path) => cache.add(new Request(path, { cache: "reload" })))),
+      )
+      .then(() => self.skipWaiting()),
   );
 });
 
@@ -46,7 +49,7 @@ self.addEventListener("message", (event) => {
 
 async function fetchWithTimeout(request) {
   const controller = new AbortController();
-  const timeout = setTimeout(() => controller.abort(), 4500);
+  const timeout = setTimeout(() => controller.abort(), 8000);
   try {
     return await fetch(request, { signal: controller.signal });
   } finally {

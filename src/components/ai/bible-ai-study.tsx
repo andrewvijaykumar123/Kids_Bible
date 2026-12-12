@@ -3,6 +3,7 @@
 import { Sparkles } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { AiLoading, AiResponseView } from "@/components/ai/ai-response";
+import { useAiEnabled } from "@/components/ai/use-ai-enabled";
 import type { BibleBook } from "@/content/bible/books";
 import type { AgeId, ReadingTier } from "@/content/types";
 import { requestAi } from "@/lib/ai/client";
@@ -29,10 +30,11 @@ export function BibleAiStudy({
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(false);
   const controller = useRef<AbortController | null>(null);
+  const aiEnabled = useAiEnabled("helpers", AI_HELPERS_ENABLED);
 
   useEffect(() => () => controller.current?.abort(), []);
 
-  if (!AI_HELPERS_ENABLED) return null;
+  if (!aiEnabled) return null;
 
   const run = async (focus: PassageFocus) => {
     controller.current?.abort();

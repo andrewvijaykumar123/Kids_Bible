@@ -3,6 +3,7 @@
 import { Sparkles } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { AiLoading, AiResponseView } from "@/components/ai/ai-response";
+import { useAiEnabled } from "@/components/ai/use-ai-enabled";
 import type { AgeId } from "@/content/types";
 import { requestAi } from "@/lib/ai/client";
 import type { AiApiResponse } from "@/lib/ai/contracts";
@@ -19,10 +20,11 @@ export function AiStoryWonder({
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(false);
   const controller = useRef<AbortController | null>(null);
+  const aiEnabled = useAiEnabled("helpers", AI_HELPERS_ENABLED);
 
   useEffect(() => () => controller.current?.abort(), []);
 
-  if (!AI_HELPERS_ENABLED) return null;
+  if (!aiEnabled) return null;
 
   const run = async () => {
     controller.current?.abort();
@@ -51,7 +53,12 @@ export function AiStoryWonder({
         <Sparkles size={16} /> Give me another wonder
       </button>
       {loading && <AiLoading label="Listening for another wonder…" />}
-      {error && <p className="ai-inline-error">The wonder helper did not connect. The question above is still yours to keep.</p>}
+      {error && (
+        <p className="ai-inline-error" role="alert">
+          The wonder helper did not connect. The question above is still yours to keep.
+          <button className="text-button" type="button" onClick={run}>Try again</button>
+        </p>
+      )}
       {result && <AiResponseView response={result} onRetry={run} />}
     </div>
   );

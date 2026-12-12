@@ -65,24 +65,24 @@
 
 .search-box input { width: 100%; min-height: 44px; border: 0; outline: 0; color: var(--ink); background: transparent; font-size: 0.8rem; }
 .search-box input::placeholder { color: #8c999a; }
-.filter-chips { display: flex; gap: 0.35rem; overflow-x: auto; scrollbar-width: none; }
+.filter-chips { display: flex; gap: 0.35rem; overflow-x: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch; scroll-padding-inline: 0.15rem; }
 .filter-chips::-webkit-scrollbar { display: none; }
 
 .filter-chip {
   min-width: 44px;
   min-height: 44px;
   padding: 0.42rem 0.7rem;
-  border: 1px solid transparent;
+  border: 1px solid var(--line);
   border-radius: 999px;
   color: var(--ink-soft);
-  background: transparent;
+  background: rgba(255, 253, 248, 0.62);
   font-size: 0.69rem;
   font-weight: 750;
   white-space: nowrap;
   cursor: pointer;
 }
 
-.filter-chip:hover { background: rgba(237, 226, 207, 0.45); }
+.filter-chip:hover { background: rgba(237, 226, 207, 0.7); }
 .filter-chip.is-active { color: var(--white); border-color: var(--ink); background: var(--ink); }
 
 .save-filter {
