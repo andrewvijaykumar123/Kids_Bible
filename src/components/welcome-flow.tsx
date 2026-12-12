@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { Brand } from "@/components/brand";
+import { ProductSignature } from "@/components/product-signature";
 import { useProfile } from "@/components/profile-provider";
 import { AGE_BANDS, DEFAULT_AGE, isAgeId } from "@/content/ages";
 import type { AgeId } from "@/content/types";
@@ -142,6 +143,7 @@ export function WelcomeFlow({ initialAge }: { initialAge?: string }) {
           )}
         </section>
       </div>
+      <ProductSignature />
     </main>
   );
 }

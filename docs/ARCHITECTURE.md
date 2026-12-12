@@ -95,7 +95,7 @@ See [AI.md](AI.md) for model selection, quota math, deployment, rotation, and pr
 - Deletes caches from older version prefixes during activation.
 - Requests immediate activation through a controlled `SKIP_WAITING` message.
 
-The cache version (`kids-bible-v6`) must be incremented when the cache contract or bundled Bible data changes. The service worker is served with `no-store` so clients can discover updates promptly.
+The cache version (`kids-bible-v7`) must be incremented when the cache contract or bundled Bible data changes. The service worker is served with `no-store` so clients can discover updates promptly.
 
 ## Security
 

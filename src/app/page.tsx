@@ -3,6 +3,7 @@ import Link from "next/link";
 import { Brand } from "@/components/brand";
 import { LandingHero } from "@/components/landing/hero";
 import { AgeSection, StoriesSection } from "@/components/landing/ages-stories";
+import { ProductSignature } from "@/components/product-signature";
 import {
   CompanionSection,
   TrustSection,
@@ -42,6 +43,7 @@ export default function LandingPage() {
           <Link href="/offline">Offline help</Link>
         </div>
         <small>© {new Date().getFullYear()} Kids Bible. Made with care for curious hearts.</small>
+        <ProductSignature />
       </footer>
     </div>
   );

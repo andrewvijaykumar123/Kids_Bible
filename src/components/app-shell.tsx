@@ -13,6 +13,7 @@ import { usePathname } from "next/navigation";
 import { useEffect, type ReactNode } from "react";
 import { Brand } from "@/components/brand";
 import { PageTransition } from "@/components/motion";
+import { ProductSignature } from "@/components/product-signature";
 import { useProfile } from "@/components/profile-provider";
 import { getAgeBand } from "@/content/ages";
 import { cn } from "@/lib/utils";
@@ -100,6 +101,7 @@ export function AppShell({ children }: { children: ReactNode }) {
 
       <main className="app-main" id="main-content">
         <PageTransition>{children}</PageTransition>
+        <ProductSignature />
       </main>
 
       <nav className="bottom-nav" aria-label="Main navigation">
@@ -145,6 +147,7 @@ function ProfileGate() {
         <Link className="quiet-link" href="/">
           Back to home
         </Link>
+        <ProductSignature />
       </div>
     </main>
   );

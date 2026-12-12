@@ -1,0 +1,57 @@
+.product-signature {
+  display: flex;
+  width: 100%;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35rem;
+  margin: 1.6rem auto 0;
+  padding-top: 1rem;
+  border-top: 1px solid var(--line);
+  color: var(--ink-soft);
+  font-size: 0.64rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  line-height: 1.5;
+  text-align: center;
+}
+
+.product-signature .signature-product {
+  color: var(--ink);
+  font-family: var(--font-display);
+  font-size: 0.76rem;
+  font-weight: 600;
+}
+
+.product-signature strong {
+  color: var(--ink);
+  font-weight: 900;
+}
+
+.site-footer .product-signature {
+  grid-column: 1 / -1;
+  margin-top: 0.9rem;
+  padding-top: 0.9rem;
+}
+
+.welcome-shell > .product-signature,
+.offline-shell > .product-signature,
+.not-found-shell > .product-signature {
+  width: min(100%, 1100px);
+}
+
+.offline-shell > .product-signature,
+.not-found-shell > .product-signature {
+  margin-top: 2rem;
+}
+
+.profile-gate-card .product-signature {
+  margin-top: 1.4rem;
+  border-top-color: rgba(255, 255, 255, 0.14);
+  color: rgba(255, 253, 247, 0.55);
+}
+
+.profile-gate-card .product-signature .signature-product,
+.profile-gate-card .product-signature strong {
+  color: var(--white);
+}

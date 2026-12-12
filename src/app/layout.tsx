@@ -19,6 +19,9 @@ export const metadata: Metadata = {
   description:
     "An age-adaptive Bible companion for ages 3–18: the complete Bible, beautiful stories, honest questions, and a next step grounded in Scripture.",
   applicationName: "Kids Bible",
+  authors: [{ name: "Cornerstone Tech" }],
+  creator: "Cornerstone Tech",
+  publisher: "Cornerstone Tech",
   manifest: "/manifest.webmanifest",
   formatDetection: { telephone: false, address: false, email: false },
   icons: {
