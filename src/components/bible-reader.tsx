@@ -46,6 +46,7 @@ import {
   type BibleBookData,
   type BibleChapter,
 } from "@/lib/bible";
+import { loadSimpleBibleChapter, SIMPLE_BIBLE_TRANSLATION } from "@/lib/bible-simple";
 import { cn } from "@/lib/utils";
 
 function subscribeToNothing(): () => void {
@@ -73,6 +74,15 @@ export function BibleReader({ book }: { book: BibleBook }) {
   const [speaking, setSpeaking] = useState(false);
   const [paused, setPaused] = useState(false);
   const [activeVerse, setActiveVerse] = useState<number | null>(null);
+  const [simpleChapter, setSimpleChapter] = useState<{
+    bookSlug: string;
+    chapter: number;
+    data: BibleChapter;
+  } | null>(null);
+  const [simpleError, setSimpleError] = useState<{
+    bookSlug: string;
+    chapter: number;
+  } | null>(null);
   const speechRun = useRef(0);
   const voiceReady = useSyncExternalStore(
     subscribeToNothing,
@@ -137,11 +147,49 @@ export function BibleReader({ book }: { book: BibleBook }) {
     if (voiceReady) window.speechSynthesis.getVoices();
   }, [voiceReady]);
 
+  const profileAgeId = profile?.ageId;
+  const simpleReading = profileAgeId
+    ? getAgeBand(profileAgeId).readingTier !== "older"
+    : false;
+
+  useEffect(() => {
+    if (!profileAgeId || !simpleReading) return;
+
+    let active = true;
+    const controller = new AbortController();
+
+    loadSimpleBibleChapter(book.slug, chapter, controller.signal)
+      .then((data) => {
+        if (!active) return;
+        setSimpleChapter({ bookSlug: book.slug, chapter, data });
+      })
+      .catch((reason: unknown) => {
+        if (!active) return;
+        if (reason instanceof DOMException && reason.name === "AbortError") return;
+        setSimpleError({ bookSlug: book.slug, chapter });
+      });
+
+    return () => {
+      active = false;
+      controller.abort();
+    };
+  }, [book.slug, chapter, profileAgeId, simpleReading, reloadToken]);
+
   const chapterData: BibleChapter | undefined = bookData
     ? getChapter(bookData, chapter)
     : undefined;
+  const simpleMatch =
+    simpleChapter?.bookSlug === book.slug && simpleChapter.chapter === chapter
+      ? simpleChapter.data
+      : null;
+  const simpleFailed =
+    simpleError?.bookSlug === book.slug && simpleError.chapter === chapter;
+  const displayChapter = simpleReading && simpleMatch ? simpleMatch : chapterData;
   const error = loadError?.slug === book.slug ? loadError.message : null;
-  const loading = !error && bookData?.slug !== book.slug;
+  const loading =
+    !error &&
+    (bookData?.slug !== book.slug ||
+      (simpleReading && !simpleMatch && !simpleFailed));
 
   useEffect(() => {
     if (!chapterData || !ready || !profile) return;
@@ -170,17 +218,17 @@ export function BibleReader({ book }: { book: BibleBook }) {
   }, [book, chapter]);
 
   const glossaryEntries = useMemo(() => {
-    if (!chapterData) return [];
+    if (!displayChapter) return [];
     const found = new Map<string, GlossaryEntry>();
     const pattern = new RegExp(GLOSSARY_PATTERN.source, "giu");
-    for (const verse of chapterData.verses) {
+    for (const verse of displayChapter.verses) {
       for (const match of verse.text.matchAll(pattern)) {
         const entry = getGlossaryEntry(match[0]);
         if (entry) found.set(entry.id, entry);
       }
     }
     return [...found.values()].sort((a, b) => a.term.localeCompare(b.term));
-  }, [chapterData]);
+  }, [displayChapter]);
 
   if (!ready || !profile) {
     return (
@@ -203,7 +251,7 @@ export function BibleReader({ book }: { book: BibleBook }) {
     if (verse) {
       setGlossaryVerse(verse);
     } else {
-      const first = chapterData?.verses.find((item) =>
+      const first = displayChapter?.verses.find((item) =>
         item.text.toLowerCase().includes(entry.term.toLowerCase()),
       );
       setGlossaryVerse(first?.number ?? 1);
@@ -220,10 +268,10 @@ export function BibleReader({ book }: { book: BibleBook }) {
   };
 
   const speakFrom = (startVerse: number) => {
-    if (!voiceReady || !chapterData) return;
+    if (!voiceReady || !displayChapter) return;
     stopSpeech();
     const run = speechRun.current;
-    const verses = chapterData.verses.filter((verse) => verse.number >= startVerse);
+    const verses = displayChapter.verses.filter((verse) => verse.number >= startVerse);
     const last = verses[verses.length - 1];
     if (!last) return;
 
@@ -239,6 +287,9 @@ export function BibleReader({ book }: { book: BibleBook }) {
       utterance.lang = "en-US";
       utterance.rate = age.speechRate;
       utterance.pitch = 1;
+      // The Web Speech API caps output at 1. Keeping every verse at 1 avoids
+      // quieter utterances on browsers that use a different default.
+      utterance.volume = 1;
       utterance.onstart = () => {
         if (run === speechRun.current) setActiveVerse(verse.number);
       };
@@ -436,7 +487,11 @@ export function BibleReader({ book }: { book: BibleBook }) {
             <span>{book.name}</span>
             <strong>{chapter}</strong>
           </div>
-          <span className="bible-paper-translation">{BIBLE_TRANSLATION.abbreviation}</span>
+          <span className="bible-paper-translation">
+            {simpleReading && simpleMatch
+              ? `${SIMPLE_BIBLE_TRANSLATION.abbreviation} · Simple`
+              : BIBLE_TRANSLATION.abbreviation}
+          </span>
         </header>
 
         {loading ? (
@@ -462,10 +517,10 @@ export function BibleReader({ book }: { book: BibleBook }) {
               Try again
             </button>
           </div>
-        ) : chapterData ? (
+        ) : displayChapter ? (
           <>
             <div className="bible-text" aria-label={reference}>
-              {chapterData.verses.map((verse) => (
+              {displayChapter.verses.map((verse) => (
                 <p
                   className={cn("bible-verse", activeVerse === verse.number && "is-speaking")}
                   id={`verse-${verse.number}`}
@@ -528,12 +583,28 @@ export function BibleReader({ book }: { book: BibleBook }) {
               </div>
 
               <p className="bible-translation">
-                {BIBLE_TRANSLATION.name} ({BIBLE_TRANSLATION.abbreviation}),{" "}
-                {BIBLE_TRANSLATION.edition}. Public domain.{" "}
-                <a href={BIBLE_TRANSLATION.source} target="_blank" rel="noreferrer">
-                  eBible.org
-                </a>
-                . Available offline after you open it once.
+                {simpleReading && simpleMatch ? (
+                  <>
+                    {SIMPLE_BIBLE_TRANSLATION.name} ({SIMPLE_BIBLE_TRANSLATION.abbreviation}),{" "}
+                    {SIMPLE_BIBLE_TRANSLATION.edition}. Public domain in the United States.{" "}
+                    <a href={SIMPLE_BIBLE_TRANSLATION.source} target="_blank" rel="noreferrer">
+                      eBible.org
+                    </a>
+                    . Saved on this device after you open it once.
+                  </>
+                ) : (
+                  <>
+                    {BIBLE_TRANSLATION.name} ({BIBLE_TRANSLATION.abbreviation}),{" "}
+                    {BIBLE_TRANSLATION.edition}. Public domain.{" "}
+                    <a href={BIBLE_TRANSLATION.source} target="_blank" rel="noreferrer">
+                      eBible.org
+                    </a>
+                    . Available offline after you open it once.
+                    {simpleReading && simpleFailed
+                      ? " Simple reading is unavailable right now, so the standard text is shown."
+                      : ""}
+                  </>
+                )}
               </p>
             </footer>
           </>
