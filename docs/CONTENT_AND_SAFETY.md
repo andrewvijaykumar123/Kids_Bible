@@ -46,6 +46,22 @@ No contributor should self-approve a story, crisis response, or safety policy ch
 
 The source can be re-imported with `npm run import:bible` after downloading `eng-web_vpl.zip` from eBible.org and extracting `eng-web_vpl.txt`.
 
+## AI study rules
+
+AI is an assistive layer, not a spiritual authority.
+
+- The browser sends only an age band plus selected public content IDs, never a name, nickname, profile, IP address, or history.
+- AI must never generate, alter, or paraphrase a Bible verse as if it were quoted Scripture. The UI displays exact WEB text from the content store; AI may cite only approved references.
+- Ages 3–8 receive pre-written caregiver framing and no free-text input.
+- Ages 9–15 receive fixed study questions, not open chat.
+- Ages 16–18 may submit one 240-character follow-up per response. It is not retained and is not a conversation.
+- Crisis, abuse, and immediate-danger language bypasses AI and returns a deterministic trusted-adult/emergency response.
+- Every output passes schema, length, blocked-phrase, and citation allow-list checks. The 16–18 follow-up also passes Llama Guard.
+- Prompt/response logging is disabled. Only non-content operational metadata may be retained.
+- When context is insufficient, quota is exhausted, a check fails, or the provider is unavailable, the app returns pre-written guided content.
+- AI must not diagnose, promise outcomes, claim new revelation, impersonate Jesus, encourage secrecy, or replace a trusted adult, pastor, or professional.
+- Named theological and safeguarding review is required before scaling AI beyond the current pilot.
+
 ## Real-life guidance rules
 
 Every response should include:
@@ -67,7 +83,7 @@ Avoid:
 
 ## Crisis escalation
 
-The classifier in `src/lib/safety.ts` recognises self-harm, abuse, and immediate-danger language. Any future free-text surface must:
+The classifier in `src/lib/safety.ts` recognises self-harm, abuse, and immediate-danger language. It runs in the Vercel route and again in the Cloudflare Worker. Any free-text surface must:
 
 1. Run classification before generation or retrieval.
 2. Bypass ordinary devotional content when risk is detected.
@@ -75,7 +91,7 @@ The classifier in `src/lib/safety.ts` recognises self-harm, abuse, and immediate
 4. Avoid promising secrecy or that the app can send help.
 5. Surface localised services chosen by a safeguarding owner, not improvised by a model.
 
-Current launch does not accept free text, so crisis routing is present as a defence-in-depth utility and test target, not as a complete country-specific resource service.
+This is implemented for the 16–18 follow-up: crisis language returns before any Workers AI call. Country-specific crisis resources still require a safeguarding owner.
 
 ## Translation and cultural scope
 
@@ -90,6 +106,8 @@ Denominational differences should be acknowledged rather than hidden. Where fami
 - [ ] Nation-specific legal/privacy review
 - [ ] Translation licence and attribution (the WEB is public domain; future child-level translations are not)
 - [ ] Full-Bible age guidance, book notes, glossary, and content-note review
+- [ ] Named review of AI prompts, outputs, model routing, and 16–18 follow-up safety
+- [ ] AI quota, cache, crisis-bypass, citation, and data-processing tests
 - [ ] Illustration and audio rights
 - [ ] Crisis-resource review by territory
 - [ ] Accessibility audit

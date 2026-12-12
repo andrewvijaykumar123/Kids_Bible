@@ -22,10 +22,17 @@ Browser LocalStorage
   └─ age band, nickname, progress, bookmarks, settings
        ├─ Today local plan ───────────────┐
        ├─ /api/today (dynamic validation) ├─ rendered plan
-       └─ /api/companion (curated data) ─┘
+       ├─ /api/companion (curated data) ──┤
+       └─ /api/ai/assist (bounded AI) ────┘
+                    │
+                    ▼
+         Cloudflare Worker + Workers AI
+             ├─ KV public cache
+             ├─ Durable Object quota
+             └─ curated fallback
 ```
 
-No API route writes a child profile. No current route accepts free-form child text. The client stores no raw companion conversation.
+No API route writes a child profile. No current route accepts unrestricted free text. The only free-text surface is one 16–18 companion follow-up, capped at 240 characters and not persisted.
 
 ### Profile lifecycle
 
@@ -60,23 +67,22 @@ The current companion is a deterministic retrieval interface, not an open-ended 
 
 `safety.ts` contains a defence-in-depth crisis classifier. It is not currently connected to free-form input because free-form input is intentionally absent.
 
-### Adding AI later
+### AI study layer
 
-Do not replace the structured layer with a general chatbot. The safe extension point is:
+The AI layer is deliberately separate from the curated companion:
 
-```text
-age + topic + risk classification
-        ↓
-approved content retrieval (RAG)
-        ↓
-provider adapter with timeouts and structured output
-        ↓
-schema, citation, age, and safety validation
-        ↓
-pre-approved fallback on any failure
-```
+1. The browser sends only a feature ID, age band, and public content IDs.
+2. `/api/ai/assist` validates the request with Zod and reconstructs all Bible/story/topic context from trusted local content.
+3. Deterministic crisis detection runs before any model call.
+4. The Vercel route calls a service-authenticated Cloudflare Worker.
+5. The Worker checks the KV cache, reserves daily Neurons in a Durable Object, builds a compact prompt, and runs Workers AI.
+6. The response must pass schema, length, blocked-phrase, and citation allow-list checks.
+7. The 16–18 companion follow-up also passes Llama Guard.
+8. Any failure returns pre-written guided content instead of an unvalidated model answer.
 
-The model must never be responsible for reproducing exact Scripture. Insert licensed passage IDs from the content store after validation. Contractually exclude provider training/retention, log only scrubbed metadata, and evaluate every age band plus crisis scenarios.
+The public helpers cache their answers for 30 days. Private companion questions are never cached. The browser receives no provider credentials and never calls Cloudflare directly.
+
+See [AI.md](AI.md) for model selection, quota math, deployment, rotation, and privacy details.
 
 ## PWA and caching
 
@@ -111,4 +117,6 @@ No secrets are exposed to the client. `.env.example` documents only future integ
 - There is no server analytics, so product learning requires privacy-preserving instrumentation later.
 - The complete Bible uses a modern public-domain translation, not a child-level paraphrase. A licensed NIrV, ICB, or EasyEnglish text would require separate permission and review.
 - Content notes and introductions are book-level, not a verse-by-verse maturity rating.
-- Real AI and account systems remain future work.
+- AI is a bounded pilot limited by Cloudflare’s shared daily Neuron allocation; it is not unlimited chat.
+- AI prompts and outputs still require named theological and safeguarding review before scaling.
+- Account systems and cloud sync remain future work.

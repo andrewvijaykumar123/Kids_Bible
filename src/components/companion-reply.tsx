@@ -19,6 +19,7 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import { useState } from "react";
+import { AiCompanionFollowUp } from "@/components/ai/ai-companion-followup";
 import { useProfile } from "@/components/profile-provider";
 import { SCENARIOS } from "@/content/scenarios";
 import type { Scenario } from "@/content/types";
@@ -48,7 +49,7 @@ export function CompanionReplyView({
   loading?: boolean;
   onBack: () => void;
 }) {
-  const { completeScenario } = useProfile();
+  const { profile, completeScenario } = useProfile();
   const [acknowledged, setAcknowledged] = useState(false);
   const Icon = ICONS[SCENARIOS.find((item) => item.id === reply.topic.id)?.icon ?? "heart"];
 
@@ -101,6 +102,10 @@ export function CompanionReplyView({
           <p>{reply.variant.prayer}</p>
         </article>
       </div>
+
+      {profile && (
+        <AiCompanionFollowUp topicId={reply.topic.id} ageId={profile.ageId} />
+      )}
 
       <div className="reply-actions">
         <button

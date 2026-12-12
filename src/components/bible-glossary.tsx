@@ -2,16 +2,21 @@
 
 import { BookOpenText, X } from "lucide-react";
 import { useEffect } from "react";
+import { AiWordHelp } from "@/components/ai/ai-word-help";
 import type { GlossaryEntry } from "@/content/bible/glossary";
-import type { ReadingTier } from "@/content/types";
+import type { AgeId, ReadingTier } from "@/content/types";
 
 export function GlossaryPanel({
   entry,
   tier,
+  ageId,
+  aiContext,
   onClose,
 }: {
   entry: GlossaryEntry;
   tier: ReadingTier;
+  ageId: AgeId;
+  aiContext?: { bookSlug: string; chapter: number; verse: number };
   onClose: () => void;
 }) {
   useEffect(() => {
@@ -29,6 +34,15 @@ export function GlossaryPanel({
         <span className="eyebrow">A word to know</span>
         <h2>{entry.term}</h2>
         <p>{tier === "little" ? entry.little : entry.definition}</p>
+        {aiContext && (
+          <AiWordHelp
+            word={entry.term}
+            bookSlug={aiContext.bookSlug}
+            chapter={aiContext.chapter}
+            verse={aiContext.verse}
+            ageId={ageId}
+          />
+        )}
       </div>
       <button className="icon-button" type="button" onClick={onClose} aria-label="Close word help">
         <X size={18} />

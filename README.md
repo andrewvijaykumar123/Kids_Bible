@@ -15,6 +15,8 @@ This repository contains a deployable MVP.
 - Personalised “Today” experience with a daily story, promise, life topic, and practice
 - Six interactive Bible stories with age-specific language for every age band
 - Complete 66-book Bible reader: 1,189 chapters of the public-domain World English Bible, with chapter navigation, read-aloud, bookmarks, plain-language glossary, book context, and a caregiver co-reading mode
+- Cloudflare Workers AI study helpers for Bible passages, contextual word meanings, story wonder questions, and an older-teen guided follow-up
+- Token-aware AI architecture with KV response caching, per-device/IP and global daily quota controls, reviewable citations, deterministic crisis bypass, and curated fallbacks
 - Read-aloud narration, story progress, bookmarks, reflection, prayer, a knowledge check, and completion tracking
 - Ten age-shaped real-life topics: fear, sadness, friendship, bullying, loneliness, anger, honesty, forgiveness, purpose, and doubt (pending named theological/safeguarding sign-off before public launch)
 - A constrained companion interface with clear crisis/safeguarding escalation language
@@ -29,13 +31,14 @@ This repository contains a deployable MVP.
 
 - Next.js 16 App Router, React 19, TypeScript
 - Hand-built responsive CSS design system and original inline SVG illustrations
+- Cloudflare Workers AI with a service-authenticated Worker, AI Gateway-compatible routing, KV cache, and Durable Object quota accounting
 - Motion for interface transitions with reduced-motion support
 - LocalStorage profile persistence and the Web Speech API for narration
 - Manual service worker with network-first navigation and static-asset caching
 - Vitest for content, personalisation, safety, and profile validation tests
 - Vercel for dynamic rendering and deployment
 
-The pilot requires no database, accounts, analytics, or AI key and remains useful offline.
+The core reading and curated experience needs no database, accounts, analytics, or AI key and remains useful offline. AI study helpers require the Cloudflare Worker and server-only environment variables described in [docs/AI.md](docs/AI.md); without them, the app automatically uses curated guidance.
 
 ## Run locally
 
@@ -74,6 +77,8 @@ npm start
 | `/parent` | Static shell, no-index | Gated family controls |
 | `/api/today` | Dynamic Vercel Function | Validated age/completion personalisation |
 | `/api/companion` | Dynamic Vercel Function | Validated topic/age response |
+| `/api/ai/assist` | Dynamic Vercel Function → Cloudflare Worker | Token-bounded, cited AI study help |
+| `/api/ai/status` | Dynamic Vercel Function | Boolean-only AI capability status |
 | `/api/health` | Dynamic Vercel Function | Deployment health probe |
 | `/offline` | Static | PWA navigation fallback |
 
@@ -83,7 +88,7 @@ npm start
 
 1. Import `andrewvijaykumar123/Kids_Bible` at [vercel.com/new](https://vercel.com/new).
 2. Keep the detected **Next.js** framework preset. `vercel.json` explicitly defines `npm ci` and `npm run build`.
-3. No environment variables are required for the MVP.
+3. The core application needs no environment variables. Optional AI helpers require the Cloudflare Worker and Vercel variables documented in [docs/AI.md](docs/AI.md).
 4. Deploy. Pull requests receive Preview deployments; `main` receives Production.
 5. Follow the post-deployment checks in [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md).
 
@@ -96,9 +101,12 @@ The production project is connected to this GitHub repository. Pushes to `main` 
 - The profile is an age band and optional nickname, not a real-name account.
 - Progress, Bible reading position, bookmarks, and settings stay in browser LocalStorage.
 - No API stores request bodies, handles direct messages, or logs child input.
+- AI requests send only an age band, the selected public passage/story/topic, and—only for ages 16–18—one follow-up question. No nickname, profile, IP address, or conversation history is sent to the model.
+- Cloudflare Workers AI documents zero data retention for standard inference and does not use inputs to train models. AI Gateway raw logging is not enabled.
 - `/api/` and `/parent` are excluded from service-worker caching.
 - Bible text is fetched as static public-domain chapter data; read books are cached on the device for offline use.
-- Public identity, advertising, behavioural analytics, and open-ended AI chat are intentionally absent.
+- Public identity, advertising, behavioural analytics, and open-ended child chat are intentionally absent.
+- AI helpers fail closed to pre-written guided content when quota, safety, network, or output validation fails.
 
 This architecture reduces risk; it does **not** replace legal review. COPPA, GDPR-K, local safeguarding law, verifiable parental consent, and app-store requirements must be assessed before a public launch with accounts, analytics, or a licensed child-level Bible translation.
 
@@ -108,15 +116,16 @@ This is a functional, validated pilot foundation. The following require named hu
 
 - Theological and safeguarding sign-off of all content and translation rights
 - A complete modern translation is included (the public-domain World English Bible), but it is **not rewritten at a 3–5 reading level**. Younger children receive read-aloud, glossary support, book introductions, and caregiver co-reading rather than a simplified translation.
-- Named editorial review of all book notes, glossary definitions, and caregiver guidance, plus a decision on whether to license a child-level translation (for example EasyEnglish or NIrV) for 6–12
+- Named theological and safeguarding review of AI prompts, study-helper outputs, and older-teen follow-up behavior
+- Evaluation of AI safety, citation validity, denominational neutrality, and age suitability before scaling beyond the current pilot
+- A licensed child-level translation (for example EasyEnglish or NIrV) if simplified verse wording is required for ages 6–12
 - Expanded human-reviewed story and life-topic libraries
 - Parent accounts, encrypted cloud sync, and multi-device recovery
-- Real AI generation with provider contracts, evaluation datasets, and human moderation
 - Local crisis-resource numbers by country
 - Professional penetration testing, child-safety audit, legal review, and app-store packaging
 - Native iOS/Android wrappers if store distribution is required
 
-The app is designed so those can be added without weakening offline reading or safety boundaries. See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) and [docs/CONTENT_AND_SAFETY.md](docs/CONTENT_AND_SAFETY.md).
+The app is designed so those can be added without weakening offline reading or safety boundaries. See [docs/AI.md](docs/AI.md), [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md), and [docs/CONTENT_AND_SAFETY.md](docs/CONTENT_AND_SAFETY.md).
 
 ## Project structure
 
@@ -124,10 +133,11 @@ The app is designed so those can be added without weakening offline reading or s
 src/app/            routes, metadata, manifest, dynamic APIs
 src/components/     journey UI, story art, companion, parent controls
 src/content/        typed age, story, scenario, and Scripture content
-src/lib/            daily planning, safety, companion, profile, site helpers
+src/lib/            daily planning, safety, AI client/context, profile, site helpers
 src/styles/         responsive design system
-tests/              content, Bible integrity, safety, profile, and personalisation contracts
+tests/              content, Bible integrity, AI validation, safety, profile, and personalisation contracts
 scripts/            repeatable WEB VPL importer
-docs/               architecture, safety, and deployment guidance
+cloudflare/ai-worker/  service-authenticated Workers AI gateway, cache, quota, and safety pipeline
+docs/               architecture, AI operations, safety, and deployment guidance
 public/             service worker, generated PWA icons, and per-book Bible JSON
 ```

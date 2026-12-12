@@ -1,4 +1,8 @@
 # dependencies
+/cloudflare/ai-worker/node_modules/
+/cloudflare/ai-worker/.wrangler/
+/cloudflare/ai-worker/.dev.vars
+
 /node_modules
 /.pnp
 .pnp.*

@@ -1,0 +1,44 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "kids-bible-ai",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-12-12",
+  "workers_dev": true,
+  "preview_urls": true,
+  "observability": {
+    "enabled": true
+  },
+  "ai": {
+    "binding": "AI"
+  },
+  "kv_namespaces": [
+    {
+      "binding": "AI_CACHE",
+      "id": "874a945b5db247d89c486fdd265d089a",
+      "preview_id": "3151fdbb2ae942169fc06b6f13db20ee"
+    }
+  ],
+  "durable_objects": {
+    "bindings": [
+      {
+        "name": "AI_QUOTA",
+        "class_name": "QuotaDO"
+      }
+    ]
+  },
+  "migrations": [
+    {
+      "tag": "v1",
+      "new_sqlite_classes": ["QuotaDO"]
+    }
+  ],
+  "vars": {
+    "AI_MODEL_DEFAULT": "@cf/mistralai/mistral-small-3.1-24b-instruct",
+    "AI_MODEL_GUARD": "@cf/meta/llama-guard-3-8b",
+    "AI_PROMPT_VERSION": "2",
+    "AI_DAILY_NEURON_BUDGET": "10000",
+    "AI_BUDGET_STOP_PERCENT": "85",
+    "AI_PER_CLIENT_DAILY": "12",
+    "AI_GATEWAY_ID": ""
+  }
+}

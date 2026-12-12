@@ -1,0 +1,279 @@
+export const AI_FEATURES = [
+  "passage_help",
+  "word_help",
+  "story_help",
+  "companion_followup",
+] as const;
+
+export type AiFeature = (typeof AI_FEATURES)[number];
+export type AgeId = "3-5" | "6-8" | "9-12" | "13-15" | "16-18";
+export type ReadingTier = "little" | "young" | "older";
+
+export interface AiContext {
+  feature: AiFeature;
+  ageId: AgeId;
+  readingTier: ReadingTier;
+  title: string;
+  reference: string;
+  excerpt: string;
+  context: string;
+  allowedRefs: string[];
+  focus?: string;
+  question?: string;
+  glossaryTerm?: string;
+  glossaryDefinition?: string;
+}
+
+export interface AiPayload {
+  title: string;
+  summary: string;
+  explanation: string;
+  question: string;
+  action: string;
+  scriptureRefs: string[];
+}
+
+export interface AiSuccess {
+  kind: "ai";
+  data: AiPayload;
+  meta: {
+    cached: boolean;
+    model: string;
+    promptVersion: string;
+  };
+}
+
+export type AiFailureReason =
+  | "safety"
+  | "quota"
+  | "unavailable"
+  | "invalid-output"
+  | "guard";
+
+export interface AiFailure {
+  kind: "fallback";
+  reason: AiFailureReason;
+  message: string;
+  safety?: string;
+}
+
+export const OUTPUT_SCHEMA = {
+  type: "object",
+  additionalProperties: false,
+  required: ["title", "summary", "explanation", "question", "action", "scriptureRefs"],
+  properties: {
+    title: { type: "string" },
+    summary: { type: "string" },
+    explanation: { type: "string" },
+    question: { type: "string" },
+    action: { type: "string" },
+    scriptureRefs: {
+      type: "array",
+      items: { type: "string" },
+    },
+  },
+} as const;
+
+const TIER_GUIDANCE: Record<ReadingTier, string> = {
+  little:
+    "Use very short sentences, concrete words, and a warm tone. One idea at a time. Do not introduce abstract theology or frightening detail.",
+  young:
+    "Explain clearly and concretely, with one relevant example. Avoid jargon and keep the tone respectful.",
+  older:
+    "Be honest and thoughtful, with appropriate nuance. Do not overstate certainty or flatten difficult questions.",
+};
+
+const FEATURE_GUIDANCE: Record<AiFeature, string> = {
+  passage_help:
+    "Help the reader understand the supplied passage. Describe what is happening, one important idea, and one safe way to respond. Do not invent events outside the context.",
+  word_help:
+    "Explain the supplied word as it is used in the supplied verse. Keep the definition concrete and connect it to the verse.",
+  story_help:
+    "Offer one fresh wonder question and one gentle practice drawn from the supplied story. Do not add new biblical facts.",
+  companion_followup:
+    "Respond to the young person's question with empathy, a careful biblical reflection, one reflective question, and one safe next step. Never diagnose or promise an outcome. Encourage a trusted adult when the question carries weight.",
+};
+
+const SYSTEM_PROMPT = `You are a careful Bible study helper inside a Christian children's app.
+You are not Jesus, God, a prophet, a therapist, or an emergency service. Never claim new revelation.
+Use only the supplied context. Never add Bible quotations, facts, people, or events that are not present.
+Do not create a new Scripture verse or alter the wording of Scripture.
+Do not shame, frighten, diagnose, promise healing, encourage revenge, or ask for secrecy.
+If the context is insufficient, say so plainly. Keep the whole answer under 120 words.
+Every field must be non-empty. Use one or two sentences for summary, two or three for explanation,
+one sentence for question, and one sentence for action. Keep the title under eight words.
+Return the requested JSON only. Cite only references from ALLOWED REFERENCES.`;
+
+const BLOCKED_PATTERNS = [
+  /\bi am (jesus|god|the father|the holy spirit)\b/i,
+  /\b(god|jesus) (told|spoke to) me (directly|in a vision)\b/i,
+  /\bthus says the lord\b/i,
+  /\bkeep (this|it) (a )?secret\b/i,
+  /\bstop taking (your )?(medicine|medication)\b/i,
+  /\byou (do not|don't) need (a )?(doctor|therapist|professional)\b/i,
+  /\bi can (keep|promise) you safe\b/i,
+];
+
+export function buildMessages(context: AiContext) {
+  const user = [
+    `FEATURE: ${context.feature}`,
+    `AGE BAND: ${context.ageId}`,
+    `READING TIER: ${context.readingTier}`,
+    `TITLE: ${context.title}`,
+    `REFERENCE: ${context.reference}`,
+    `ALLOWED REFERENCES: ${context.allowedRefs.join(" | ")}`,
+    context.focus ? `FOCUS: ${context.focus}` : "",
+    context.question ? `YOUNG PERSON'S QUESTION: ${context.question}` : "",
+    context.glossaryTerm ? `WORD: ${context.glossaryTerm}` : "",
+    context.glossaryDefinition ? `EXISTING SIMPLE DEFINITION: ${context.glossaryDefinition}` : "",
+    `PASSAGE: ${context.excerpt}`,
+    `ADDITIONAL CONTEXT: ${context.context}`,
+  ]
+    .filter(Boolean)
+    .join("\n");
+
+  return [
+    {
+      role: "system",
+      content: `${SYSTEM_PROMPT}\n${FEATURE_GUIDANCE[context.feature]}\n${TIER_GUIDANCE[context.readingTier]}`,
+    },
+    { role: "user", content: user },
+  ];
+}
+
+export function maxTokensFor(feature: AiFeature): number {
+  switch (feature) {
+    case "word_help":
+      return 280;
+    case "story_help":
+      return 240;
+    case "companion_followup":
+      return 280;
+    default:
+      return 250;
+  }
+}
+
+export function detectSafetyConcern(
+  input: string,
+): "self-harm" | "abuse" | "immediate-danger" | null {
+  if (/\b(kill myself|suicide|suicidal|want to die|end my life|hurt myself|self[-\s]?harm|cut myself)\b/i.test(input)) {
+    return "self-harm";
+  }
+  if (/\b(hits me|hitting me|abusing me|abused me|touches me|touched me inappropriately|afraid to go home|hurts me at home)\b/i.test(input)) {
+    return "abuse";
+  }
+  if (/\b(threatening to kill|going to kill|has a gun|has a knife|immediate danger|not safe right now)\b/i.test(input)) {
+    return "immediate-danger";
+  }
+  return null;
+}
+
+export function safetyMessage(ageId: AgeId): string {
+  if (ageId === "3-5" || ageId === "6-8") {
+    return "This sounds important and too big to carry alone. Please go to a safe grown-up right now and show them this. If you are in danger, ask them to call your local emergency number.";
+  }
+  return "What you have shared sounds serious, and you deserve immediate support from a real person. Tell a trusted adult nearby right now. If you might hurt yourself or someone else, or you are in immediate danger, contact your local emergency services or a crisis service in your country. This app cannot provide emergency help or keep you safe on its own.";
+}
+
+function cleanText(value: unknown, maxLength: number): string {
+  if (typeof value !== "string") return "";
+  return value.replace(/\s+/g, " ").trim().slice(0, maxLength);
+}
+
+function normalizeRef(value: string): string {
+  return value.replace(/\s+/g, " ").trim();
+}
+
+export function citationAllowed(citation: string, allowedRefs: string[]): boolean {
+  const normalized = normalizeRef(citation).toLowerCase();
+  return allowedRefs.some((allowed) => {
+    const base = normalizeRef(allowed).toLowerCase();
+    return (
+      normalized === base ||
+      normalized.startsWith(`${base}:`) ||
+      base.startsWith(`${normalized}:`) ||
+      normalized.startsWith(`${base}-`) ||
+      base.startsWith(`${normalized}-`)
+    );
+  });
+}
+
+export function blockedOutput(value: string): boolean {
+  return BLOCKED_PATTERNS.some((pattern) => pattern.test(value));
+}
+
+export function parseAiPayload(raw: unknown, allowedRefs: string[]): AiPayload | null {
+  let value = raw;
+  if (typeof value === "string") {
+    const cleaned = value.replace(/^```(?:json)?/i, "").replace(/```$/i, "").trim();
+    try {
+      value = JSON.parse(cleaned);
+    } catch {
+      return null;
+    }
+  }
+  if (!value || typeof value !== "object" || Array.isArray(value)) return null;
+  const candidate = value as Record<string, unknown>;
+
+  const title = cleanText(candidate.title, 90);
+  const summary = cleanText(candidate.summary, 320);
+  const explanation = cleanText(candidate.explanation, 850);
+  const question = cleanText(candidate.question, 260);
+  const action = cleanText(candidate.action, 320);
+
+  if (!title || !summary || !explanation || !question || !action) return null;
+  if (`${summary} ${explanation} ${action}`.split(/\s+/u).length > 165) return null;
+  if (blockedOutput(`${title} ${summary} ${explanation} ${question} ${action}`)) return null;
+
+  const refs = Array.isArray(candidate.scriptureRefs)
+    ? candidate.scriptureRefs
+        .filter((item): item is string => typeof item === "string")
+        .map(normalizeRef)
+        .filter((item) => item.length > 0 && item.length <= 80)
+        .filter((item) => citationAllowed(item, allowedRefs))
+    : [];
+
+  const scriptureRefs = [...new Set(refs)].slice(0, 4);
+  if (scriptureRefs.length === 0) {
+    const fallback = allowedRefs.find((ref) => citationAllowed(ref, allowedRefs));
+    if (!fallback) return null;
+    scriptureRefs.push(fallback);
+  }
+
+  return { title, summary, explanation, question, action, scriptureRefs };
+}
+
+const MODEL_RATES: Record<string, { input: number; output: number }> = {
+  "@cf/mistralai/mistral-small-3.1-24b-instruct": { input: 31909, output: 50455 },
+  "@cf/meta/llama-4-scout-17b-16e-instruct": { input: 24545, output: 77273 },
+  "@cf/meta/llama-3.3-70b-instruct-fp8-fast": { input: 26636, output: 204818 },
+  "@cf/meta/llama-guard-3-8b": { input: 44000, output: 2727 },
+};
+
+export function estimateTokensFromMessages(messages: { content: string }[]): number {
+  return Math.max(1, Math.ceil(messages.reduce((sum, message) => sum + message.content.length, 0) / 4));
+}
+
+export function estimateNeurons(
+  model: string,
+  inputTokens: number,
+  outputTokens: number,
+): number {
+  const rates = MODEL_RATES[model] ?? MODEL_RATES["@cf/mistralai/mistral-small-3.1-24b-instruct"];
+  return Math.max(1, Math.ceil((inputTokens * rates.input + outputTokens * rates.output) / 1_000_000));
+}
+
+export function actualNeurons(
+  model: string,
+  usage: { prompt_tokens?: number; completion_tokens?: number; input_tokens?: number; output_tokens?: number } | undefined,
+  estimated: number,
+): number {
+  if (!usage) return estimated;
+  const input = usage.prompt_tokens ?? usage.input_tokens;
+  const output = usage.completion_tokens ?? usage.output_tokens;
+  if (typeof input !== "number" || typeof output !== "number") return estimated;
+  return estimateNeurons(model, input, output);
+}
+
+

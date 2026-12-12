@@ -7,10 +7,46 @@
 3. Framework preset: **Next.js**. Root directory: repository root.
 4. Install command: `npm ci`.
 5. Build command: `npm run build`.
-6. No environment variables are required for this pilot.
+6. Core application needs no environment variables. AI helpers are configured separately in [AI.md](AI.md).
 7. Deploy.
 
 The Vercel Git integration creates Preview URLs for pull requests and promotes the protected `main` branch to Production.
+
+## Cloudflare Workers AI
+
+The AI service is a separate Worker in `cloudflare/ai-worker`.
+
+```bash
+npm run worker:install
+npm run worker:typecheck
+
+npx wrangler secret put AI_SERVICE_TOKEN \
+  --config cloudflare/ai-worker/wrangler.jsonc
+
+npm run worker:deploy
+```
+
+Create the cache namespaces once and place their IDs in `wrangler.jsonc`:
+
+```bash
+npx wrangler kv namespace create AI_CACHE
+npx wrangler kv namespace create AI_CACHE --preview
+```
+
+Add these Vercel environment variables to Production and Preview:
+
+```text
+AI_ENABLED=true
+AI_HELPERS_ENABLED=true
+AI_COMPANION_ENABLED=true
+NEXT_PUBLIC_AI_HELPERS_ENABLED=true
+NEXT_PUBLIC_AI_COMPANION_ENABLED=true
+CLOUDFLARE_AI_WORKER_URL=https://kids-bible-ai.<subdomain>.workers.dev
+AI_SERVICE_TOKEN=<same random secret as the Worker>
+AI_RATE_SALT=<separate random secret>
+```
+
+Do not expose the service token or rate salt through a `NEXT_PUBLIC_` variable. Full model, quota, rotation, and privacy details are in [AI.md](AI.md).
 
 ## Optional environment variables
 
@@ -20,7 +56,7 @@ The Vercel Git integration creates Preview URLs for pull requests and promotes t
 | `VERCEL_PROJECT_PRODUCTION_URL` | Provided automatically by Vercel; used for canonical metadata |
 | `VERCEL_URL` | Provided automatically for preview URLs |
 
-Do not add a `DATABASE_URL` or AI key until the corresponding integration is implemented and reviewed.
+The core app requires no database. Add the Cloudflare Worker variables from [AI.md](AI.md) only after the Worker, secret rotation, and safeguarding review are complete.
 
 ## Post-deployment verification
 
@@ -38,6 +74,10 @@ curl -fsSI "$BASE/sw.js"
 curl -fsS "$BASE/manifest.webmanifest"
 curl -fsSI "$BASE/bible-data/genesis.json"
 curl -fsS "$BASE/bible/genesis?chapter=1" | head
+curl -fsS "$BASE/api/ai/status"
+curl -fsS -X POST "$BASE/api/ai/assist" \
+  -H "content-type: application/json" \
+  -d '{"feature":"passage_help","ageId":"9-12","bookSlug":"genesis","chapter":1,"verse":1,"focus":"meaning"}'
 ```
 
 Confirm:
@@ -49,6 +89,11 @@ Confirm:
 - `/sw.js` includes `Cache-Control: no-cache, no-store, must-revalidate`.
 - `/bible-data/genesis.json` returns JSON with 50 chapters and chapter data uses a cacheable `Cache-Control` header.
 - `/bible` lists 66 books, and `/bible/genesis?chapter=1` renders Genesis 1.
+- `/api/ai/status` returns booleans only and does not expose a service token or Worker URL.
+- The public passage-help request returns either validated `kind: "ai"` with citations or curated `kind: "fallback"`.
+- An unauthenticated request to the Worker `/v1/assist` returns HTTP 401.
+- The protected `/v1/usage` endpoint reports daily reserved Neurons and the 85% ceiling.
+- A crisis phrase in the 16–18 follow-up returns `reason: "safety"` and does not call Workers AI.
 - Security headers include `X-Content-Type-Options`, `X-Frame-Options`, and HSTS.
 - `/api/` and `/parent` are not cached by the service worker.
 - Landing, onboarding, Today, story, Bible bookshelf, Bible chapter, companion, Scripture, and parent routes render at 390px and 1440px.
@@ -77,5 +122,6 @@ Confirm:
 - The parent gate is not authentication.
 - Content is source-controlled; editorial changes require review and redeployment.
 - The complete Bible uses the public-domain WEB, not a child-level translation; younger readers require caregiver co-reading.
-- Real AI and account systems are not connected.
+- AI is a bounded pilot: the free Cloudflare allocation is shared per account, not per child. When the 85% ceiling is reached, the app returns pre-written guidance.
+- Real account systems are not connected.
 - Vercel deployment must be authorized in the Vercel account; repository code cannot create that authorization by itself.

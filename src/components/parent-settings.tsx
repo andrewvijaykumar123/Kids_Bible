@@ -91,6 +91,7 @@ export function SafetyExplainer() {
       <ul>
         <li><Check /><span><strong>No open-ended AI chat.</strong> Children choose curated topics and receive age-specific guidance.</span></li>
         <li><Check /><span><strong>Scripture is cited.</strong> Exact Bible text is separated from reflection and practical ideas.</span></li>
+        <li><Check /><span><strong>AI is bounded.</strong> Study help receives only an age band and selected public content—not a child’s nickname or profile. Open-ended follow-up is limited to ages 16–18, and crisis language bypasses AI entirely.</span></li>
         <li><Check /><span><strong>Safety escalates to people.</strong> Harm, abuse, and crisis content directs the child to a trusted adult and local emergency support.</span></li>
         <li><Check /><span><strong>No divine impersonation.</strong> The app never claims to be Jesus or to speak with new divine authority.</span></li>
       </ul>

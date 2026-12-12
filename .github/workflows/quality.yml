@@ -32,8 +32,14 @@ jobs:
       - name: Install locked dependencies
         run: npm ci
 
+      - name: Install locked AI Worker dependencies
+        run: npm ci --prefix cloudflare/ai-worker
+
       - name: Type check
         run: npm run typecheck
+
+      - name: Type check AI Worker
+        run: npm run worker:typecheck
 
       - name: Lint
         run: npm run lint

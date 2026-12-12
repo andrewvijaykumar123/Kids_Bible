@@ -16,6 +16,7 @@ import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { ChapterGlossary, GlossaryPanel } from "@/components/bible-glossary";
+import { BibleAiStudy } from "@/components/ai/bible-ai-study";
 import { VerseText } from "@/components/bible-verse-text";
 import { useProfile } from "@/components/profile-provider";
 import { getAgeBand } from "@/content/ages";
@@ -65,6 +66,7 @@ export function BibleReader({ book }: { book: BibleBook }) {
   const [loadError, setLoadError] = useState<{ slug: string; message: string } | null>(null);
   const [reloadToken, setReloadToken] = useState(0);
   const [glossaryEntry, setGlossaryEntry] = useState<GlossaryEntry | null>(null);
+  const [glossaryVerse, setGlossaryVerse] = useState(1);
   const [speaking, setSpeaking] = useState(false);
   const [paused, setPaused] = useState(false);
   const [activeVerse, setActiveVerse] = useState<number | null>(null);
@@ -187,6 +189,18 @@ export function BibleReader({ book }: { book: BibleBook }) {
   const saved = profile.bibleBookmarks.includes(bookmarkKey(book, chapter));
   const previous = getAdjacentChapter(book, chapter, -1);
   const next = getAdjacentChapter(book, chapter, 1);
+
+  const openGlossary = (entry: GlossaryEntry, verse?: number) => {
+    if (verse) {
+      setGlossaryVerse(verse);
+    } else {
+      const first = chapterData?.verses.find((item) =>
+        item.text.toLowerCase().includes(entry.term.toLowerCase()),
+      );
+      setGlossaryVerse(first?.number ?? 1);
+    }
+    setGlossaryEntry(entry);
+  };
 
   const stopSpeech = () => {
     speechRun.current += 1;
@@ -376,7 +390,7 @@ export function BibleReader({ book }: { book: BibleBook }) {
           <ChapterGlossary
             entries={glossaryEntries}
             tier={age.readingTier}
-            onSelect={setGlossaryEntry}
+            onSelect={(entry) => openGlossary(entry)}
           />
         </aside>
 
@@ -438,7 +452,7 @@ export function BibleReader({ book }: { book: BibleBook }) {
                     {verse.number}
                   </button>
                   <span className="verse-body">
-                    <VerseText text={verse.text} onSelect={setGlossaryEntry} />
+                    <VerseText text={verse.text} onSelect={(entry) => openGlossary(entry, verse.number)} />
                   </span>
                 </p>
               ))}
@@ -503,10 +517,23 @@ export function BibleReader({ book }: { book: BibleBook }) {
         )}
       </article>
 
+      {chapterData && (
+        <BibleAiStudy
+          key={`${book.slug}:${chapter}`}
+          book={book}
+          chapter={chapter}
+          verseCount={chapterData.verses.length}
+          ageId={profile.ageId}
+          readingTier={age.readingTier}
+        />
+      )}
+
       {glossaryEntry && (
         <GlossaryPanel
           entry={glossaryEntry}
           tier={age.readingTier}
+          ageId={profile.ageId}
+          aiContext={{ bookSlug: book.slug, chapter, verse: glossaryVerse }}
           onClose={() => setGlossaryEntry(null)}
         />
       )}

@@ -3,6 +3,7 @@
 import { Check, Heart, Sparkles } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
+import { AiStoryWonder } from "@/components/ai/ai-story-wonder";
 import { useProfile } from "@/components/profile-provider";
 import type { Story, StoryVariant } from "@/content/types";
 import { cn } from "@/lib/utils";
@@ -99,6 +100,7 @@ export function StoryJourney({
         You spent time in {story.title.toLowerCase()}. Carry this one small practice with you:
       </p>
       <blockquote>{variant.practice}</blockquote>
+      {profile && <AiStoryWonder storySlug={story.slug} ageId={profile.ageId} />}
       <div className="done-actions">
         <Link className="button button-primary" href="/companion">Talk about real life</Link>
         <Link className="button button-soft" href="/stories">Choose another story</Link>
