@@ -9,6 +9,7 @@ import {
   Headphones,
   Pause,
   Play,
+  Sparkles,
   Square,
   Users,
 } from "lucide-react";
@@ -17,9 +18,11 @@ import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { ChapterGlossary, GlossaryPanel } from "@/components/bible-glossary";
 import { BibleAiStudy } from "@/components/ai/bible-ai-study";
+import { useAiEnabled } from "@/components/ai/use-ai-enabled";
 import { VerseText } from "@/components/bible-verse-text";
 import { useProfile } from "@/components/profile-provider";
 import { getAgeBand } from "@/content/ages";
+import { AI_HELPERS_ENABLED } from "@/lib/ai/flags";
 import {
   SECTION_GUIDES,
   TESTAMENT_LABELS,
@@ -76,6 +79,7 @@ export function BibleReader({ book }: { book: BibleBook }) {
     getVoiceReady,
     () => false,
   );
+  const aiEnabled = useAiEnabled("helpers", AI_HELPERS_ENABLED);
 
   useEffect(() => {
     let active = true;
@@ -127,6 +131,11 @@ export function BibleReader({ book }: { book: BibleBook }) {
       }
     };
   }, []);
+
+  useEffect(() => {
+    // Nudge mobile browsers to populate their voice list before the first tap.
+    if (voiceReady) window.speechSynthesis.getVoices();
+  }, [voiceReady]);
 
   const chapterData: BibleChapter | undefined = bookData
     ? getChapter(bookData, chapter)
@@ -215,39 +224,40 @@ export function BibleReader({ book }: { book: BibleBook }) {
     stopSpeech();
     const run = speechRun.current;
     const verses = chapterData.verses.filter((verse) => verse.number >= startVerse);
-    let index = 0;
+    const last = verses[verses.length - 1];
+    if (!last) return;
 
-    const speakNext = () => {
-      if (run !== speechRun.current) return;
-      const verse = verses[index];
-      index += 1;
-      if (!verse) {
-        setSpeaking(false);
-        setPaused(false);
-        setActiveVerse(null);
-        return;
-      }
+    setSpeaking(true);
+    setPaused(false);
 
-      setActiveVerse(verse.number);
+    // Queue the whole chapter in this one tap. iOS Safari blocks utterances
+    // started from another utterance's `end` callback, so per-verse chaining
+    // stopped after verse one on phones. Queuing everything up front keeps
+    // read-aloud working across the full chapter.
+    for (const verse of verses) {
       const utterance = new SpeechSynthesisUtterance(verse.text);
       utterance.lang = "en-US";
       utterance.rate = age.speechRate;
       utterance.pitch = 1;
+      utterance.onstart = () => {
+        if (run === speechRun.current) setActiveVerse(verse.number);
+      };
       utterance.onend = () => {
-        if (run === speechRun.current) speakNext();
+        if (run !== speechRun.current || verse !== last) return;
+        setSpeaking(false);
+        setPaused(false);
+        setActiveVerse(null);
       };
       utterance.onerror = () => {
         if (run !== speechRun.current) return;
+        speechRun.current += 1;
+        window.speechSynthesis.cancel();
         setSpeaking(false);
         setPaused(false);
         setActiveVerse(null);
       };
       window.speechSynthesis.speak(utterance);
-    };
-
-    setSpeaking(true);
-    setPaused(false);
-    speakNext();
+    }
   };
 
   const toggleListening = () => {
@@ -286,6 +296,13 @@ export function BibleReader({ book }: { book: BibleBook }) {
     router.push(chapterHref(target.book, target.chapter));
   };
 
+  const openAiStudy = () => {
+    const target = document.getElementById("ai-study-title");
+    if (!target) return;
+    const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    target.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "start" });
+  };
+
   return (
     <div className="bible-reader" data-tier={age.readingTier}>
       <header className="reader-topbar">
@@ -296,6 +313,17 @@ export function BibleReader({ book }: { book: BibleBook }) {
           <span className="age-chip">
             {age.years} · {isLittle ? "Grown-up & me" : age.stage}
           </span>
+          {aiEnabled && chapterData && (
+            <button
+              className="icon-button"
+              type="button"
+              aria-label="Jump to AI study help"
+              title="AI study help"
+              onClick={openAiStudy}
+            >
+              <Sparkles size={18} />
+            </button>
+          )}
           <button
             className={cn("icon-button bookmark-button", saved && "is-saved")}
             type="button"
