@@ -43,9 +43,28 @@
   .hero-actions { flex-direction: column; align-items: stretch; }
   .hero-actions .button { width: 100%; }
   .hero-trust { gap: 0.55rem 0.8rem; }
-  .hero-stage { min-height: 440px; margin-top: 1rem; }
-  .hero-art { inset: 0 0 30px 0; border-width: 6px; border-radius: 38% 38% 28% 28% / 30% 30% 20% 20%; }
-  .hero-moment-card { right: 3px; bottom: 0; width: min(280px, 83%); }
+  .hero-stage {
+    display: flex;
+    min-height: 0;
+    flex-direction: column;
+    gap: 0.9rem;
+    margin-top: 1rem;
+  }
+  .hero-art {
+    position: relative;
+    inset: auto;
+    width: 100%;
+    height: clamp(300px, 88vw, 360px);
+    border-width: 6px;
+    border-radius: 38% 38% 28% 28% / 30% 30% 20% 20%;
+  }
+  .hero-moment-card {
+    position: static;
+    right: auto;
+    bottom: auto;
+    width: 100%;
+    animation: none;
+  }
   .hero-sticker { top: 5px; left: -2px; padding: 0.55rem 0.7rem; }
   .age-section { padding: 4rem 0; }
   .age-grid { grid-template-columns: 1fr; }
@@ -74,8 +93,8 @@
 
 @media (max-width: 400px) {
   .hero-copy h1 { font-size: 2.75rem; }
-  .hero-stage { min-height: 380px; }
-  .hero-moment-card { width: 88%; padding: 0.85rem; }
+  .hero-stage { min-height: 0; }
+  .hero-moment-card { width: 100%; padding: 0.85rem; }
   .hero-sticker { display: none; }
   .showcase-art { min-height: 230px; }
 }
