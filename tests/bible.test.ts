@@ -13,6 +13,7 @@ import {
   formatBibleReference,
   getAdjacentChapter,
 } from "@/lib/bible";
+import { normalizeBbeVerses } from "@/lib/bible-simple";
 
 const dataRoot = path.join(process.cwd(), "public", "bible-data");
 const manifest = JSON.parse(
@@ -147,5 +148,20 @@ describe("complete Bible content contract", () => {
       chapter: 1,
     });
     expect(getAdjacentChapter(genesis, 1, -1)).toBeNull();
+  });
+
+  it("normalizes the simple reading and strips BBE headings", () => {
+    const verses = normalizeBbeVerses({
+      verses: [
+        { number: 2, text: "  He gives me rest.  " },
+        { verse: 1, text: "<A Psalm. Of David.> The Lord takes care of me." },
+        { verse: 2, text: "He gives me rest." },
+        { verse: 0, text: "Ignored" },
+      ],
+    });
+    expect(verses).toEqual([
+      { number: 1, text: "The Lord takes care of me." },
+      { number: 2, text: "He gives me rest." },
+    ]);
   });
 });
