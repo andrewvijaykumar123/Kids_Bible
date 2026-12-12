@@ -1,0 +1,81 @@
+@import "./misc.css";
+
+@media (max-width: 1100px) {
+  .hero { grid-template-columns: 1fr 1fr; gap: 2.5rem; min-height: 620px; }
+  .hero-copy h1 { font-size: clamp(3.1rem, 5.6vw, 4.6rem); }
+  .hero-stage { min-height: 500px; }
+  .hero-moment-card { right: 0; width: 290px; }
+  .age-grid { grid-template-columns: repeat(3, 1fr); }
+  .age-card { min-height: 245px; }
+  .age-card-number { margin-bottom: 1.5rem; }
+  .story-showcase { gap: 1rem; }
+  .showcase-art-front { inset: 55px 0 20px 70px; }
+  .showcase-art-back { right: 50px; }
+}
+
+@media (max-width: 900px) {
+  .site-nav > a:not(.button) { display: none; }
+  .hero { grid-template-columns: 1fr; padding-top: 2rem; }
+  .hero-copy { max-width: 680px; }
+  .hero-copy h1 { font-size: clamp(3.5rem, 10vw, 5.4rem); }
+  .hero-stage { min-height: 520px; max-width: 700px; }
+  .hero-sticker { left: 10px; }
+  .age-grid { grid-template-columns: repeat(2, 1fr); }
+  .story-showcase { grid-template-columns: 1fr; padding-bottom: 0; }
+  .story-showcase-copy { max-width: 600px; }
+  .showcase-art { min-height: 380px; }
+  .feature-row { grid-template-columns: 1fr; }
+  .companion-section { grid-template-columns: 1fr; gap: 2.5rem; }
+  .companion-copy { order: -1; max-width: 620px; }
+  .safe-card { grid-template-columns: auto 1fr; }
+  .safe-card > .button { grid-column: 1 / -1; justify-self: start; }
+  .install-section { gap: 2rem; }
+}
+
+@media (max-width: 650px) {
+  .site-header, .hero, .age-section, .stories-section, .safe-section { width: min(calc(100% - 32px), var(--page-width)); }
+  .site-header { padding: 0.9rem 0; }
+  .site-header .brand-copy small { display: none; }
+  .site-nav { gap: 0.5rem; }
+  .hero { min-height: auto; padding: 2rem 0 4rem; }
+  .hero-copy h1 { font-size: clamp(3rem, 14vw, 4.3rem); }
+  .hero-lead { font-size: 0.95rem; }
+  .hero-actions { flex-direction: column; align-items: stretch; }
+  .hero-actions .button { width: 100%; }
+  .hero-trust { gap: 0.55rem 0.8rem; }
+  .hero-stage { min-height: 440px; margin-top: 1rem; }
+  .hero-art { inset: 0 0 30px 0; border-width: 6px; border-radius: 38% 38% 28% 28% / 30% 30% 20% 20%; }
+  .hero-moment-card { right: 3px; bottom: 0; width: min(280px, 83%); }
+  .hero-sticker { top: 5px; left: -2px; padding: 0.55rem 0.7rem; }
+  .age-section { padding: 4rem 0; }
+  .age-grid { grid-template-columns: 1fr; }
+  .age-card { min-height: 180px; }
+  .age-card-number { margin-bottom: 1.2rem; }
+  .stories-section { padding: 1rem 0 4rem; }
+  .story-showcase { padding: 1.5rem 1.2rem 0; border-radius: 25px; }
+  .story-showcase-copy h2 { font-size: 2.8rem; }
+  .showcase-art { min-height: 280px; margin: 0 -1rem; }
+  .showcase-art-front { inset: 35px 15px 20px 50px; }
+  .showcase-art-back { inset: 5px 55px 50px 0; }
+  .companion-section { width: min(calc(100% - 32px), 1020px); padding: 4rem 0; }
+  .companion-copy h2 { font-size: 2.4rem; }
+  .verse-section { padding: 1rem 1rem 4rem; }
+  .verse-inner { padding: 2rem 1.2rem; border-radius: 25px; }
+  .verse-mark { height: 35px; font-size: 4.5rem; }
+  .safe-card { grid-template-columns: 1fr; gap: 1rem; padding: 1.4rem; border-radius: 25px; }
+  .safe-icon { width: 52px; height: 52px; border-radius: 17px; }
+  .install-section { grid-template-columns: 1fr; width: min(calc(100% - 32px), 960px); }
+  .install-visual { width: 180px; justify-self: center; border-width: 7px; border-radius: 30px; }
+  .final-cta { padding: 5rem 1.2rem; }
+  .site-footer { grid-template-columns: 1fr; width: min(calc(100% - 32px), var(--page-width)); }
+  .site-footer > div { grid-column: 1; grid-row: auto; }
+  .site-footer > small { grid-column: 1; }
+}
+
+@media (max-width: 400px) {
+  .hero-copy h1 { font-size: 2.75rem; }
+  .hero-stage { min-height: 380px; }
+  .hero-moment-card { width: 88%; padding: 0.85rem; }
+  .hero-sticker { display: none; }
+  .showcase-art { min-height: 230px; }
+}

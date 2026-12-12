@@ -1,0 +1,103 @@
+"use client";
+
+import { Check, ShieldCheck, Sparkles } from "lucide-react";
+import { useState } from "react";
+import { useProfile } from "@/components/profile-provider";
+import { AGE_BANDS } from "@/content/ages";
+import { cn } from "@/lib/utils";
+
+export function ExperienceSettings() {
+  const { profile, setAge, setNickname, setTypeScale } = useProfile();
+  const [nickname, setNicknameValue] = useState(profile?.nickname ?? "");
+  const [savedMessage, setSavedMessage] = useState(false);
+
+  if (!profile) return null;
+
+  return (
+    <section className="settings-card">
+      <div className="panel-heading">
+        <span className="panel-icon"><Sparkles /></span>
+        <div><h2>Experience settings</h2><p>Changes take effect immediately.</p></div>
+      </div>
+
+      <label className="field-label" htmlFor="parent-nickname">Nickname</label>
+      <div className="inline-field">
+        <input
+          id="parent-nickname"
+          className="text-input"
+          value={nickname}
+          maxLength={24}
+          onChange={(event) => setNicknameValue(event.target.value)}
+          placeholder="Optional"
+        />
+        <button
+          className="button button-soft"
+          type="button"
+          onClick={() => {
+            setNickname(nickname);
+            setSavedMessage(true);
+            window.setTimeout(() => setSavedMessage(false), 1600);
+          }}
+        >
+          {savedMessage ? <Check size={16} /> : "Save"}
+        </button>
+      </div>
+
+      <span className="field-label">Age path</span>
+      <div className="parent-age-options">
+        {AGE_BANDS.map((age) => (
+          <button
+            key={age.id}
+            type="button"
+            className={cn("parent-age-button", profile.ageId === age.id && "is-active")}
+            aria-pressed={profile.ageId === age.id}
+            onClick={() => setAge(age.id)}
+          >
+            <strong>{age.years}</strong><span>{age.stage}</span>
+          </button>
+        ))}
+      </div>
+
+      <span className="field-label">Text size</span>
+      <div className="segmented-control">
+        <button
+          type="button"
+          className={cn(profile.typeScale === "comfortable" && "is-active")}
+          aria-pressed={profile.typeScale === "comfortable"}
+          onClick={() => setTypeScale("comfortable")}
+        >
+          Comfortable
+        </button>
+        <button
+          type="button"
+          className={cn(profile.typeScale === "large" && "is-active")}
+          aria-pressed={profile.typeScale === "large"}
+          onClick={() => setTypeScale("large")}
+        >
+          Larger text
+        </button>
+      </div>
+    </section>
+  );
+}
+
+export function SafetyExplainer() {
+  return (
+    <section className="safety-explainer">
+      <div className="panel-heading">
+        <span className="panel-icon sage"><ShieldCheck /></span>
+        <div><h2>How the companion works</h2><p>Structured guidance, clear boundaries.</p></div>
+      </div>
+      <ul>
+        <li><Check /><span><strong>No open-ended AI chat.</strong> Children choose curated topics and receive age-specific guidance.</span></li>
+        <li><Check /><span><strong>Scripture is cited.</strong> Exact Bible text is separated from reflection and practical ideas.</span></li>
+        <li><Check /><span><strong>Safety escalates to people.</strong> Harm, abuse, and crisis content directs the child to a trusted adult and local emergency support.</span></li>
+        <li><Check /><span><strong>No divine impersonation.</strong> The app never claims to be Jesus or to speak with new divine authority.</span></li>
+      </ul>
+      <p className="safety-limits">
+        Kids Bible supports families; it does not replace a church community, professional care,
+        or emergency services.
+      </p>
+    </section>
+  );
+}

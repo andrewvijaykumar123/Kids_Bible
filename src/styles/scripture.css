@@ -1,0 +1,117 @@
+.scripture-emblem {
+  display: grid;
+  width: 130px;
+  height: 130px;
+  place-items: center;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  color: var(--ink);
+  background: var(--gold-soft);
+  box-shadow: var(--shadow-sm);
+  flex-shrink: 0;
+}
+
+.scripture-emblem span { height: 50px; font-family: var(--font-display); font-size: 5rem; line-height: 0.8; opacity: 0.25; }
+.scripture-emblem small { margin-top: -0.8rem; font-size: 0.52rem; font-weight: 850; letter-spacing: 0.08em; text-transform: uppercase; }
+
+.featured-verse {
+  position: relative;
+  margin-bottom: 1.4rem;
+  padding: clamp(1.6rem, 4vw, 3rem);
+  overflow: hidden;
+  border-radius: 28px;
+  color: var(--white);
+  background:
+    radial-gradient(circle at 90% 10%, rgba(239, 189, 98, 0.21), transparent 20rem),
+    var(--ink);
+  box-shadow: var(--shadow);
+}
+
+.featured-verse::after {
+  content: "“";
+  position: absolute;
+  right: 3%;
+  bottom: -85px;
+  color: rgba(255, 255, 255, 0.035);
+  font-family: var(--font-display);
+  font-size: 22rem;
+  line-height: 1;
+}
+
+.featured-verse-top { position: relative; z-index: 2; display: flex; align-items: center; justify-content: space-between; }
+
+.featured-verse blockquote {
+  position: relative;
+  z-index: 2;
+  max-width: 900px;
+  margin: 1.2rem 0;
+  font-family: var(--font-display);
+  font-size: clamp(1.65rem, 3.5vw, 2.75rem);
+  font-style: italic;
+  font-weight: 420;
+  line-height: 1.35;
+}
+
+.featured-verse-ref { position: relative; z-index: 2; display: flex; align-items: baseline; gap: 0.5rem; }
+.featured-verse-ref strong { font-size: 0.69rem; letter-spacing: 0.07em; text-transform: uppercase; }
+.featured-verse-ref span { color: rgba(255, 253, 247, 0.46); font-size: 0.6rem; }
+
+.verse-meaning {
+  position: relative;
+  z-index: 2;
+  max-width: 760px;
+  margin-top: 1.3rem;
+  padding-top: 1rem;
+  border-top: 1px solid rgba(255, 255, 255, 0.13);
+}
+
+.verse-meaning span { color: var(--gold); font-size: 0.59rem; font-weight: 900; letter-spacing: 0.1em; text-transform: uppercase; }
+.verse-meaning p { margin: 0.4rem 0 0; color: rgba(255, 253, 247, 0.7); font-size: 0.82rem; line-height: 1.6; }
+
+.copy-toast {
+  position: absolute;
+  right: 1.5rem;
+  bottom: 1.5rem;
+  z-index: 3;
+  padding: 0.35rem 0.6rem;
+  border-radius: 8px;
+  color: var(--ink);
+  background: var(--gold-soft);
+  font-size: 0.62rem;
+  font-weight: 850;
+  animation: fade-up 200ms ease both;
+}
+
+.scripture-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.85rem; }
+
+.verse-tile {
+  display: flex;
+  min-height: 270px;
+  flex-direction: column;
+  padding: 1.2rem;
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  text-align: left;
+  background: var(--paper);
+  cursor: pointer;
+  transition: transform 180ms ease, border-color 180ms ease, box-shadow 180ms ease;
+}
+
+.verse-tile:hover { transform: translateY(-4px); box-shadow: var(--shadow-sm); }
+.verse-tile.is-selected { border-color: rgba(23, 51, 60, 0.45); box-shadow: 0 0 0 2px rgba(23, 51, 60, 0.08); }
+.verse-tile-number { color: rgba(23, 51, 60, 0.27); font-family: var(--font-display); font-size: 0.67rem; }
+.verse-tile-theme { margin: 1.6rem 0 0.65rem; color: #9c6b2a; font-size: 0.56rem; font-weight: 900; letter-spacing: 0.1em; text-transform: uppercase; }
+.verse-tile blockquote { margin-bottom: 0.8rem; font-family: var(--font-display); font-size: 1.02rem; font-style: italic; line-height: 1.42; }
+.verse-tile strong { margin-top: auto; font-size: 0.62rem; letter-spacing: 0.05em; text-transform: uppercase; }
+.verse-tile-meaning { margin-top: 0.7rem; padding-top: 0.7rem; border-top: 1px solid var(--line); color: var(--ink-soft); font-size: 0.69rem; line-height: 1.45; }
+.translation-note svg { flex-shrink: 0; color: #805b24; }
+
+@media (max-width: 1000px) {
+  .scripture-grid { grid-template-columns: repeat(2, 1fr); }
+}
+
+@media (max-width: 640px) {
+  .scripture-emblem { display: none; }
+  .scripture-grid { grid-template-columns: 1fr; }
+  .featured-verse { padding: 1.4rem; border-radius: 22px; }
+}

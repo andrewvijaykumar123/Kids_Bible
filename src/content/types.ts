@@ -1,0 +1,87 @@
+export const AGE_IDS = ["3-5", "6-8", "9-12", "13-15", "16-18"] as const;
+
+export type AgeId = (typeof AGE_IDS)[number];
+export type ReadingTier = "little" | "young" | "older";
+
+export interface AgeBand {
+  id: AgeId;
+  years: string;
+  name: string;
+  stage: string;
+  description: string;
+  readingTier: ReadingTier;
+  minutes: string;
+  tone: string;
+  accent: string;
+  speechRate: number;
+}
+
+export interface StoryVariant {
+  title: string;
+  pages: string[];
+  wonder: string;
+  practice: string;
+  prayer: string;
+}
+
+export interface StoryQuiz {
+  question: string;
+  options: string[];
+  answer: number;
+  explanation: string;
+}
+
+export interface Story {
+  slug: string;
+  title: string;
+  subtitle: string;
+  scripture: string;
+  testament: "Old Testament" | "New Testament";
+  theme: string;
+  art: "shepherd" | "giant" | "storm" | "neighbour" | "tomb" | "creation";
+  accent: string;
+  minutes: number;
+  summary: string;
+  quiz: StoryQuiz;
+  variants: Record<AgeId, StoryVariant>;
+}
+
+export interface ScenarioVariant {
+  empathy: string;
+  prompt: string;
+  practice: string;
+  prayer: string;
+}
+
+export interface Scenario {
+  id: string;
+  title: string;
+  shortTitle: string;
+  icon: "cloud" | "users" | "shield" | "heart" | "flame" | "sun" | "rain" | "hands" | "compass" | "question";
+  color: string;
+  summary: string;
+  keywords: string[];
+  scripture: { reference: string; text: string };
+  needsAdult: boolean;
+  variants: Record<AgeId, ScenarioVariant>;
+}
+
+export interface Scripture {
+  id: string;
+  reference: string;
+  text: string;
+  theme: string;
+  meaning: Record<ReadingTier, string>;
+}
+
+export interface Profile {
+  version: 1;
+  ageId: AgeId;
+  nickname: string;
+  onboardedAt: string;
+  completedStories: string[];
+  savedStories: string[];
+  completedScenarios: string[];
+  moments: number;
+  typeScale: "comfortable" | "large";
+}

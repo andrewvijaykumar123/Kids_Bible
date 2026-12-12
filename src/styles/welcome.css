@@ -1,0 +1,258 @@
+.welcome-shell {
+  min-height: 100vh;
+  padding: 0 1.25rem 2rem;
+  background:
+    radial-gradient(circle at 85% 8%, rgba(239, 189, 98, 0.19), transparent 22rem),
+    var(--cream);
+}
+
+.welcome-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: min(100%, 1100px);
+  margin: 0 auto;
+  padding: 1.1rem 0;
+}
+
+.welcome-grid {
+  display: grid;
+  grid-template-columns: 0.9fr 1.1fr;
+  width: min(100%, 1100px);
+  min-height: 690px;
+  margin: 1rem auto 0;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 32px;
+  background: var(--paper);
+  box-shadow: var(--shadow-lg);
+}
+
+.welcome-aside {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  min-height: 100%;
+  padding: clamp(1.8rem, 4vw, 3.2rem);
+  overflow: hidden;
+  background: linear-gradient(160deg, var(--age-tint), #ede2cf);
+}
+
+.welcome-aside h1 {
+  margin-bottom: 1rem;
+  font-size: clamp(2.8rem, 5vw, 4.4rem);
+  line-height: 0.98;
+}
+
+.welcome-aside > div > p:not(.welcome-years) {
+  max-width: 340px;
+  color: var(--ink-soft);
+  font-size: 0.9rem;
+}
+
+.welcome-years {
+  margin-bottom: 0.4rem;
+  color: var(--age-ink);
+  font-family: var(--font-display);
+  font-size: 3.6rem;
+  font-weight: 400;
+  line-height: 1;
+}
+
+.welcome-aside blockquote {
+  position: relative;
+  z-index: 2;
+  margin: 0;
+  padding-top: 1.2rem;
+  border-top: 1px solid rgba(23, 51, 60, 0.13);
+  font-family: var(--font-display);
+  font-size: 0.9rem;
+  font-style: italic;
+  line-height: 1.55;
+}
+
+.welcome-aside cite {
+  display: block;
+  margin-top: 0.5rem;
+  font-family: var(--font-body);
+  font-size: 0.62rem;
+  font-style: normal;
+  font-weight: 850;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.welcome-orbit {
+  position: absolute;
+  right: -15%;
+  bottom: 20%;
+  width: 260px;
+  height: 260px;
+  border-radius: 50%;
+  opacity: 0.75;
+}
+
+.orbit-sun {
+  position: absolute;
+  top: 32px;
+  left: 65px;
+  width: 120px;
+  height: 120px;
+  border-radius: 50%;
+  background: var(--gold);
+  box-shadow: 0 0 60px rgba(239, 189, 98, 0.52);
+}
+
+.orbit-star {
+  position: absolute;
+  top: 10px;
+  right: 40px;
+  color: var(--coral);
+  font-size: 1.5rem;
+}
+
+.orbit-hill { position: absolute; bottom: 0; border-radius: 50% 50% 0 0; }
+.orbit-hill-one { left: -40px; width: 240px; height: 125px; background: rgba(23, 51, 60, 0.24); }
+.orbit-hill-two { right: -70px; width: 250px; height: 85px; background: rgba(23, 51, 60, 0.15); }
+
+.welcome-panel {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: clamp(1.7rem, 5vw, 3.8rem);
+}
+
+.stepper {
+  display: flex;
+  gap: 0.35rem;
+  margin-bottom: 2.8rem;
+}
+
+.stepper span {
+  width: 35px;
+  height: 3px;
+  border-radius: 999px;
+  background: var(--cream-deep);
+}
+
+.stepper span.is-active { background: var(--coral); }
+
+.welcome-step { max-width: 490px; }
+.welcome-step h2 { margin-bottom: 0.85rem; font-size: clamp(2rem, 4vw, 2.8rem); }
+.welcome-sub { margin-bottom: 1.6rem; color: var(--ink-soft); font-size: 0.9rem; }
+
+.age-options {
+  display: grid;
+  gap: 0.55rem;
+  margin-bottom: 1.4rem;
+}
+
+.age-option {
+  display: grid;
+  grid-template-columns: 64px 1fr 26px;
+  align-items: center;
+  gap: 0.75rem;
+  width: 100%;
+  padding: 0.75rem 0.8rem;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  text-align: left;
+  background: transparent;
+  cursor: pointer;
+  transition: border-color 160ms ease, background 160ms ease;
+}
+
+.age-option:hover { background: rgba(237, 226, 207, 0.26); }
+
+.age-option.is-selected {
+  border-color: rgba(23, 51, 60, 0.48);
+  background: rgba(237, 226, 207, 0.44);
+}
+
+.age-option-years {
+  font-family: var(--font-display);
+  font-size: 1.18rem;
+  font-weight: 560;
+}
+
+.age-option strong { display: block; font-size: 0.85rem; line-height: 1.3; }
+.age-option small { display: block; margin-top: 0.1rem; color: var(--ink-soft); font-size: 0.66rem; }
+
+.age-option-check {
+  display: grid;
+  width: 22px;
+  height: 22px;
+  place-items: center;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  color: var(--white);
+}
+
+.age-option.is-selected .age-option-check { border-color: var(--ink); background: var(--ink); }
+
+.welcome-next { width: 100%; margin-top: 0.85rem; }
+
+.privacy-note {
+  display: flex;
+  gap: 0.7rem;
+  margin: 1.2rem 0;
+  padding: 0.85rem;
+  border-radius: 14px;
+  color: var(--ink-soft);
+  background: #eaf0e7;
+}
+
+.privacy-note svg { flex-shrink: 0; color: #57775c; }
+.privacy-note p { margin: 0; font-size: 0.76rem; line-height: 1.55; }
+
+.consent-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.7rem;
+  margin: 1rem 0;
+  color: var(--ink-soft);
+  font-size: 0.79rem;
+  line-height: 1.45;
+  cursor: pointer;
+}
+
+.consent-row input {
+  width: 18px;
+  height: 18px;
+  margin-top: 0.04rem;
+  accent-color: var(--ink);
+  flex-shrink: 0;
+}
+
+.welcome-back {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  width: 100%;
+  margin-top: 1rem;
+  border: 0;
+  color: var(--ink-soft);
+  background: transparent;
+  font-size: 0.75rem;
+  font-weight: 750;
+  cursor: pointer;
+}
+
+.form-error { margin-top: 0.7rem; color: #943c35; font-size: 0.78rem; font-weight: 750; }
+
+@media (max-width: 760px) {
+  .welcome-shell { padding-inline: 0.8rem; }
+  .welcome-grid { grid-template-columns: 1fr; min-height: auto; margin-top: 0.4rem; border-radius: 24px; }
+  .welcome-aside { min-height: 280px; padding: 1.5rem; }
+  .welcome-aside h1 { font-size: 2.5rem; }
+  .welcome-aside blockquote { max-width: 65%; font-size: 0.76rem; }
+  .welcome-years { font-size: 2.3rem; }
+  .welcome-orbit { right: -6%; bottom: 4%; width: 190px; height: 190px; }
+  .orbit-sun { top: 25px; left: 50px; width: 85px; height: 85px; }
+  .orbit-hill-one { width: 180px; height: 95px; }
+  .welcome-panel { padding: 1.6rem 1.2rem 2rem; }
+  .stepper { margin-bottom: 1.8rem; }
+  .age-option { grid-template-columns: 58px 1fr 24px; }
+}
