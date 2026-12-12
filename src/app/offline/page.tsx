@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { CloudOff } from "lucide-react";
 import Link from "next/link";
 import { Brand } from "@/components/brand";
+import { ProductSignature } from "@/components/product-signature";
 
 export const metadata: Metadata = {
   title: "You’re offline",
@@ -22,6 +23,7 @@ export default function OfflinePage() {
       </p>
       <Link className="button button-primary" href="/home">Try again</Link>
       <span className="offline-note">Your saved progress stays on this device.</span>
+      <ProductSignature />
     </main>
   );
 }
