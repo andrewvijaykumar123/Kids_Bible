@@ -67,6 +67,7 @@
 .topic-card > span:not(.topic-icon) {
   display: -webkit-box;
   overflow: hidden;
+  padding-right: 1.35rem;
   color: var(--ink-soft);
   font-size: 0.66rem;
   line-height: 1.45;
