@@ -3,6 +3,7 @@
 import { MessageCircleHeart, ShieldCheck, Sparkles } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { AiLoading, AiResponseView } from "@/components/ai/ai-response";
+import { useAiEnabled } from "@/components/ai/use-ai-enabled";
 import type { AgeId } from "@/content/types";
 import { requestAi } from "@/lib/ai/client";
 import type { AiApiResponse } from "@/lib/ai/contracts";
@@ -20,10 +21,11 @@ export function AiCompanionFollowUp({
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(false);
   const controller = useRef<AbortController | null>(null);
+  const aiEnabled = useAiEnabled("companion", AI_COMPANION_ENABLED);
 
   useEffect(() => () => controller.current?.abort(), []);
 
-  if (!AI_COMPANION_ENABLED || ageId !== "16-18") return null;
+  if (!aiEnabled || ageId !== "16-18") return null;
 
   const submit = async () => {
     const trimmed = question.trim();
@@ -90,7 +92,12 @@ export function AiCompanionFollowUp({
           language stops AI immediately and points you to a trusted adult.
         </p>
         {loading && <AiLoading label="Thinking carefully with you…" />}
-        {error && <p className="ai-inline-error">The follow-up did not connect. The guided response above still stands.</p>}
+        {error && (
+          <p className="ai-inline-error" role="alert">
+            The follow-up did not connect. The guided response above still stands.
+            <button className="text-button" type="button" onClick={submit}>Try again</button>
+          </p>
+        )}
         {result && <AiResponseView response={result} />}
       </div>
     </details>

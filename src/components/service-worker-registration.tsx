@@ -6,6 +6,17 @@ export function ServiceWorkerRegistration() {
   useEffect(() => {
     if (process.env.NODE_ENV !== "production" || !("serviceWorker" in navigator)) return;
 
+    let refreshed = false;
+    const hadController = Boolean(navigator.serviceWorker.controller);
+    const onControllerChange = () => {
+      // Pick up a new deploy immediately in installed mobile PWAs instead of
+      // running yesterday's HTML and JavaScript indefinitely.
+      if (!hadController || refreshed) return;
+      refreshed = true;
+      window.location.reload();
+    };
+    navigator.serviceWorker.addEventListener("controllerchange", onControllerChange);
+
     const register = async () => {
       try {
         const registration = await navigator.serviceWorker.register("/sw.js", { scope: "/" });
@@ -24,6 +35,10 @@ export function ServiceWorkerRegistration() {
     };
 
     void register();
+
+    return () => {
+      navigator.serviceWorker.removeEventListener("controllerchange", onControllerChange);
+    };
   }, []);
 
   return null;
