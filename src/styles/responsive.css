@@ -161,7 +161,6 @@
     max-width: 980px;
   }
   .bible-text { max-width: 760px; }
-  .bible-chapter-strip { top: max(0.6rem, 5vw); }
   .desktop-rail {
     top: max(1.4rem, 5vw);
     bottom: max(1.4rem, 5vw);
@@ -214,7 +213,6 @@
     max-width: 1180px;
   }
   .bible-text { max-width: 900px; }
-  .bible-chapter-strip { top: max(0.6rem, 5vw); }
   .desktop-rail {
     top: max(1.4rem, 5vw);
     bottom: max(1.4rem, 5vw);
