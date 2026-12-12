@@ -20,12 +20,39 @@ export function AiCompanionFollowUp({
   const [result, setResult] = useState<AiApiResponse | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(false);
+  const [open, setOpen] = useState(true);
   const controller = useRef<AbortController | null>(null);
   const aiEnabled = useAiEnabled("companion", AI_COMPANION_ENABLED);
 
   useEffect(() => () => controller.current?.abort(), []);
 
-  if (!aiEnabled || ageId !== "16-18") return null;
+  if (!aiEnabled) return null;
+
+  const isLittle = ageId === "3-5" || ageId === "6-8";
+  const isYoung = ageId === "9-12";
+  let summaryLabel = "Ask one careful follow-up";
+  let intro =
+    "Ask about this feeling or next step. Do not include your name, address, school, or private details. A real trusted adult is always better for anything serious.";
+  let placeholder = "What would you like to understand better?";
+  let buttonLabel = "Ask";
+  let safetyNote =
+    "This is a one-question reflection, not a live chat. Crisis language stops AI immediately and points you to a trusted adult.";
+
+  if (isLittle) {
+    summaryLabel = "Ask together with a grown-up";
+    intro =
+      "A grown-up can type one question about this feeling. Keep names, school, and private details out. If something is serious, go to a trusted adult instead.";
+    placeholder = "A grown-up can help you ask…";
+    buttonLabel = "Ask together";
+    safetyNote =
+      "A grown-up should stay nearby. This is one guided question, not a live chat. Crisis language stops AI and points you to a trusted adult.";
+  } else if (isYoung) {
+    summaryLabel = "Ask one careful question";
+    intro =
+      "Ask about this feeling or next step. A grown-up should know you are using this. Do not include your name, school, or private details.";
+    safetyNote =
+      "This is one guided question, not a live chat. A trusted adult is always better for anything serious. Crisis language stops AI immediately and points you to a trusted adult.";
+  }
 
   const submit = async () => {
     const trimmed = question.trim();
@@ -56,23 +83,24 @@ export function AiCompanionFollowUp({
   };
 
   return (
-    <details className="ai-companion">
+    <details
+      className="ai-companion"
+      open={open}
+      onToggle={(event) => setOpen(event.currentTarget.open)}
+    >
       <summary>
-        <span><MessageCircleHeart size={17} /> Ask one careful follow-up</span>
+        <span><MessageCircleHeart size={17} /> {summaryLabel}</span>
         <span className="ai-badge"><Sparkles size={12} /> AI</span>
       </summary>
       <div className="ai-companion-body">
-        <p>
-          Ask about this feeling or next step. Do not include your name, address, school,
-          or private details. A real trusted adult is always better for anything serious.
-        </p>
+        <p>{intro}</p>
         <label>
           <span className="sr-only">Your follow-up question</span>
           <textarea
             value={question}
             maxLength={240}
             rows={3}
-            placeholder="What would you like to understand better?"
+            placeholder={placeholder}
             onChange={(event) => setQuestion(event.target.value)}
           />
         </label>
@@ -84,12 +112,11 @@ export function AiCompanionFollowUp({
             onClick={submit}
             disabled={loading || question.trim().length < 2 || result !== null}
           >
-            {loading ? "Listening…" : "Ask"}
+            {loading ? "Listening…" : buttonLabel}
           </button>
         </div>
         <p className="ai-companion-safety">
-          <ShieldCheck size={14} /> This is a one-question reflection, not a live chat. Crisis
-          language stops AI immediately and points you to a trusted adult.
+          <ShieldCheck size={14} /> {safetyNote}
         </p>
         {loading && <AiLoading label="Thinking carefully with you…" />}
         {error && (

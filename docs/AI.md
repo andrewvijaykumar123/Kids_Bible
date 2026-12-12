@@ -9,9 +9,9 @@ Cloudflare Workers AI provides four bounded study helpers:
 | Passage help | All ages | Selected verse and one of three fixed questions | Short explanation, wonder question, action, citations |
 | Word help | All ages | One glossary word in its actual verse | Contextual meaning and reflection |
 | Story wonder | All ages | Completed story and age band | One fresh wonder question and practice |
-| Companion follow-up | **16–18 only** | One question, maximum 240 characters | Empathetic reflection, one question, one next step, citations |
+| Companion follow-up | All ages (grown-up-led for 3–8) | One question, maximum 240 characters | Empathetic reflection, one question, one next step, citations |
 
-The app does not offer open-ended chat, AI-generated Scripture, AI as Jesus, or AI-generated crisis support.
+The app does not offer open-ended chat, AI-generated Scripture, AI as Jesus, or AI-generated crisis support. Every companion follow-up is a single guided question; ages 3–8 are designed to be typed with a grown-up.
 
 ## Architecture
 
@@ -29,7 +29,7 @@ Browser
       • compact prompt construction
       • Workers AI inference
       • citation/schema/policy validation
-      • Llama Guard response check for 16–18 follow-up
+      • Llama Guard response check for companion follow-up
   → validated answer or curated fallback
 ```
 
@@ -75,7 +75,7 @@ This is a pilot budget. It cannot provide unlimited unique AI answers to every c
 |---|---|
 | `AI_ENABLED` | Master server-side switch |
 | `AI_HELPERS_ENABLED` | Passage/word/story helpers |
-| `AI_COMPANION_ENABLED` | 16–18 follow-up |
+| `AI_COMPANION_ENABLED` | Guided companion follow-up (all ages) |
 | `CLOUDFLARE_AI_WORKER_URL` | Worker base URL |
 | `AI_SERVICE_TOKEN` | Worker bearer token; secret |
 | `AI_RATE_SALT` | Salt for hashed client rate-limit keys; secret |
@@ -141,7 +141,7 @@ To disable AI immediately, set `AI_ENABLED=false` and both `NEXT_PUBLIC_AI_*` fl
 ## Known limits
 
 - Free quota is shared per Cloudflare account, not per user.
-- The 16–18 follow-up is a single question, not a persistent conversation.
+- Every companion follow-up is a single question, not a persistent conversation; ages 3–8 use a grown-up-led mode.
 - Book-level content notes are not verse-by-verse maturity ratings.
 - AI output still requires named theological and safeguarding review before scaling.
 - No country-specific crisis service numbers are supplied yet.
