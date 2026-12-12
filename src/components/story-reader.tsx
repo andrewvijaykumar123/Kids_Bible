@@ -49,8 +49,11 @@ export function StoryReader({ story }: { story: Story }) {
     }
     window.speechSynthesis.cancel();
     const utterance = new SpeechSynthesisUtterance(variant.pages[page]);
+    utterance.lang = "en-US";
     utterance.rate = age.speechRate;
     utterance.pitch = 1;
+    // Keep every page at the API's maximum; iOS still follows the device volume.
+    utterance.volume = 1;
     utterance.onend = () => setSpeaking(false);
     utterance.onerror = () => setSpeaking(false);
     setSpeaking(true);
