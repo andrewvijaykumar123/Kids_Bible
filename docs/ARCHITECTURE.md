@@ -6,7 +6,7 @@ The app is a Next.js App Router application deployed on Vercel. It is **not** a 
 
 - `/` and `/offline` are statically rendered.
 - `/stories/[slug]` uses `generateStaticParams` for the six structured stories and rejects unknown slugs.
-- `/bible/[book]` is pre-generated for all 66 books; chapter text is fetched on demand from `/bible-data/<book>.json` and cached by the service worker.
+- `/bible/[book]` is pre-generated for all 66 books; chapter text is fetched on demand from `/bible-data/<book>.json` and cached by the service worker. Ages 3–12 also fetch a cached BBE chapter from `/bible-simple/[book]/[chapter]`.
 - `/welcome` and `/companion` use server rendering to resolve search parameters.
 - `/home`, `/stories`, `/bible`, `/scripture`, and `/parent` are pre-rendered application shells whose local profile is hydrated on the client.
 - `/api/today`, `/api/companion`, and `/api/health` are dynamic Node.js Vercel Functions.
@@ -48,7 +48,7 @@ All content is typed in `src/content/types.ts`:
 - Each life topic requires an age-specific draft response for every age band.
 - Each Scripture passage requires explanations for the three reading tiers.
 - The complete Bible metadata requires all 66 books, matching chapter counts, an introduction and older-reader context, and optional content notes.
-- Bible text is stored as one JSON file per book under `public/bible-data/`, generated from the public-domain WEB VPL source. This keeps 4.7 MB of Scripture out of the JavaScript bundle and allows per-book offline caching.
+- Bible text is stored as one JSON file per book under `public/bible-data/`, generated from the public-domain WEB VPL source. This keeps 4.7 MB of Scripture out of the JavaScript bundle and allows per-book offline caching. Ages 3–12 fetch a simplified BBE chapter from `/bible-simple/[book]/[chapter]`, cached at the edge and in the service worker; if it is unavailable, the reader falls back to WEB.
 - A glossary links selected terms in the verse text without altering the verse text.
 - Age bands map to tiers while retaining five distinct developmental paths.
 
@@ -90,12 +90,12 @@ See [AI.md](AI.md) for model selection, quota math, deployment, rotation, and pr
 
 - Pre-caches the marketing shell, offline page, Bible bookshelf, manifest, and icons.
 - Uses network-first navigation with an 8-second timeout and cached/offline fallback.
-- Uses cache-first for hashed Next.js assets, scripts, styles, images, fonts, and opened `/bible-data/` books.
+- Uses cache-first for hashed Next.js assets, scripts, styles, images, fonts, and opened `/bible-data/` and `/bible-simple/` chapters.
 - Never intercepts `/api/`, `/parent`, or the service worker itself.
 - Deletes caches from older version prefixes during activation.
 - Requests immediate activation through a controlled `SKIP_WAITING` message.
 
-The cache version (`kids-bible-v5`) must be incremented when the cache contract or bundled Bible data changes. The service worker is served with `no-store` so clients can discover updates promptly.
+The cache version (`kids-bible-v6`) must be incremented when the cache contract or bundled Bible data changes. The service worker is served with `no-store` so clients can discover updates promptly.
 
 ## Security
 
@@ -115,7 +115,7 @@ No secrets are exposed to the client. `.env.example` documents only future integ
 - The parent gate is a courtesy barrier, not authentication.
 - The current data source is source-controlled content rather than a CMS.
 - There is no server analytics, so product learning requires privacy-preserving instrumentation later.
-- The complete Bible uses a modern public-domain translation, not a child-level paraphrase. A licensed NIrV, ICB, or EasyEnglish text would require separate permission and review.
+- The Bible reader uses the public-domain WEB for ages 13–18 and the public-domain (US) BBE for ages 3–12. BBE is a simplified translation, not a child-level paraphrase; a licensed NIrV, ICB, or EasyEnglish text would require separate permission and review.
 - Content notes and introductions are book-level, not a verse-by-verse maturity rating.
 - AI is a bounded pilot limited by Cloudflare’s shared daily Neuron allocation; it is not unlimited chat.
 - AI prompts and outputs still require named theological and safeguarding review before scaling.

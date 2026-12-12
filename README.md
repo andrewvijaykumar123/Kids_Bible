@@ -14,7 +14,7 @@ This repository contains a deployable MVP.
 - Local-first onboarding with optional nickname and grown-up acknowledgement
 - Personalised “Today” experience with a daily story, promise, life topic, and practice
 - Six interactive Bible stories with age-specific language for every age band
-- Complete 66-book Bible reader: 1,189 chapters of the public-domain World English Bible, with chapter navigation, read-aloud, bookmarks, plain-language glossary, book context, and a caregiver co-reading mode
+- Complete 66-book Bible reader: 1,189 chapters, using the public-domain World English Bible for ages 13–18 and a simpler public-domain (US) Bible in Basic English reading for ages 3–12, with chapter navigation, read-aloud, bookmarks, plain-language glossary, book context, and a caregiver co-reading mode
 - Cloudflare Workers AI study helpers for Bible passages, contextual word meanings, story wonder questions, and an age-appropriate guided follow-up
 - Token-aware AI architecture with KV response caching, per-device/IP and global daily quota controls, reviewable citations, deterministic crisis bypass, and curated fallbacks
 - Read-aloud narration, story progress, bookmarks, reflection, prayer, a knowledge check, and completion tracking
@@ -72,6 +72,7 @@ npm start
 | `/stories/[slug]` | Pre-generated | Six static story routes with interactive client journey |
 | `/bible` | Static shell | Complete 66-book bookshelf with search, Testament filters, and saved places |
 | `/bible/[book]` | Pre-generated shell + on-demand text | Chapter reader with read-aloud, glossary, bookmarks, and caregiver mode |
+| `/bible-simple/[book]/[chapter]` | Dynamic data route | Cached BBE chapter for ages 3–12, with WEB fallback |
 | `/companion` | Dynamic shell | Structured age-specific life guidance |
 | `/scripture` | Static shell | Curated Scripture explorer |
 | `/parent` | Static shell, no-index | Gated family controls |
@@ -103,7 +104,7 @@ The production project is connected to this GitHub repository. Pushes to `main` 
 - No API stores request bodies, handles direct messages, or logs child input.
 - AI requests send only an age band, the selected public passage/story/topic, and one follow-up question for the current age band. No nickname, profile, IP address, or conversation history is sent to the model.
 - Cloudflare Workers AI documents zero data retention for standard inference and does not use inputs to train models. AI Gateway raw logging is not enabled.
-- `/api/` and `/parent` are excluded from service-worker caching.
+- `/api/` and `/parent` are excluded from service-worker caching. Opened `/bible-simple/` chapters are cached on the device.
 - Bible text is fetched as static public-domain chapter data; read books are cached on the device for offline use.
 - Public identity, advertising, behavioural analytics, and open-ended child chat are intentionally absent.
 - AI helpers fail closed to pre-written guided content when quota, safety, network, or output validation fails.
@@ -115,10 +116,10 @@ This architecture reduces risk; it does **not** replace legal review. COPPA, GDP
 This is a functional, validated pilot foundation. The following require named human/legal owners and are not fabricated in code:
 
 - Theological and safeguarding sign-off of all content and translation rights
-- A complete modern translation is included (the public-domain World English Bible), but it is **not rewritten at a 3–5 reading level**. Younger children receive read-aloud, glossary support, book introductions, and caregiver co-reading rather than a simplified translation.
+- The public-domain World English Bible is used for ages 13–18, and the public-domain (US) Bible in Basic English is used for ages 3–12. BBE is a simplified translation, not a child-level paraphrase; ages 3–5 still need caregiver co-reading, read-aloud, glossary support, and book introductions.
 - Named theological and safeguarding review of AI prompts, study-helper outputs, and companion follow-up behavior
 - Evaluation of AI safety, citation validity, denominational neutrality, and age suitability before scaling beyond the current pilot
-- A licensed child-level translation (for example EasyEnglish or NIrV) if simplified verse wording is required for ages 6–12
+- A licensed child-level translation (for example EasyEnglish or NIrV) if a true children’s translation, rather than BBE’s simplified English, is required
 - Expanded human-reviewed story and life-topic libraries
 - Parent accounts, encrypted cloud sync, and multi-device recovery
 - Local crisis-resource numbers by country
