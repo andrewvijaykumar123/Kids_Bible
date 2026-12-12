@@ -17,6 +17,10 @@ export function StoryReader({ story }: { story: Story }) {
   const [speaking, setSpeaking] = useState(false);
 
   useEffect(() => {
+    // Nudge mobile browsers to populate their voice list before the first tap.
+    if (typeof window !== "undefined" && "speechSynthesis" in window) {
+      window.speechSynthesis.getVoices();
+    }
     return () => {
       if (typeof window !== "undefined" && "speechSynthesis" in window) {
         window.speechSynthesis.cancel();
