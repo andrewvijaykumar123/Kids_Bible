@@ -1,4 +1,4 @@
-const VERSION = "kids-bible-v2";
+const VERSION = "kids-bible-v3";
 const SHELL_CACHE = `${VERSION}-shell`;
 const PAGES_CACHE = `${VERSION}-pages`;
 const ASSETS_CACHE = `${VERSION}-assets`;
@@ -7,6 +7,7 @@ const SHELL = [
   "/",
   "/home",
   "/stories",
+  "/bible",
   "/scripture",
   "/offline",
   "/manifest.webmanifest",
@@ -95,6 +96,7 @@ self.addEventListener("fetch", (event) => {
 
   if (
     url.pathname.startsWith("/_next/static/") ||
+    url.pathname.startsWith("/bible-data/") ||
     ["image", "font", "style", "script"].includes(request.destination)
   ) {
     event.respondWith(cacheFirstAsset(request));

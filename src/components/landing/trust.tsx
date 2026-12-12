@@ -47,7 +47,7 @@ export function VerseSection() {
         <span className="verse-mark">“</span>
         <blockquote>{verse.text}</blockquote>
         <span className="verse-reference">
-          {verse.reference} · {SCRIPTURES.length} curated passages to explore
+          {verse.reference} · {SCRIPTURES.length} curated promises and the complete 66-book Bible
         </span>
       </Reveal>
     </section>
@@ -80,7 +80,7 @@ export function TrustSection() {
           <h2>A quiet place in their pocket.</h2>
           <p>
             Install Kids Bible from the browser—no app store required. Read where Wi-Fi is thin,
-            with core stories available offline after a first visit.
+            with stories and opened Bible chapters available offline after a first visit.
           </p>
           <div className="install-steps">
             <span><b>1</b> Open in Safari or Chrome</span>

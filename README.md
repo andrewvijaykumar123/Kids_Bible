@@ -14,6 +14,7 @@ This repository contains a deployable MVP.
 - Local-first onboarding with optional nickname and grown-up acknowledgement
 - Personalised “Today” experience with a daily story, promise, life topic, and practice
 - Six interactive Bible stories with age-specific language for every age band
+- Complete 66-book Bible reader: 1,189 chapters of the public-domain World English Bible, with chapter navigation, read-aloud, bookmarks, plain-language glossary, book context, and a caregiver co-reading mode
 - Read-aloud narration, story progress, bookmarks, reflection, prayer, a knowledge check, and completion tracking
 - Ten age-shaped real-life topics: fear, sadness, friendship, bullying, loneliness, anger, honesty, forgiveness, purpose, and doubt (pending named theological/safeguarding sign-off before public launch)
 - A constrained companion interface with clear crisis/safeguarding escalation language
@@ -66,6 +67,8 @@ npm start
 | `/home` | Static shell + client profile | Personalised daily experience via `/api/today` |
 | `/stories` | Static shell | Age-filtered story library |
 | `/stories/[slug]` | Pre-generated | Six static story routes with interactive client journey |
+| `/bible` | Static shell | Complete 66-book bookshelf with search, Testament filters, and saved places |
+| `/bible/[book]` | Pre-generated shell + on-demand text | Chapter reader with read-aloud, glossary, bookmarks, and caregiver mode |
 | `/companion` | Dynamic shell | Structured age-specific life guidance |
 | `/scripture` | Static shell | Curated Scripture explorer |
 | `/parent` | Static shell, no-index | Gated family controls |
@@ -91,19 +94,21 @@ The production project is connected to this GitHub repository. Pushes to `main` 
 ## Privacy at this stage
 
 - The profile is an age band and optional nickname, not a real-name account.
-- Progress and settings stay in browser LocalStorage.
+- Progress, Bible reading position, bookmarks, and settings stay in browser LocalStorage.
 - No API stores request bodies, handles direct messages, or logs child input.
 - `/api/` and `/parent` are excluded from service-worker caching.
+- Bible text is fetched as static public-domain chapter data; read books are cached on the device for offline use.
 - Public identity, advertising, behavioural analytics, and open-ended AI chat are intentionally absent.
 
-This architecture reduces risk; it does **not** replace legal review. COPPA, GDPR-K, local safeguarding law, verifiable parental consent, and app-store requirements must be assessed before a public launch with accounts, analytics, or full Bible text.
+This architecture reduces risk; it does **not** replace legal review. COPPA, GDPR-K, local safeguarding law, verifiable parental consent, and app-store requirements must be assessed before a public launch with accounts, analytics, or a licensed child-level Bible translation.
 
 ## Honest production boundaries
 
 This is a functional, validated pilot foundation. The following require named human/legal owners and are not fabricated in code:
 
 - Theological and safeguarding sign-off of all content and translation rights
-- A full licensed Bible translation (the current 12 passages use the public-domain World English Bible)
+- A complete modern translation is included (the public-domain World English Bible), but it is **not rewritten at a 3–5 reading level**. Younger children receive read-aloud, glossary support, book introductions, and caregiver co-reading rather than a simplified translation.
+- Named editorial review of all book notes, glossary definitions, and caregiver guidance, plus a decision on whether to license a child-level translation (for example EasyEnglish or NIrV) for 6–12
 - Expanded human-reviewed story and life-topic libraries
 - Parent accounts, encrypted cloud sync, and multi-device recovery
 - Real AI generation with provider contracts, evaluation datasets, and human moderation
@@ -121,7 +126,8 @@ src/components/     journey UI, story art, companion, parent controls
 src/content/        typed age, story, scenario, and Scripture content
 src/lib/            daily planning, safety, companion, profile, site helpers
 src/styles/         responsive design system
-tests/              content, safety, profile, and personalisation contracts
+tests/              content, Bible integrity, safety, profile, and personalisation contracts
+scripts/            repeatable WEB VPL importer
 docs/               architecture, safety, and deployment guidance
-public/             service worker and generated PWA icons
+public/             service worker, generated PWA icons, and per-book Bible JSON
 ```

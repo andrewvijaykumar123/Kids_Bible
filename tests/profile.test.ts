@@ -23,6 +23,28 @@ describe("local profile validation", () => {
     expect(parseProfile({ version: 1, ageId: "25-30" })).toBeNull();
   });
 
+  it("keeps Bible reading state local and validates it", () => {
+    const profile = makeProfile("9-12", "Ada");
+    expect(profile.lastBibleReading).toBeNull();
+    expect(profile.bibleBookmarks).toEqual([]);
+
+    profile.lastBibleReading = {
+      bookSlug: "genesis",
+      chapter: 2,
+      at: "2026-12-12T00:00:00.000Z",
+    };
+    profile.bibleBookmarks = ["genesis:2", "revelation:22"];
+    expect(parseProfile(JSON.parse(JSON.stringify(profile)))).toEqual(profile);
+
+    const invalid = parseProfile({
+      ...profile,
+      lastBibleReading: { bookSlug: "not-a-book", chapter: 1, at: "now" },
+      bibleBookmarks: ["genesis:999", "bad", "revelation:22", 42],
+    });
+    expect(invalid?.lastBibleReading).toBeNull();
+    expect(invalid?.bibleBookmarks).toEqual(["revelation:22"]);
+  });
+
   it("clamps untrusted persisted values", () => {
     const profile = parseProfile({
       version: 1,

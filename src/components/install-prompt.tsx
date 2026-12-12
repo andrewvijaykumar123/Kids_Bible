@@ -22,9 +22,12 @@ export function InstallPrompt() {
     if (standalone || window.localStorage.getItem(DISMISS_KEY) === "true") return;
 
     const onPrompt = (event: Event) => {
+      if (window.localStorage.getItem(DISMISS_KEY) === "true") return;
       event.preventDefault();
       setInstallEvent(event as BeforeInstallPromptEvent);
-      window.setTimeout(() => setVisible(true), 12000);
+      window.setTimeout(() => {
+        if (window.localStorage.getItem(DISMISS_KEY) !== "true") setVisible(true);
+      }, 12000);
     };
     const onInstalled = () => {
       setInstalled(true);
@@ -43,6 +46,7 @@ export function InstallPrompt() {
 
   const dismiss = () => {
     setVisible(false);
+    setInstallEvent(null);
     window.localStorage.setItem(DISMISS_KEY, "true");
   };
 

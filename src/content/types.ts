@@ -74,6 +74,12 @@ export interface Scripture {
   meaning: Record<ReadingTier, string>;
 }
 
+export interface BibleReading {
+  bookSlug: string;
+  chapter: number;
+  at: string;
+}
+
 export interface Profile {
   version: 1;
   ageId: AgeId;
@@ -84,4 +90,6 @@ export interface Profile {
   completedScenarios: string[];
   moments: number;
   typeScale: "comfortable" | "large";
+  lastBibleReading: BibleReading | null;
+  bibleBookmarks: string[];
 }

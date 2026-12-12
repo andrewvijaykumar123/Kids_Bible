@@ -1,6 +1,7 @@
 "use client";
 
 import { BookOpenText, Check, Copy, Search, Sparkles } from "lucide-react";
+import Link from "next/link";
 import { useMemo, useState } from "react";
 import { useProfile } from "@/components/profile-provider";
 import { getAgeBand } from "@/content/ages";
@@ -140,9 +141,9 @@ export function ScriptureView() {
       <div className="translation-note">
         <Sparkles size={17} />
         <p>
-          This pilot uses {SCRIPTURES.length} curated passages from the public-domain World
-          English Bible. A full Bible reader should only be added with a properly licensed
-          translation and theological review.
+          These {SCRIPTURES.length} promises use the public-domain World English Bible. Read
+          every book and chapter in the <Link href="/bible">complete Bible reader</Link>.
+          Younger readers should co-read with a grown-up.
         </p>
       </div>
     </div>

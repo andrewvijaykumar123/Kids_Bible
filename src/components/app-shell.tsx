@@ -21,9 +21,16 @@ const NAV = [
   { href: "/home", label: "Today", icon: Home },
   { href: "/stories", label: "Stories", icon: LibraryBig },
   { href: "/companion", label: "Talk", icon: HeartHandshake },
-  { href: "/scripture", label: "Scripture", icon: BookOpenText },
+  { href: "/bible", label: "Bible", icon: BookOpenText },
   { href: "/parent", label: "Grown-ups", icon: ShieldCheck },
 ] as const;
+
+function isNavActive(pathname: string, href: string): boolean {
+  if (href === "/bible") {
+    return pathname === "/bible" || pathname.startsWith("/bible/") || pathname === "/scripture";
+  }
+  return pathname === href || pathname.startsWith(`${href}/`);
+}
 
 export function AppShell({ children }: { children: ReactNode }) {
   const pathname = usePathname();
@@ -69,7 +76,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         <Brand compact />
         <nav>
           {NAV.map(({ href, label, icon: Icon }) => {
-            const active = pathname === href || pathname.startsWith(`${href}/`);
+            const active = isNavActive(pathname, href);
             return (
               <Link
                 key={href}
@@ -97,7 +104,7 @@ export function AppShell({ children }: { children: ReactNode }) {
 
       <nav className="bottom-nav" aria-label="Main navigation">
         {NAV.map(({ href, label, icon: Icon }) => {
-          const active = pathname === href || pathname.startsWith(`${href}/`);
+          const active = isNavActive(pathname, href);
           return (
             <Link
               key={href}

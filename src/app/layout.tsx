@@ -17,7 +17,7 @@ export const metadata: Metadata = {
     template: "%s · Kids Bible",
   },
   description:
-    "An age-adaptive Bible companion for ages 3–18: beautiful stories, honest questions, and a next step grounded in Scripture.",
+    "An age-adaptive Bible companion for ages 3–18: the complete Bible, beautiful stories, honest questions, and a next step grounded in Scripture.",
   applicationName: "Kids Bible",
   manifest: "/manifest.webmanifest",
   formatDetection: { telephone: false, address: false, email: false },
@@ -36,7 +36,7 @@ export const metadata: Metadata = {
   openGraph: {
     title: "Kids Bible — With you, always",
     description:
-      "Stories, real-life questions, and biblical hope for every age from 3 to 18.",
+      "The complete Bible, stories, real-life questions, and biblical hope for every age from 3 to 18.",
     type: "website",
     siteName: "Kids Bible",
   },

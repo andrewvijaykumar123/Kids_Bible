@@ -5,7 +5,7 @@ export default function manifest(): MetadataRoute.Manifest {
     name: "Kids Bible — With you, always",
     short_name: "Kids Bible",
     description:
-      "Age-adaptive Bible stories, honest life questions, and Scripture for ages 3–18.",
+      "Read the complete 66-book Bible with age-shaped helps, stories, honest life questions, and Scripture for ages 3–18.",
     start_url: "/home",
     scope: "/",
     display: "standalone",
@@ -36,6 +36,7 @@ export default function manifest(): MetadataRoute.Manifest {
       },
     ],
     shortcuts: [
+      { name: "Read the Bible", short_name: "Bible", url: "/bible" },
       { name: "Today with Jesus", short_name: "Today", url: "/home" },
       { name: "Bible stories", short_name: "Stories", url: "/stories" },
       { name: "I need to talk", short_name: "Talk", url: "/companion" },

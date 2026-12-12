@@ -36,6 +36,8 @@ curl -fsS -X POST "$BASE/api/companion" \
   -d '{"topicId":"fear","ageId":"9-12"}'
 curl -fsSI "$BASE/sw.js"
 curl -fsS "$BASE/manifest.webmanifest"
+curl -fsSI "$BASE/bible-data/genesis.json"
+curl -fsS "$BASE/bible/genesis?chapter=1" | head
 ```
 
 Confirm:
@@ -45,9 +47,11 @@ Confirm:
 - `/api/companion` returns the fear response with HTTP 200.
 - `/api/today?age=25-30` returns HTTP 400.
 - `/sw.js` includes `Cache-Control: no-cache, no-store, must-revalidate`.
+- `/bible-data/genesis.json` returns JSON with 50 chapters and chapter data uses a cacheable `Cache-Control` header.
+- `/bible` lists 66 books, and `/bible/genesis?chapter=1` renders Genesis 1.
 - Security headers include `X-Content-Type-Options`, `X-Frame-Options`, and HSTS.
 - `/api/` and `/parent` are not cached by the service worker.
-- Landing, onboarding, Today, story, companion, Scripture, and parent routes render at 390px and 1440px.
+- Landing, onboarding, Today, story, Bible bookshelf, Bible chapter, companion, Scripture, and parent routes render at 390px and 1440px.
 
 ## PWA installation test
 
@@ -55,9 +59,10 @@ Confirm:
 2. Complete onboarding once.
 3. Choose Install / Add to Home Screen.
 4. Launch from the home-screen icon and verify standalone mode.
-5. Open at least one story, go offline, and revisit it.
-6. Verify `/parent` and API failures do not expose stale sensitive data.
-7. Deploy a cache-contract change and increment the service-worker version before testing updates.
+5. Open at least one story and one Bible chapter, go offline, and revisit them.
+6. Verify a second Bible book that was not opened does not appear as if it were pre-cached.
+7. Verify `/parent` and API failures do not expose stale sensitive data.
+8. Deploy a cache-contract or Bible-data change and increment the service-worker version before testing updates.
 
 ## Rollback
 
@@ -71,5 +76,6 @@ Confirm:
 - LocalStorage progress is tied to one browser profile and is not backed up.
 - The parent gate is not authentication.
 - Content is source-controlled; editorial changes require review and redeployment.
-- Real AI and a full licensed Bible are not connected.
+- The complete Bible uses the public-domain WEB, not a child-level translation; younger readers require caregiver co-reading.
+- Real AI and account systems are not connected.
 - Vercel deployment must be authorized in the Vercel account; repository code cannot create that authorization by itself.

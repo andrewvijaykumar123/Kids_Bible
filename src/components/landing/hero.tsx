@@ -21,18 +21,19 @@ export function LandingHero() {
             <em>Always with you.</em>
           </h1>
           <p className="hero-lead">
-            Beautiful Bible stories, honest conversations, and a next step for real life—shaped
-            for exactly where your child is growing.
+            The complete Bible, beautiful stories, honest conversations, and a next step for real
+            life—shaped for exactly where your child is growing.
           </p>
           <div className="hero-actions">
             <Link className="button button-primary" href="/welcome">
               Find your path <ArrowRight size={18} aria-hidden="true" />
             </Link>
-            <Link className="button button-soft" href="/stories">
-              Explore stories
+            <Link className="button button-soft" href="/bible">
+              Open the Bible
             </Link>
           </div>
           <div className="hero-trust">
+            <span><Check size={14} /> 66 books</span>
             <span><Check size={14} /> No ads</span>
             <span><Check size={14} /> No public profiles</span>
             <span><Check size={14} /> Works offline</span>

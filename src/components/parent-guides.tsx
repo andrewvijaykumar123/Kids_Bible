@@ -45,8 +45,9 @@ export function DataCard() {
         <span className="eyebrow"><LockKeyhole size={14} /> Your data</span>
         <h2>Private by design</h2>
         <p>
-          Progress, nickname, and settings are stored in this browser only. There is no server
-          account and no analytics profile. Export or erase the local journey below.
+          Progress, Bible reading position, bookmarks, nickname, and settings are stored in
+          this browser only. There is no server account and no analytics profile. Export or
+          erase the local journey below.
         </p>
       </div>
       <div className="data-actions">

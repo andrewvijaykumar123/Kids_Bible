@@ -6,8 +6,9 @@ The app is a Next.js App Router application deployed on Vercel. It is **not** a 
 
 - `/` and `/offline` are statically rendered.
 - `/stories/[slug]` uses `generateStaticParams` for the six structured stories and rejects unknown slugs.
+- `/bible/[book]` is pre-generated for all 66 books; chapter text is fetched on demand from `/bible-data/<book>.json` and cached by the service worker.
 - `/welcome` and `/companion` use server rendering to resolve search parameters.
-- `/home`, `/stories`, `/scripture`, and `/parent` are pre-rendered application shells whose local profile is hydrated on the client.
+- `/home`, `/stories`, `/bible`, `/scripture`, and `/parent` are pre-rendered application shells whose local profile is hydrated on the client.
 - `/api/today`, `/api/companion`, and `/api/health` are dynamic Node.js Vercel Functions.
 - `/` and `/parent` are converted to static shells where possible; the absence of server-side child data is a privacy advantage.
 - `vercel.json` pins the framework and reproduces the install/build commands.
@@ -39,9 +40,12 @@ All content is typed in `src/content/types.ts`:
 - Each story requires a variant for every age band.
 - Each life topic requires an age-specific draft response for every age band.
 - Each Scripture passage requires explanations for the three reading tiers.
+- The complete Bible metadata requires all 66 books, matching chapter counts, an introduction and older-reader context, and optional content notes.
+- Bible text is stored as one JSON file per book under `public/bible-data/`, generated from the public-domain WEB VPL source. This keeps 4.7 MB of Scripture out of the JavaScript bundle and allows per-book offline caching.
+- A glossary links selected terms in the verse text without altering the verse text.
 - Age bands map to tiers while retaining five distinct developmental paths.
 
-Tests enforce completeness. A content change cannot silently omit an age band without failing CI.
+Tests enforce completeness. A content change cannot silently omit an age band, book, chapter, or book-level orientation note without failing CI.
 
 ## Companion boundaries
 
@@ -78,14 +82,14 @@ The model must never be responsible for reproducing exact Scripture. Insert lice
 
 `public/sw.js` is a deliberately small service worker:
 
-- Pre-caches the marketing shell, offline page, manifest, and icons.
+- Pre-caches the marketing shell, offline page, Bible bookshelf, manifest, and icons.
 - Uses network-first navigation with a 4.5-second timeout and cached/offline fallback.
-- Uses cache-first for hashed Next.js assets, scripts, styles, images, and fonts.
+- Uses cache-first for hashed Next.js assets, scripts, styles, images, fonts, and opened `/bible-data/` books.
 - Never intercepts `/api/`, `/parent`, or the service worker itself.
 - Deletes caches from older version prefixes during activation.
 - Requests immediate activation through a controlled `SKIP_WAITING` message.
 
-The cache version (`kids-bible-v1`) must be incremented when the cache contract changes. The service worker is served with `no-store` so clients can discover updates promptly.
+The cache version (`kids-bible-v3`) must be incremented when the cache contract or bundled Bible data changes. The service worker is served with `no-store` so clients can discover updates promptly.
 
 ## Security
 
@@ -105,4 +109,6 @@ No secrets are exposed to the client. `.env.example` documents only future integ
 - The parent gate is a courtesy barrier, not authentication.
 - The current data source is source-controlled content rather than a CMS.
 - There is no server analytics, so product learning requires privacy-preserving instrumentation later.
-- Real AI, licensed full-Bible ingestion, and account systems remain future work.
+- The complete Bible uses a modern public-domain translation, not a child-level paraphrase. A licensed NIrV, ICB, or EasyEnglish text would require separate permission and review.
+- Content notes and introductions are book-level, not a verse-by-verse maturity rating.
+- Real AI and account systems remain future work.

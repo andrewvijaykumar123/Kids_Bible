@@ -1,5 +1,6 @@
 import { AGE_IDS, isAgeId } from "@/content/ages";
-import type { AgeId, Profile } from "@/content/types";
+import { getBibleBook } from "@/content/bible/books";
+import type { AgeId, BibleReading, Profile } from "@/content/types";
 
 export const PROFILE_KEY = "kids-bible:profile:v1";
 export const STORAGE_EVENT = "kids-bible:profile-changed";
@@ -15,11 +16,45 @@ export function makeProfile(ageId: AgeId, nickname = ""): Profile {
     completedScenarios: [],
     moments: 0,
     typeScale: "comfortable",
+    lastBibleReading: null,
+    bibleBookmarks: [],
   };
 }
 
 function stringArray(value: unknown): string[] {
   return Array.isArray(value) ? value.filter((item): item is string => typeof item === "string") : [];
+}
+
+function bibleBookmarks(value: unknown): string[] {
+  return stringArray(value)
+    .filter((item) => {
+      const [slug, chapterText] = item.split(":");
+      if (!chapterText || !/^\d+$/u.test(chapterText)) return false;
+      const chapter = Number.parseInt(chapterText, 10);
+      const book = slug ? getBibleBook(slug) : undefined;
+      return Boolean(book && chapter >= 1 && chapter <= book.chapters);
+    })
+    .slice(0, 200);
+}
+
+function bibleReading(value: unknown): BibleReading | null {
+  if (!value || typeof value !== "object") return null;
+  const candidate = value as Partial<BibleReading>;
+  if (typeof candidate.bookSlug !== "string" || !getBibleBook(candidate.bookSlug)) return null;
+  if (
+    typeof candidate.chapter !== "number" ||
+    !Number.isFinite(candidate.chapter) ||
+    candidate.chapter < 1
+  ) {
+    return null;
+  }
+  const book = getBibleBook(candidate.bookSlug);
+  if (!book || candidate.chapter > book.chapters) return null;
+  return {
+    bookSlug: candidate.bookSlug,
+    chapter: Math.round(candidate.chapter),
+    at: typeof candidate.at === "string" ? candidate.at : new Date().toISOString(),
+  };
 }
 
 export function parseProfile(value: unknown): Profile | null {
@@ -41,6 +76,8 @@ export function parseProfile(value: unknown): Profile | null {
         ? Math.max(0, Math.min(100000, Math.round(candidate.moments)))
         : 0,
     typeScale: candidate.typeScale === "large" ? "large" : "comfortable",
+    lastBibleReading: bibleReading(candidate.lastBibleReading),
+    bibleBookmarks: bibleBookmarks(candidate.bibleBookmarks),
   };
 }
 
