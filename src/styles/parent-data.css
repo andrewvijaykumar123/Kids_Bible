@@ -31,7 +31,7 @@
 .data-card p { max-width: 610px; margin: 0; color: var(--ink-soft); font-size: 0.69rem; line-height: 1.5; }
 .data-card .eyebrow { margin-bottom: 0.4rem; font-size: 0.55rem; }
 .data-actions { display: flex; gap: 0.5rem; flex-shrink: 0; }
-.data-actions .button { min-height: 42px; padding: 0.55rem 0.8rem; font-size: 0.65rem; }
+.data-actions .button { min-height: 44px; padding: 0.55rem 0.8rem; font-size: 0.65rem; }
 
 @media (max-width: 800px) {
   .guide-grid { grid-template-columns: 1fr; }

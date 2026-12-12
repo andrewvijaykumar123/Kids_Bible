@@ -3,6 +3,7 @@
 
 .app-frame {
   min-height: 100vh;
+  min-height: 100dvh;
   background:
     radial-gradient(circle at 100% 0%, rgba(239, 189, 98, 0.13), transparent 25rem),
     var(--cream);
@@ -16,7 +17,11 @@
   align-items: center;
   justify-content: space-between;
   gap: 1rem;
-  padding: 0.9rem max(1.1rem, env(safe-area-inset-left));
+  padding: 0.9rem 1.1rem;
+  padding: calc(0.9rem + env(safe-area-inset-top))
+    max(1.1rem, env(safe-area-inset-right))
+    0.9rem
+    max(1.1rem, env(safe-area-inset-left));
   border-bottom: 1px solid rgba(23, 51, 60, 0.07);
   background: rgba(247, 241, 229, 0.87);
   backdrop-filter: blur(18px);
@@ -46,14 +51,14 @@
 
 .avatar-button {
   display: grid;
-  width: 35px;
-  height: 35px;
+  width: 44px;
+  height: 44px;
   place-items: center;
   border-radius: 50%;
   color: var(--white);
   background: var(--ink);
   font-family: var(--font-display);
-  font-size: 0.9rem;
+  font-size: 1rem;
   font-weight: 600;
 }
 
@@ -81,6 +86,7 @@
 
 .rail-link {
   display: flex;
+  min-height: 44px;
   align-items: center;
   gap: 0.75rem;
   padding: 0.68rem 0.8rem;
@@ -125,7 +131,9 @@
 .app-main {
   width: 100%;
   min-width: 0;
-  padding: 1.1rem 1rem calc(88px + env(safe-area-inset-bottom));
+  padding: 1.1rem 1rem 88px;
+  padding: 1.1rem max(1rem, env(safe-area-inset-right))
+    calc(88px + env(safe-area-inset-bottom)) max(1rem, env(safe-area-inset-left));
 }
 
 .bottom-nav {
@@ -136,7 +144,9 @@
   z-index: 70;
   display: grid;
   grid-template-columns: repeat(5, 1fr);
-  padding: 0.45rem 0.4rem calc(0.45rem + env(safe-area-inset-bottom));
+  padding: 0.45rem 0.4rem;
+  padding: 0.45rem max(0.4rem, env(safe-area-inset-right))
+    calc(0.45rem + env(safe-area-inset-bottom)) max(0.4rem, env(safe-area-inset-left));
   border-top: 1px solid rgba(23, 51, 60, 0.09);
   background: rgba(255, 253, 248, 0.94);
   box-shadow: 0 -8px 30px rgba(23, 51, 60, 0.07);
@@ -145,8 +155,10 @@
 
 .bottom-link {
   display: flex;
+  min-height: 44px;
   flex-direction: column;
   align-items: center;
+  justify-content: center;
   gap: 0.18rem;
   padding: 0.35rem 0.15rem;
   border-radius: 12px;
@@ -165,6 +177,7 @@
     width: auto;
     max-width: 1440px;
     margin-left: 235px;
-    padding: 1.6rem 2rem 2.5rem;
+    padding: 1.6rem max(2rem, env(safe-area-inset-right)) 2.5rem
+      max(2rem, env(safe-area-inset-left));
   }
 }

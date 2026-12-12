@@ -143,7 +143,7 @@
   border-top: 1px solid var(--line);
 }
 
-.reply-actions .button { min-height: 43px; padding: 0.65rem 1rem; font-size: 0.74rem; }
+.reply-actions .button { min-height: 44px; padding: 0.65rem 1rem; font-size: 0.74rem; }
 
 .reply-thanks {
   display: flex;

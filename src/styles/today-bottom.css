@@ -50,7 +50,7 @@
 .daily-action > div:nth-child(2) { flex: 1; }
 .daily-action .eyebrow { margin-bottom: 0.15rem; font-size: 0.56rem; }
 .daily-action h3 { margin: 0; font-size: 0.82rem; font-weight: 650; line-height: 1.5; }
-.daily-action .button { flex-shrink: 0; min-height: 40px; padding: 0.55rem 0.9rem; font-size: 0.7rem; }
+.daily-action .button { flex-shrink: 0; min-height: 44px; padding: 0.55rem 0.9rem; font-size: 0.7rem; }
 
 @media (max-width: 640px) {
   .rhythm-grid { grid-template-columns: 1fr; }

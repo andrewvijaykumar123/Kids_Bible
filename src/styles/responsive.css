@@ -79,3 +79,148 @@
   .hero-sticker { display: none; }
   .showcase-art { min-height: 230px; }
 }
+
+@media (pointer: coarse) {
+  .site-nav > a:not(.button) {
+    display: inline-flex;
+    min-height: 44px;
+    align-items: center;
+  }
+}
+
+/* Large touch/TV screens at 720p–1080p get the 10-foot reading scale even
+   before the ultrawide breakpoint. Desktop pointers keep the denser layout. */
+@media (min-width: 1200px) and (hover: none), (min-width: 1200px) and (pointer: none) {
+  html { font-size: 20px; }
+  html[data-type-scale="large"] { font-size: 22px; }
+
+  .app-frame {
+    padding-left: calc(max(1.4rem, 5vw) + 225px);
+  }
+  .app-main {
+    width: auto;
+    max-width: 1440px;
+    margin-inline: 0;
+    padding: max(2.5rem, 5vw) 2rem max(3rem, 5vw);
+  }
+  .today-page,
+  .bible-page,
+  .library-page,
+  .scripture-page,
+  .companion-page,
+  .parent-page {
+    width: min(100%, 1180px);
+    max-width: 1180px;
+  }
+  .reader-page {
+    width: min(100%, 980px);
+    max-width: 980px;
+  }
+  .bible-text { max-width: 760px; }
+  .bible-chapter-strip { top: max(0.6rem, 5vw); }
+  .desktop-rail {
+    top: max(1.4rem, 5vw);
+    bottom: max(1.4rem, 5vw);
+    left: max(1.4rem, 5vw);
+  }
+
+  .button,
+  .rail-link,
+  .chapter-step,
+  .bible-chapter-select select,
+  .text-link,
+  .quiet-link,
+  .life-card-link,
+  .back-link {
+    min-height: 52px;
+  }
+  .icon-button { width: 52px; height: 52px; }
+  .install-prompt { right: max(1.5rem, 5vw); bottom: max(1.5rem, 5vw); }
+  .glossary-panel { right: max(1rem, 5vw); bottom: max(1.2rem, 5vw); }
+}
+
+/* Large-screen and TV composition. The wider column keeps 4K/large-TV
+   viewports from leaving the app stranded against the left rail. */
+@media (min-width: 1800px) {
+  html { font-size: 22px; }
+  html[data-type-scale="large"] { font-size: 24px; }
+
+  .app-frame {
+    padding-left: calc(max(1.4rem, 5vw) + 225px);
+  }
+
+  .app-main {
+    max-width: 1680px;
+    margin-inline: auto;
+    padding: max(2.5rem, 5vw) clamp(2rem, 3vw, 3.5rem) max(3rem, 5vw);
+  }
+
+  .today-page,
+  .bible-page,
+  .library-page,
+  .scripture-page,
+  .companion-page,
+  .parent-page {
+    width: min(100%, 1480px);
+    max-width: 1480px;
+  }
+
+  .reader-page {
+    width: min(100%, 1180px);
+    max-width: 1180px;
+  }
+  .bible-text { max-width: 900px; }
+  .bible-chapter-strip { top: max(0.6rem, 5vw); }
+  .desktop-rail {
+    top: max(1.4rem, 5vw);
+    bottom: max(1.4rem, 5vw);
+    left: max(1.4rem, 5vw);
+  }
+  .today-story { min-height: 600px; }
+
+  .button,
+  .rail-link,
+  .chapter-step,
+  .bible-chapter-select select,
+  .text-link,
+  .quiet-link,
+  .life-card-link,
+  .back-link {
+    min-height: 52px;
+  }
+
+  .icon-button { width: 52px; height: 52px; }
+  .install-prompt { right: max(1.5rem, 5vw); bottom: max(1.5rem, 5vw); }
+  .glossary-panel { right: max(1rem, 5vw); bottom: max(1.2rem, 5vw); }
+}
+
+@media (min-width: 2400px) {
+  html { font-size: 24px; }
+  html[data-type-scale="large"] { font-size: 26px; }
+
+  .app-frame {
+    padding-left: max(1.4rem, calc((100vw - 2065px) / 2 + 225px));
+  }
+  .app-main {
+    width: 1840px;
+    max-width: 1840px;
+    margin-inline: 0;
+  }
+  .desktop-rail {
+    left: max(1.4rem, calc((100vw - 2065px) / 2));
+  }
+  .today-page,
+  .bible-page,
+  .library-page,
+  .scripture-page,
+  .companion-page,
+  .parent-page {
+    width: min(100%, 1640px);
+    max-width: 1640px;
+  }
+  .reader-page {
+    width: min(100%, 1320px);
+    max-width: 1320px;
+  }
+  .bible-text { max-width: 1000px; }
+}

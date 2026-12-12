@@ -36,6 +36,7 @@ html[data-type-scale="large"] { font-size: 18px; }
 body {
   margin: 0;
   min-height: 100vh;
+  min-height: 100dvh;
   color: var(--ink);
   background: var(--cream);
   font-family: var(--font-body);
@@ -171,7 +172,7 @@ img, svg { display: block; }
   background: transparent;
 }
 
-.button-small { min-height: 42px; padding: 0.6rem 1.1rem; font-size: 0.82rem; }
+.button-small { min-height: 44px; padding: 0.6rem 1.1rem; font-size: 0.82rem; }
 .button-danger { color: #fff; background: #a53e36; }
 
 .button-ghost-danger {
@@ -182,6 +183,7 @@ img, svg { display: block; }
 
 .quiet-link {
   display: inline-flex;
+  min-height: 44px;
   align-items: center;
   gap: 0.4rem;
   color: var(--ink-soft);
@@ -193,6 +195,7 @@ img, svg { display: block; }
 
 .text-link {
   display: inline-flex;
+  min-height: 44px;
   align-items: center;
   gap: 0.4rem;
   color: var(--ink);
@@ -204,8 +207,8 @@ img, svg { display: block; }
 
 .icon-button {
   display: inline-grid;
-  width: 40px;
-  height: 40px;
+  width: 44px;
+  height: 44px;
   padding: 0;
   place-items: center;
   border: 1px solid var(--line);

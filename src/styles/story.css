@@ -39,7 +39,7 @@
 
 .library-stat strong { font-family: var(--font-display); font-size: 2rem; font-weight: 500; line-height: 1; }
 .library-stat span { margin: 0.25rem 0 0.6rem; color: var(--ink-soft); font-size: 0.68rem; }
-.library-stat a { color: var(--ink); font-size: 0.65rem; font-weight: 850; text-decoration: underline; text-underline-offset: 3px; }
+.library-stat a { display: inline-flex; min-height: 44px; align-items: center; color: var(--ink); font-size: 0.65rem; font-weight: 850; text-decoration: underline; text-underline-offset: 3px; }
 
 .library-controls, .scripture-controls {
   display: flex;
@@ -54,6 +54,7 @@
 
 .search-box {
   display: flex;
+  min-height: 44px;
   align-items: center;
   gap: 0.5rem;
   min-width: 220px;
@@ -62,12 +63,14 @@
   color: var(--ink-soft);
 }
 
-.search-box input { width: 100%; border: 0; outline: 0; color: var(--ink); background: transparent; font-size: 0.8rem; }
+.search-box input { width: 100%; min-height: 44px; border: 0; outline: 0; color: var(--ink); background: transparent; font-size: 0.8rem; }
 .search-box input::placeholder { color: #8c999a; }
 .filter-chips { display: flex; gap: 0.35rem; overflow-x: auto; scrollbar-width: none; }
 .filter-chips::-webkit-scrollbar { display: none; }
 
 .filter-chip {
+  min-width: 44px;
+  min-height: 44px;
   padding: 0.42rem 0.7rem;
   border: 1px solid transparent;
   border-radius: 999px;
@@ -84,6 +87,7 @@
 
 .save-filter {
   display: inline-flex;
+  min-height: 44px;
   align-items: center;
   gap: 0.35rem;
   margin-left: auto;

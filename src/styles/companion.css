@@ -109,6 +109,12 @@
 }
 
 .companion-away svg { flex-shrink: 0; color: #53745a; }
+.companion-away a {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+}
+
 .companion-away p { margin: 0; font-size: 0.72rem; line-height: 1.55; }
 .companion-away a { font-weight: 850; text-decoration: underline; text-underline-offset: 2px; }
 

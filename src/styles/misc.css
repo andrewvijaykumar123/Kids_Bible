@@ -1,10 +1,15 @@
 .offline-shell, .not-found-shell {
   display: flex;
   min-height: 100vh;
+  min-height: 100dvh;
   flex-direction: column;
   align-items: center;
   justify-content: center;
   padding: 2rem 1.2rem;
+  padding: calc(2rem + env(safe-area-inset-top))
+    max(1.2rem, env(safe-area-inset-right))
+    calc(2rem + env(safe-area-inset-bottom))
+    max(1.2rem, env(safe-area-inset-left));
   text-align: center;
   background:
     radial-gradient(circle at 50% 20%, rgba(239, 189, 98, 0.17), transparent 25rem),

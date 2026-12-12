@@ -2,7 +2,12 @@
   position: relative;
   display: grid;
   min-height: 100vh;
+  min-height: 100dvh;
   padding: 1.5rem;
+  padding: calc(1.5rem + env(safe-area-inset-top))
+    max(1.5rem, env(safe-area-inset-right))
+    calc(1.5rem + env(safe-area-inset-bottom))
+    max(1.5rem, env(safe-area-inset-left));
   overflow: hidden;
   place-items: center;
   background: var(--ink);
@@ -62,6 +67,7 @@
 .install-prompt {
   position: fixed;
   right: 1rem;
+  right: max(1rem, env(safe-area-inset-right));
   bottom: calc(82px + env(safe-area-inset-bottom));
   z-index: 80;
   display: grid;
@@ -69,6 +75,7 @@
   align-items: center;
   gap: 0.75rem;
   width: min(calc(100% - 2rem), 430px);
+  width: min(calc(100% - 2rem - env(safe-area-inset-left) - env(safe-area-inset-right)), 430px);
   padding: 0.8rem;
   border: 1px solid rgba(255, 255, 255, 0.12);
   border-radius: 18px;
@@ -91,8 +98,8 @@
 .install-prompt strong { display: block; font-size: 0.78rem; }
 .install-prompt span { display: block; color: rgba(255, 255, 255, 0.62); font-size: 0.64rem; line-height: 1.35; }
 .install-prompt .text-button { border: 0; color: var(--gold); background: transparent; font-size: 0.72rem; font-weight: 850; cursor: pointer; }
-.install-prompt .icon-button { width: 30px; height: 30px; border-color: rgba(255, 255, 255, 0.1); color: rgba(255, 255, 255, 0.6); background: transparent; }
+.install-prompt .icon-button { width: 44px; height: 44px; border-color: rgba(255, 255, 255, 0.1); color: rgba(255, 255, 255, 0.6); background: transparent; }
 
 @media (min-width: 1024px) {
-  .install-prompt { bottom: 1.5rem; right: 1.5rem; }
+  .install-prompt { bottom: 1.5rem; right: max(1.5rem, env(safe-area-inset-right)); }
 }
