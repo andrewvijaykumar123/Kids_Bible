@@ -20,7 +20,7 @@ export async function generateMetadata({
   if (!book) return {};
   return {
     title: book.name,
-    description: `Read ${book.name} in the complete World English Bible, with read-aloud and age-appropriate helps.`,
+    description: `Read ${book.name} in the World English Bible, with a simpler Bible in Basic English reading for ages 3–12, read-aloud, and age-appropriate helps.`,
     alternates: { canonical: `/bible/${book.slug}` },
   };
 }

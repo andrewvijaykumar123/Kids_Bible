@@ -93,7 +93,7 @@ export function BibleBookshelf() {
           }
         : {
             title: "Read widely. Read slowly.",
-            body: "This is the complete World English Bible, a modern public-domain translation. Book notes give context, but they do not replace wise teachers or your own careful reading.",
+            body: "This is the complete World English Bible for older readers, with a simpler Bible in Basic English reading for ages 3–12. Book notes give context, but they do not replace wise teachers or your own careful reading.",
             action: "Full text · Public domain",
             question: "What question are you bringing to Scripture today?",
           };
@@ -148,7 +148,7 @@ export function BibleBookshelf() {
               <span>public domain</span>
             </div>
           </div>
-          <p>World English Bible · 2020 stable text</p>
+          <p>WEB for 13–18 · BBE for 3–12</p>
         </aside>
       </section>
 
