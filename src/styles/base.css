@@ -242,6 +242,27 @@ img, svg { display: block; }
   box-shadow: 0 0 0 4px rgba(232, 134, 109, 0.15);
 }
 
+.text-button {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.2rem 0;
+  border: 0;
+  color: var(--ink);
+  background: transparent;
+  font: inherit;
+  font-size: 0.72rem;
+  font-weight: 850;
+  text-align: left;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+.text-button:hover { color: var(--coral); }
+.text-button-light { color: var(--white); }
+
 .field-label {
   display: flex;
   gap: 0.35rem;

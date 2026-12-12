@@ -112,3 +112,9 @@
   .reader-actions .button-primary { width: 100%; }
   .reader-actions .button-soft { margin-right: 0; }
 }
+
+@media (max-width: 380px) {
+  .reader-topbar { gap: 0.4rem; }
+  .reader-top-meta { gap: 0.3rem; }
+  .reader-top-meta .age-chip { padding-inline: 0.5rem; font-size: 0.58rem; }
+}
