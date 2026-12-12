@@ -32,7 +32,7 @@ Browser LocalStorage
              └─ curated fallback
 ```
 
-No API route writes a child profile. No current route accepts unrestricted free text. The only free-text surface is one 16–18 companion follow-up, capped at 240 characters and not persisted.
+No API route writes a child profile. No current route accepts unrestricted free text. The only free-text surface is one companion follow-up per selected topic, capped at 240 characters and not persisted.
 
 ### Profile lifecycle
 
@@ -65,7 +65,7 @@ The current companion is a deterministic retrieval interface, not an open-ended 
 5. The UI labels the experience as guided and surfaces trusted-adult guidance.
 6. Sensitive topics carry an additional safety banner.
 
-`safety.ts` contains a defence-in-depth crisis classifier. It is not currently connected to free-form input because free-form input is intentionally absent.
+`safety.ts` contains a defence-in-depth crisis classifier. It runs before any free-text companion follow-up reaches the model.
 
 ### AI study layer
 
@@ -77,7 +77,7 @@ The AI layer is deliberately separate from the curated companion:
 4. The Vercel route calls a service-authenticated Cloudflare Worker.
 5. The Worker checks the KV cache, reserves daily Neurons in a Durable Object, builds a compact prompt, and runs Workers AI.
 6. The response must pass schema, length, blocked-phrase, and citation allow-list checks.
-7. The 16–18 companion follow-up also passes Llama Guard.
+7. Every companion follow-up also passes Llama Guard.
 8. Any failure returns pre-written guided content instead of an unvalidated model answer.
 
 The public helpers cache their answers for 30 days. Private companion questions are never cached. The browser receives no provider credentials and never calls Cloudflare directly.
@@ -89,13 +89,13 @@ See [AI.md](AI.md) for model selection, quota math, deployment, rotation, and pr
 `public/sw.js` is a deliberately small service worker:
 
 - Pre-caches the marketing shell, offline page, Bible bookshelf, manifest, and icons.
-- Uses network-first navigation with a 4.5-second timeout and cached/offline fallback.
+- Uses network-first navigation with an 8-second timeout and cached/offline fallback.
 - Uses cache-first for hashed Next.js assets, scripts, styles, images, fonts, and opened `/bible-data/` books.
 - Never intercepts `/api/`, `/parent`, or the service worker itself.
 - Deletes caches from older version prefixes during activation.
 - Requests immediate activation through a controlled `SKIP_WAITING` message.
 
-The cache version (`kids-bible-v3`) must be incremented when the cache contract or bundled Bible data changes. The service worker is served with `no-store` so clients can discover updates promptly.
+The cache version (`kids-bible-v5`) must be incremented when the cache contract or bundled Bible data changes. The service worker is served with `no-store` so clients can discover updates promptly.
 
 ## Security
 

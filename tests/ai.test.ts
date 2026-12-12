@@ -7,7 +7,7 @@ import {
   type AiContext,
 } from "../cloudflare/ai-worker/src/core";
 import { buildAiContext } from "@/lib/ai/context";
-import { aiRequestSchema } from "@/lib/ai/contracts";
+import { aiRequestSchema, AI_AGE_IDS } from "@/lib/ai/contracts";
 
 const context: AiContext = {
   feature: "passage_help",
@@ -31,23 +31,18 @@ describe("AI contracts and prompt safety", () => {
     expect(messages[1].content).toContain("READING TIER: young");
   });
 
-  it("accepts only age-safe follow-up requests", () => {
-    expect(
-      aiRequestSchema.safeParse({
-        feature: "companion_followup",
-        ageId: "16-18",
-        topicId: "fear",
-        question: "How do I talk to my parent?",
-      }).success,
-    ).toBe(true);
-    expect(
-      aiRequestSchema.safeParse({
-        feature: "companion_followup",
-        ageId: "13-15",
-        topicId: "fear",
-        question: "How do I talk to my parent?",
-      }).success,
-    ).toBe(false);
+  it("accepts one-question follow-ups for every age band", () => {
+    for (const ageId of AI_AGE_IDS) {
+      expect(
+        aiRequestSchema.safeParse({
+          feature: "companion_followup",
+          ageId,
+          topicId: "fear",
+          question: "How do I talk to my parent?",
+        }).success,
+        ageId,
+      ).toBe(true);
+    }
     expect(
       aiRequestSchema.safeParse({
         feature: "passage_help",
@@ -153,7 +148,7 @@ describe("trusted AI context builder", () => {
     ).toBeNull();
   });
 
-  it("builds story and older-teen companion context", async () => {
+  it("builds story and companion context for every age band", async () => {
     const story = await buildAiContext({
       feature: "story_help",
       ageId: "6-8",
@@ -162,13 +157,16 @@ describe("trusted AI context builder", () => {
     expect(story?.context.excerpt.length).toBeGreaterThan(50);
     expect(story?.context.allowedRefs.length).toBeGreaterThan(0);
 
-    const companion = await buildAiContext({
-      feature: "companion_followup",
-      ageId: "16-18",
-      topicId: "fear",
-      question: "How can I tell an adult I need help?",
-    });
-    expect(companion?.context.question).toContain("adult");
-    expect(companion?.curated.action.length).toBeGreaterThan(15);
+    for (const ageId of AI_AGE_IDS) {
+      const companion = await buildAiContext({
+        feature: "companion_followup",
+        ageId,
+        topicId: "fear",
+        question: "How can I tell an adult I need help?",
+      });
+      expect(companion, ageId).not.toBeNull();
+      expect(companion?.context.ageId).toBe(ageId);
+      expect(companion?.curated.action.length).toBeGreaterThan(15);
+    }
   });
 });
