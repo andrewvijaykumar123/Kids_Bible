@@ -86,6 +86,8 @@ npm start
 
 `NEXT_PUBLIC_SITE_URL` is optional. When omitted on Vercel, canonical metadata uses `VERCEL_PROJECT_PRODUCTION_URL`.
 
+The production project is connected to this GitHub repository. Pushes to `main` trigger production deployments, and pull requests can produce preview deployments through the Vercel GitHub integration.
+
 ## Privacy at this stage
 
 - The profile is an age band and optional nickname, not a real-name account.
