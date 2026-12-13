@@ -77,7 +77,7 @@ export function StoryJourney({
           ))}
         </div>
         {answered && (
-          <div className={cn("quiz-feedback", correct ? "is-correct" : "is-kind")}>
+          <div className={cn("quiz-feedback", correct ? "is-correct" : "is-kind")} role="status">
             <strong>{correct ? "That’s it." : "Good wondering."}</strong>
             <p>{quiz.explanation}</p>
           </div>
@@ -93,8 +93,11 @@ export function StoryJourney({
   }
 
   return (
-    <section className="journey-stage done-stage">
-      <div className="done-sunburst" aria-hidden="true"><Sparkles /></div>
+    <section className="journey-stage done-stage" role="status" aria-live="polite">
+      <div className="done-sunburst" aria-hidden="true">
+        <Sparkles />
+        <span className="completion-orbit" />
+      </div>
       <span className="stage-kicker">A moment made room</span>
       <h1>{profile?.nickname ? `Well walked, ${profile.nickname}.` : "Well walked."}</h1>
       <p className="stage-lead">

@@ -3,7 +3,7 @@
 import { ArrowRight, BookHeart, Clock3, Compass, Sparkles } from "lucide-react";
 import Link from "next/link";
 import { motion } from "motion/react";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState, ViewTransition } from "react";
 import { useMotionSettings } from "@/components/motion";
 import { ProgressRing } from "@/components/progress-ring";
 import { StoryArtwork } from "@/components/story-artwork";
@@ -13,6 +13,7 @@ import { getAgeBand } from "@/content/ages";
 import { SCRIPTURE_TRANSLATION } from "@/content/scriptures";
 import { CORE_STORY_DAYS } from "@/content/stories/catalog";
 import { buildDailyPlan, type DailyPlan } from "@/lib/daily";
+import { storyTransitionName } from "@/lib/motion";
 import { clamp, dayKey } from "@/lib/utils";
 
 
@@ -39,11 +40,14 @@ export function TodayView() {
   );
   const plan = remotePlan?.key === planKey ? remotePlan.plan : localPlan;
   const nowInfo = useMemo(() => {
-    if (typeof window === "undefined") return { greeting: "Hello", dateLabel: "" };
+    if (typeof window === "undefined") {
+      return { greeting: "Hello", dateLabel: "", dayPart: "morning" as const };
+    }
     const now = new Date();
     const hour = now.getHours();
     return {
       greeting: hour < 12 ? "Good morning" : hour < 18 ? "Good afternoon" : "Good evening",
+      dayPart: hour < 12 ? ("morning" as const) : hour < 18 ? ("afternoon" as const) : ("evening" as const),
       dateLabel: new Intl.DateTimeFormat("en", {
         weekday: "long",
         month: "long",
@@ -79,7 +83,7 @@ export function TodayView() {
     );
   }
 
-  const { greeting, dateLabel } = nowInfo;
+  const { greeting, dateLabel, dayPart } = nowInfo;
   const age = getAgeBand(profile.ageId);
   const progress = clamp(
     Math.round((profile.completedStories.length / CORE_STORY_DAYS) * 100),
@@ -97,7 +101,7 @@ export function TodayView() {
         };
 
   return (
-    <div className="today-page">
+    <div className="today-page" data-day-part={dayPart}>
       <motion.section className="today-heading" {...enter()}>
         <div>
           <span className="eyebrow"><Sparkles size={14} /> {dateLabel} · Day {plan.day} of {plan.totalDays}{plan.leapDay ? " · Leap-day bonus" : ""}</span>
@@ -123,7 +127,13 @@ export function TodayView() {
 
       <section className="today-grid">
         <motion.article className="today-story" {...enter(0.1)}>
-          <StoryArtwork art={plan.story.art} title={plan.story.title} priority />
+          <ViewTransition
+            name={storyTransitionName(plan.story.slug)}
+            share="morph"
+            default="none"
+          >
+            <StoryArtwork art={plan.story.art} title={plan.story.title} priority />
+          </ViewTransition>
           <div className="today-story-overlay">
             <div className="today-story-tags">
               <span>{age.years} telling</span>
@@ -132,7 +142,11 @@ export function TodayView() {
             </div>
             <h2>{plan.variant.title}</h2>
             <p>{previewText(plan.variant.pages[0])}</p>
-            <Link className="button button-cream" href={`/stories/${plan.story.slug}`}>
+            <Link
+              className="button button-cream"
+              href={`/stories/${plan.story.slug}`}
+              transitionTypes={["story-open"]}
+            >
               Begin today’s story <ArrowRight size={17} aria-hidden="true" />
             </Link>
           </div>

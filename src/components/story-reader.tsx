@@ -3,13 +3,14 @@
 import { ArrowLeft, ArrowRight, Bookmark, Clock3, Pause, Play, Sparkles } from "lucide-react";
 import Link from "next/link";
 import { AnimatePresence, motion } from "motion/react";
-import { useEffect, useState } from "react";
+import { useEffect, useState, ViewTransition } from "react";
 import { useMotionSettings, ReadingProgress } from "@/components/motion";
 import { useProfile } from "@/components/profile-provider";
 import { StoryArtwork } from "@/components/story-artwork";
 import { StoryJourney } from "@/components/story-journey";
 import { getAgeBand } from "@/content/ages";
 import type { Story } from "@/content/types";
+import { EASE_OUT, pageTurnOffset, storyTransitionName } from "@/lib/motion";
 import { cn } from "@/lib/utils";
 
 export function StoryReader({ story }: { story: Story }) {
@@ -30,6 +31,7 @@ export function StoryReader({ story }: { story: Story }) {
   };
   const [phase, setPhase] = useState<"read" | "journey">("read");
   const [speaking, setSpeaking] = useState(false);
+  const [direction, setDirection] = useState<1 | -1>(1);
 
   useEffect(() => {
     // Nudge mobile browsers to populate their voice list before the first tap.
@@ -86,15 +88,27 @@ export function StoryReader({ story }: { story: Story }) {
       window.speechSynthesis.cancel();
       setSpeaking(false);
     }
+    setDirection(1);
     if (page < variant.pages.length - 1) setPage((current) => current + 1);
     else setPhase("journey");
+  };
+
+  const goBack = () => {
+    if (typeof window !== "undefined" && "speechSynthesis" in window) {
+      window.speechSynthesis.cancel();
+      setSpeaking(false);
+    }
+    setDirection(-1);
+    setPage((current) => Math.max(0, current - 1));
   };
 
   return (
     <div className="reader-page">
       <ReadingProgress />
       <header className="reader-topbar">
-        <Link className="back-link" href="/stories"><ArrowLeft size={17} /> Stories</Link>
+        <Link className="back-link" href="/stories" transitionTypes={["story-return"]}>
+          <ArrowLeft size={17} /> Stories
+        </Link>
         <div className="reader-top-meta">
           <span className="age-chip">{age.years} · {age.stage}</span>
           <button
@@ -119,7 +133,13 @@ export function StoryReader({ story }: { story: Story }) {
         >
       {phase === "read" ? (
         <>
-          <StoryArtwork art={story.art} title={variant.title} className="reader-art" priority />
+          <ViewTransition
+            name={storyTransitionName(story.slug)}
+            share="morph"
+            default="none"
+          >
+            <StoryArtwork art={story.art} title={variant.title} className="reader-art" priority />
+          </ViewTransition>
           <article className="reader-card">
             <div className="reader-progress">
               <div className="reader-progress-track">
@@ -140,11 +160,21 @@ export function StoryReader({ story }: { story: Story }) {
             </div>
 
             <motion.div
-              className="reader-text"
+              className="reader-text reader-text-motion"
               key={page}
-              initial={reduce ? false : { opacity: 0, y: 7 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: reduce ? 0 : 0.24, ease: [0.22, 1, 0.36, 1] }}
+              initial={
+                reduce
+                  ? false
+                  : {
+                      opacity: 0,
+                      x: pageTurnOffset(direction),
+                      rotateY: direction * 2,
+                      transformOrigin: direction > 0 ? "0% 50%" : "100% 50%",
+                    }
+              }
+              animate={{ opacity: 1, x: 0, rotateY: 0 }}
+              transition={{ duration: reduce ? 0 : 0.36, ease: EASE_OUT }}
+              style={{ transformPerspective: 1000 }}
             >
               <p>{variant.pages[page]}</p>
             </motion.div>
@@ -154,6 +184,11 @@ export function StoryReader({ story }: { story: Story }) {
                 <button className="button button-soft" type="button" onClick={narrate}>
                   {speaking ? <Pause size={17} /> : <Play size={17} />}
                   {speaking ? "Pause reading" : "Listen"}
+                </button>
+              )}
+              {page > 0 && (
+                <button className="button button-ghost" type="button" onClick={goBack}>
+                  <ArrowLeft size={17} /> Back
                 </button>
               )}
               <button className="button button-primary" type="button" onClick={advance}>

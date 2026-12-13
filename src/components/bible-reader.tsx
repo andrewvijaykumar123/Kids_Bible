@@ -485,7 +485,7 @@ export function BibleReader({ book }: { book: BibleBook }) {
         )}
       </div>
 
-      <article className="bible-paper" aria-busy={loading}>
+      <article className="bible-paper" aria-busy={loading} key={chapter}>
         <header className="bible-paper-heading">
           <div>
             <span>{book.name}</span>

@@ -1,6 +1,7 @@
 import { ArrowRight } from "lucide-react";
 import Link from "next/link";
 import { Brand } from "@/components/brand";
+import { ReadingProgress } from "@/components/motion";
 import { LandingHero } from "@/components/landing/hero";
 import { AgeSection, StoriesSection } from "@/components/landing/ages-stories";
 import { ProductSignature } from "@/components/product-signature";
@@ -15,6 +16,7 @@ import { COMPANY_NAME, PRODUCT_NAME } from "@/lib/brand";
 export default function LandingPage() {
   return (
     <div className="marketing">
+      <ReadingProgress />
       <header className="site-header">
         <Brand />
         <nav className="site-nav" aria-label="Main navigation">

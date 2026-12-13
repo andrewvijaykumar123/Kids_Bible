@@ -1,5 +1,6 @@
 "use client";
 
+import { useRef, type PointerEvent } from "react";
 import type { Story } from "@/content/types";
 import { cn } from "@/lib/utils";
 
@@ -8,14 +9,39 @@ export function StoryArtwork({
   title,
   className,
   priority = false,
+  interactive = priority,
 }: {
   art: Story["art"];
   title: string;
   className?: string;
   priority?: boolean;
+  interactive?: boolean;
 }) {
+  const artworkRef = useRef<HTMLDivElement>(null);
+
+  const trackPointer = (event: PointerEvent<HTMLDivElement>) => {
+    if (event.pointerType !== "mouse" || !artworkRef.current) return;
+    const rect = event.currentTarget.getBoundingClientRect();
+    const x = Math.max(-1, Math.min(1, ((event.clientX - rect.left) / rect.width - 0.5) * 2));
+    const y = Math.max(-1, Math.min(1, ((event.clientY - rect.top) / rect.height - 0.5) * 2));
+    artworkRef.current.style.setProperty("--scene-x", x.toFixed(3));
+    artworkRef.current.style.setProperty("--scene-y", y.toFixed(3));
+  };
+
+  const resetPointer = () => {
+    artworkRef.current?.style.setProperty("--scene-x", "0");
+    artworkRef.current?.style.setProperty("--scene-y", "0");
+  };
+
   return (
-    <div className={cn("story-artwork", `art-${art}`, className)} data-art={art}>
+    <div
+      ref={artworkRef}
+      className={cn("story-artwork", `art-${art}`, className)}
+      data-art={art}
+      data-interactive={interactive ? "true" : undefined}
+      onPointerMove={trackPointer}
+      onPointerLeave={resetPointer}
+    >
       <svg
         viewBox="0 0 760 430"
         role="img"

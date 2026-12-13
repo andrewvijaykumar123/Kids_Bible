@@ -1,9 +1,11 @@
 import { ArrowUpRight, Clock3 } from "lucide-react";
 import Link from "next/link";
+import { ViewTransition } from "react";
 import { StoryArtwork } from "@/components/story-artwork";
 import { catalogArt, catalogMinutes, catalogTitleForAge } from "@/content/stories/catalog";
 import type { StoryCatalogEntry } from "@/content/stories/catalog-types";
 import type { AgeId } from "@/content/types";
+import { storyTransitionName } from "@/lib/motion";
 
 export function StoryCard({
   story,
@@ -15,8 +17,14 @@ export function StoryCard({
   completed?: boolean;
 }) {
   return (
-    <Link href={`/stories/${story.slug}`} className="story-card">
-      <StoryArtwork art={catalogArt(story)} title={story.title} className="story-card-art" />
+    <Link
+      href={`/stories/${story.slug}`}
+      className="story-card"
+      transitionTypes={["story-open"]}
+    >
+      <ViewTransition name={storyTransitionName(story.slug)} share="morph" default="none">
+        <StoryArtwork art={catalogArt(story)} title={story.title} className="story-card-art" />
+      </ViewTransition>
       <div className="story-card-body">
         <div className="story-card-meta">
           <span>Day {story.day}{story.leapDay ? " · bonus" : ""}</span>

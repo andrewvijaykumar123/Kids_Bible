@@ -1,0 +1,1099 @@
+/* The living storybook layer: shared motion, depth, and responsive polish. */
+:root {
+  --motion-instant: 120ms;
+  --motion-fast: 200ms;
+  --motion-standard: 320ms;
+  --motion-scene: 520ms;
+  --ease-out-soft: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-in-soft: cubic-bezier(0.4, 0, 1, 1);
+  --reading-measure: 68ch;
+}
+
+html {
+  view-transition-name: none;
+}
+
+body {
+  overflow-x: clip;
+}
+
+.route-stage {
+  min-width: 0;
+  transform-origin: 50% 0;
+}
+
+.scroll-progress {
+  position: fixed;
+  top: 0;
+  right: 0;
+  left: 0;
+  z-index: 200;
+  height: 3px;
+  transform-origin: 0 50%;
+  background: linear-gradient(90deg, var(--coral), var(--gold));
+  box-shadow: 0 0 18px rgba(239, 189, 98, 0.45);
+  pointer-events: none;
+}
+
+.scroll-progress[data-reduced="true"] {
+  display: none;
+}
+
+::view-transition-group(*) {
+  animation-duration: var(--motion-scene);
+  animation-timing-function: var(--ease-out-soft);
+}
+
+::view-transition-old(root) {
+  animation: page-breathe-out 180ms var(--ease-in-soft) both;
+}
+
+::view-transition-new(root) {
+  animation: page-breathe-in 360ms var(--ease-out-soft) both;
+}
+
+@keyframes page-breathe-out {
+  to { opacity: 0; }
+}
+
+@keyframes page-breathe-in {
+  from { opacity: 0; }
+}
+
+@keyframes scene-rise {
+  from { opacity: 0; transform: translateY(18px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes scene-settle {
+  from { opacity: 0; transform: translateY(9px) scale(0.995); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+@keyframes light-pulse {
+  0%, 100% { opacity: 0.5; transform: scale(0.92); }
+  50% { opacity: 1; transform: scale(1.06); }
+}
+
+@keyframes path-draw {
+  from { stroke-dashoffset: 1; }
+  to { stroke-dashoffset: 0; }
+}
+
+@keyframes paper-edge {
+  from { opacity: 0; transform: translateX(-3%); }
+  to { opacity: 1; transform: translateX(0); }
+}
+
+@keyframes float-soft {
+  0%, 100% { transform: translate3d(0, 0, 0) rotate(-2deg); }
+  50% { transform: translate3d(0, -7px, 0) rotate(1deg); }
+}
+
+.button {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+}
+
+.button::after {
+  content: "";
+  position: absolute;
+  top: -40%;
+  bottom: -40%;
+  left: -70%;
+  width: 40%;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.24), transparent);
+  transform: skewX(-18deg);
+  transition: left 520ms var(--ease-out-soft);
+  pointer-events: none;
+}
+
+.button:hover:not(:disabled)::after { left: 130%; }
+.button:active:not(:disabled) { transform: translateY(0) scale(0.98); }
+
+.icon-button,
+.avatar-button,
+.rail-link,
+.bottom-link,
+.filter-chip,
+.book-tile,
+.bookmark-chip,
+.quiz-option,
+.topic-card,
+.verse-tile,
+.rhythm-card {
+  transition-duration: var(--motion-fast);
+  transition-timing-function: var(--ease-out-soft);
+}
+
+.icon-button:active,
+.avatar-button:active,
+.filter-chip:active,
+.bookmark-chip:active {
+  transform: scale(0.94);
+}
+
+/* Stable app shell with a moving light for the current destination. */
+.app-frame {
+  background:
+    radial-gradient(circle at 92% -4%, rgba(239, 189, 98, 0.18), transparent 27rem),
+    radial-gradient(circle at 4% 58%, rgba(141, 188, 199, 0.11), transparent 22rem),
+    var(--cream);
+}
+
+.app-header {
+  transition: background var(--motion-fast) ease, box-shadow var(--motion-fast) ease;
+}
+
+.rail-link,
+.bottom-link {
+  position: relative;
+  isolation: isolate;
+}
+
+.nav-active-surface {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  background: var(--cream-deep);
+}
+
+.bottom-link .nav-active-surface {
+  background: rgba(237, 226, 207, 0.55);
+}
+
+.rail-link.is-active,
+.bottom-link.is-active {
+  background: transparent;
+}
+
+.rail-link.is-active::after,
+.bottom-link.is-active::after {
+  content: "";
+  position: absolute;
+  width: 4px;
+  border-radius: 999px;
+  background: var(--gold);
+  box-shadow: 0 0 11px rgba(239, 189, 98, 0.6);
+}
+
+.rail-link.is-active::after {
+  top: 50%;
+  right: 0.28rem;
+  height: 18px;
+  transform: translateY(-50%);
+}
+
+.bottom-link.is-active::after {
+  top: 0.18rem;
+  left: 50%;
+  width: 18px;
+  height: 3px;
+  transform: translateX(-50%);
+}
+
+.rail-link svg,
+.bottom-link svg {
+  transition: transform var(--motion-fast) var(--ease-out-soft), color var(--motion-fast) ease;
+}
+
+.rail-link:hover svg,
+.bottom-link:hover svg {
+  transform: translateY(-1px) scale(1.05);
+}
+
+.avatar-button {
+  box-shadow: 0 0 0 0 rgba(239, 189, 98, 0);
+  transition: box-shadow var(--motion-fast) ease, transform var(--motion-fast) var(--ease-out-soft);
+}
+
+.avatar-button:hover {
+  transform: rotate(-3deg) scale(1.04);
+  box-shadow: 0 0 0 4px rgba(239, 189, 98, 0.24);
+}
+
+/* Illustrated scenes gain subtle, pointer-aware depth without a WebGL payload. */
+.story-artwork {
+  isolation: isolate;
+  perspective: 900px;
+}
+
+.story-artwork::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  background:
+    linear-gradient(115deg, rgba(255, 255, 255, 0.12), transparent 34%),
+    linear-gradient(0deg, rgba(12, 34, 38, 0.1), transparent 38%);
+  pointer-events: none;
+}
+
+.story-artwork[data-interactive="true"] svg {
+  transform: translate3d(
+      calc(var(--scene-x, 0) * -7px),
+      calc(var(--scene-y, 0) * -5px),
+      0
+    )
+    scale(1.025)
+    rotateX(calc(var(--scene-y, 0) * 0.9deg))
+    rotateY(calc(var(--scene-x, 0) * -1.1deg));
+  transform-origin: 50% 48%;
+  transition: transform 180ms var(--ease-out-soft);
+}
+
+.story-artwork[data-interactive="true"] .art-sun {
+  filter: drop-shadow(0 0 10px rgba(255, 232, 166, 0.45));
+}
+
+.hero-art {
+  border-color: rgba(255, 253, 248, 0.86);
+  box-shadow:
+    0 35px 90px rgba(15, 37, 41, 0.22),
+    0 0 0 1px rgba(255, 255, 255, 0.3) inset;
+}
+
+.hero-art::before,
+.today-story::before,
+.reader-art::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  border-radius: inherit;
+  box-shadow: inset 0 0 55px rgba(13, 40, 45, 0.09);
+  pointer-events: none;
+}
+
+.hero-moment-card {
+  animation: float 9s ease-in-out infinite;
+  transition: transform var(--motion-standard) var(--ease-out-soft), box-shadow var(--motion-standard) ease;
+}
+
+.hero-moment-card:hover {
+  transform: translateY(-3px) rotate(-0.4deg);
+  box-shadow: 0 28px 65px rgba(23, 51, 60, 0.24);
+}
+
+.hero-sticker {
+  animation: float-soft 8s ease-in-out infinite;
+}
+
+/* Story library */
+.story-grid {
+  align-items: stretch;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.story-motion-card,
+.story-grid-item {
+  min-width: 0;
+  width: 100%;
+}
+
+.story-motion-card,
+.story-grid-item,
+.story-motion-card > .story-card,
+.story-grid-item > .story-card {
+  height: 100%;
+}
+
+.story-motion-card > .story-card,
+.story-grid-item > .story-card {
+  min-width: 0;
+  width: 100%;
+}
+
+.story-card {
+  position: relative;
+  isolation: isolate;
+  transition:
+    transform var(--motion-standard) var(--ease-out-soft),
+    box-shadow var(--motion-standard) ease,
+    border-color var(--motion-standard) ease;
+}
+
+.story-card::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  border: 1px solid transparent;
+  border-radius: inherit;
+  transition: border-color var(--motion-standard) ease;
+  pointer-events: none;
+}
+
+.story-card:hover {
+  transform: translateY(-7px);
+  border-color: rgba(176, 121, 45, 0.25);
+  box-shadow: 0 24px 58px rgba(22, 47, 50, 0.16);
+}
+
+.story-card:hover::after { border-color: rgba(239, 189, 98, 0.38); }
+
+.story-card-art {
+  position: relative;
+  overflow: hidden;
+}
+
+.story-card-art::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  background: linear-gradient(180deg, transparent 56%, rgba(15, 40, 43, 0.2));
+  transition: opacity var(--motion-standard) ease;
+}
+
+.story-card-link svg {
+  transition: transform var(--motion-fast) var(--ease-out-soft);
+}
+
+.story-card:hover .story-card-link svg { transform: translate(3px, -2px); }
+.story-card-meta { font-size: 0.66rem; }
+.story-card p { font-size: 0.82rem; }
+.story-done { font-size: 0.58rem; }
+
+.filter-chips { scroll-behavior: smooth; }
+
+.filter-chip:not(.is-active) {
+  border-color: rgba(23, 51, 60, 0.08);
+  background: rgba(255, 253, 248, 0.52);
+}
+
+.filter-chip { scroll-snap-align: start; }
+.filter-chips { scroll-snap-type: x proximity; padding-right: 0.35rem; }
+
+.filter-chip.is-active,
+.save-filter.is-active {
+  box-shadow: 0 5px 16px rgba(18, 42, 48, 0.16);
+}
+
+
+/* Reading surface: paper, light, and direction-aware page turns. */
+.reader-page {
+  --reader-glow: rgba(239, 189, 98, 0.14);
+}
+
+.reader-art {
+  position: relative;
+  isolation: isolate;
+}
+
+.reader-card {
+  border-color: rgba(176, 121, 45, 0.16);
+  background:
+    linear-gradient(90deg, rgba(237, 226, 207, 0.22), transparent 3%),
+    var(--paper);
+}
+
+.reader-card::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 4px;
+  border-radius: 24px 0 0 24px;
+  background: linear-gradient(var(--gold), rgba(239, 189, 98, 0));
+  opacity: 0.75;
+}
+
+.reader-text {
+  perspective: 1000px;
+  transform-style: preserve-3d;
+}
+
+.reader-text p {
+  max-width: var(--reading-measure);
+  margin-inline: auto;
+  text-wrap: pretty;
+}
+
+.reader-text::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: -2%;
+  width: 8%;
+  background: linear-gradient(90deg, rgba(23, 51, 60, 0.035), transparent);
+  opacity: 0;
+  pointer-events: none;
+}
+
+.reader-progress-track span {
+  transform-origin: 0 50%;
+  transition: width var(--motion-scene) var(--ease-out-soft);
+}
+
+.reader-actions {
+  background: linear-gradient(180deg, transparent, rgba(237, 226, 207, 0.08));
+}
+
+.reader-scripture,
+.reader-time,
+.reader-progress > span {
+  font-size: 0.7rem;
+}
+
+.journey-stage {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+}
+
+.journey-stage::before {
+  content: "";
+  position: absolute;
+  top: -150px;
+  left: 50%;
+  width: 340px;
+  height: 280px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(239, 189, 98, 0.2), transparent 68%);
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+
+.quiz-option {
+  min-height: 52px;
+  transition:
+    transform var(--motion-fast) var(--ease-out-soft),
+    border-color var(--motion-fast) ease,
+    background var(--motion-fast) ease;
+}
+
+.quiz-option:hover { transform: translateX(3px); }
+.quiz-option:active { transform: scale(0.99); }
+
+.done-sunburst {
+  animation: light-pulse 2.8s ease-in-out infinite;
+}
+
+.done-stage {
+  background:
+    radial-gradient(circle at 50% 0%, rgba(239, 189, 98, 0.24), transparent 23rem),
+    var(--paper);
+}
+
+.done-stage blockquote {
+  box-shadow: 0 12px 36px rgba(23, 51, 60, 0.08);
+}
+
+.reader-text { position: relative; }
+
+.reader-text-motion {
+  animation: none !important;
+}
+
+.done-sunburst { position: relative; isolation: isolate; }
+
+.completion-orbit {
+  position: absolute;
+  inset: -12px;
+  z-index: -1;
+  border: 1px solid rgba(239, 189, 98, 0.5);
+  border-radius: 50%;
+  animation: completion-ring 1.1s var(--ease-out-soft) both;
+}
+
+@keyframes completion-ring {
+  from { opacity: 0; transform: scale(0.55); }
+  45% { opacity: 1; }
+  to { opacity: 0; transform: scale(1.55); }
+}
+
+/* Today becomes a room with its own light. */
+.today-page { position: relative; }
+
+.today-page::before {
+  content: "";
+  position: fixed;
+  top: 13%;
+  right: 3%;
+  z-index: -1;
+  width: 280px;
+  height: 280px;
+  border-radius: 50%;
+  background: radial-gradient(circle, var(--day-glow, rgba(239, 189, 98, 0.16)), transparent 70%);
+  filter: blur(10px);
+  pointer-events: none;
+  transition: background var(--motion-scene) ease;
+}
+
+.today-page[data-day-part="morning"] { --day-glow: rgba(250, 212, 132, 0.24); }
+.today-page[data-day-part="afternoon"] { --day-glow: rgba(141, 188, 199, 0.18); }
+.today-page[data-day-part="evening"] { --day-glow: rgba(169, 154, 193, 0.2); }
+
+.today-heading { animation: scene-rise 440ms var(--ease-out-soft) both; }
+.today-story { isolation: isolate; box-shadow: 0 26px 70px rgba(19, 43, 48, 0.2); }
+
+.today-story::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  border-radius: inherit;
+  box-shadow: inset 0 0 80px rgba(7, 29, 34, 0.08);
+  pointer-events: none;
+}
+
+.today-story-overlay {
+  animation: scene-rise 620ms 80ms var(--ease-out-soft) both;
+}
+
+.today-story-overlay h2 {
+  text-wrap: balance;
+  text-shadow: 0 3px 24px rgba(8, 27, 31, 0.3);
+}
+
+.promise-card {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+}
+
+.promise-card::after {
+  content: "“";
+  position: absolute;
+  right: -0.1rem;
+  bottom: -2.4rem;
+  z-index: -1;
+  color: rgba(239, 189, 98, 0.09);
+  font-family: var(--font-display);
+  font-size: 9rem;
+  line-height: 1;
+}
+
+.life-card {
+  transition:
+    transform var(--motion-standard) var(--ease-out-soft),
+    box-shadow var(--motion-standard) ease,
+    border-color var(--motion-standard) ease;
+}
+
+.life-card:hover {
+  transform: translateY(-3px);
+  border-color: rgba(137, 165, 141, 0.45);
+  box-shadow: var(--shadow-sm);
+}
+
+.rhythm-card {
+  isolation: isolate;
+  background:
+    radial-gradient(circle at 100% 0%, rgba(239, 189, 98, 0.08), transparent 9rem),
+    rgba(255, 253, 248, 0.62);
+}
+
+.rhythm-card::after {
+  content: "";
+  position: absolute;
+  right: 1rem;
+  bottom: 1rem;
+  width: 30px;
+  height: 1px;
+  background: var(--gold);
+  transform: scaleX(0.35);
+  transform-origin: 100% 50%;
+  transition: transform var(--motion-standard) var(--ease-out-soft);
+}
+
+.rhythm-card:hover::after { transform: scaleX(1); }
+.rhythm-card:hover svg { transform: translateY(-2px); }
+.rhythm-card svg { transition: transform var(--motion-fast) var(--ease-out-soft); }
+
+/* Age selection reveals a different landscape, not a different app. */
+.welcome-aside {
+  transition: background var(--motion-scene) ease, color var(--motion-scene) ease;
+  background:
+    radial-gradient(circle at 82% 18%, rgba(255, 255, 255, 0.42), transparent 14rem),
+    linear-gradient(160deg, var(--age-tint), #ebe0cc);
+}
+
+.welcome-aside::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  background:
+    radial-gradient(circle at 60% 68%, rgba(239, 189, 98, 0.3), transparent 10rem),
+    linear-gradient(180deg, transparent 55%, rgba(23, 51, 60, 0.08));
+  pointer-events: none;
+}
+
+.welcome-aside > * { position: relative; z-index: 1; }
+.welcome-aside blockquote { z-index: 2; }
+.welcome-orbit { z-index: 0; }
+.orbit-sun { animation: light-pulse 7s ease-in-out infinite; }
+.orbit-star { animation: float-soft 6s ease-in-out infinite; }
+.welcome-panel { position: relative; isolation: isolate; }
+
+.welcome-panel::after {
+  content: "";
+  position: absolute;
+  right: -40px;
+  bottom: -40px;
+  z-index: -1;
+  width: 170px;
+  height: 170px;
+  border: 1px solid rgba(23, 51, 60, 0.06);
+  border-radius: 50%;
+}
+
+.stepper span {
+  transition: background var(--motion-standard) ease, transform var(--motion-standard) var(--ease-out-soft);
+}
+
+.stepper span.is-active {
+  transform: scaleX(1.08);
+  box-shadow: 0 0 12px rgba(232, 134, 109, 0.34);
+}
+
+.age-option {
+  position: relative;
+  overflow: hidden;
+  transition:
+    transform var(--motion-fast) var(--ease-out-soft),
+    border-color var(--motion-fast) ease,
+    background var(--motion-fast) ease,
+    box-shadow var(--motion-fast) ease;
+}
+
+.age-option::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 3px;
+  background: var(--age-accent);
+  transform: scaleY(0);
+  transition: transform var(--motion-fast) var(--ease-out-soft);
+}
+
+.age-option:hover { transform: translateX(2px); }
+.age-option.is-selected { box-shadow: 0 8px 22px rgba(23, 51, 60, 0.07); }
+.age-option.is-selected::after { transform: scaleY(1); }
+
+.age-option-check {
+  transition: transform var(--motion-fast) var(--ease-out-soft), background var(--motion-fast) ease;
+}
+
+.age-option.is-selected .age-option-check { transform: scale(1.08); }
+.welcome-step { animation: none; }
+
+/* Marketing scenes get the same illustrated air, restrained for reading. */
+.marketing .hero-art {
+  animation: scene-settle 760ms 120ms var(--ease-out-soft) both;
+}
+
+.marketing .age-card {
+  transition:
+    transform var(--motion-standard) var(--ease-out-soft),
+    box-shadow var(--motion-standard) ease,
+    border-color var(--motion-standard) ease;
+}
+
+.marketing .age-card:hover {
+  transform: translateY(-5px);
+  box-shadow: var(--shadow);
+}
+
+.marketing .site-header {
+  position: relative;
+  z-index: 20;
+}
+
+.marketing .site-header::after {
+  content: "";
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(23, 51, 60, 0.12), transparent);
+}
+
+.marketing .showcase-art-front,
+.marketing .showcase-art-back {
+  transition: transform var(--motion-scene) var(--ease-out-soft);
+}
+
+.marketing .story-showcase:hover .showcase-art-front { transform: rotate(-1deg) translateY(-5px); }
+.marketing .story-showcase:hover .showcase-art-back { transform: rotate(1.5deg) translateY(4px); }
+
+/* Scripture and study surfaces feel illuminated, but never busy. */
+.scripture-emblem {
+  position: relative;
+  background:
+    radial-gradient(circle at 35% 25%, rgba(255, 255, 255, 0.7), transparent 45%),
+    var(--gold-soft);
+}
+
+.scripture-emblem::after {
+  content: "";
+  position: absolute;
+  inset: 10px;
+  border: 1px solid rgba(23, 51, 60, 0.08);
+  border-radius: 50%;
+}
+
+.featured-verse {
+  isolation: isolate;
+}
+
+.featured-verse::before {
+  content: "";
+  position: absolute;
+  top: -45%;
+  right: 4%;
+  z-index: 0;
+  width: 340px;
+  height: 340px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(239, 189, 98, 0.12), transparent 68%);
+  animation: light-pulse 9s ease-in-out infinite;
+  pointer-events: none;
+}
+
+.featured-verse-content { position: relative; z-index: 2; }
+
+.featured-verse blockquote {
+  text-wrap: pretty;
+  text-shadow: 0 2px 22px rgba(4, 20, 24, 0.16);
+}
+
+.verse-tile {
+  position: relative;
+  min-width: 0;
+  overflow: hidden;
+  transition:
+    transform var(--motion-standard) var(--ease-out-soft),
+    border-color var(--motion-standard) ease,
+    box-shadow var(--motion-standard) ease;
+}
+
+.verse-tile::after {
+  content: "";
+  position: absolute;
+  right: 1rem;
+  bottom: 1rem;
+  width: 22px;
+  height: 1px;
+  background: var(--gold);
+  opacity: 0;
+  transform: scaleX(0.25);
+  transform-origin: 100% 50%;
+  transition: opacity var(--motion-fast) ease, transform var(--motion-fast) var(--ease-out-soft);
+}
+
+.verse-tile:hover::after,
+.verse-tile.is-selected::after {
+  opacity: 0.8;
+  transform: scaleX(1);
+}
+
+.verse-tile.is-selected {
+  background:
+    linear-gradient(180deg, rgba(239, 189, 98, 0.09), transparent 38%),
+    var(--paper);
+}
+
+/* Companion: calm responses, no theatrical jeopardy. */
+.topic-card {
+  isolation: isolate;
+  animation: none;
+  transition:
+    transform var(--motion-standard) var(--ease-out-soft),
+    border-color var(--motion-standard) ease,
+    box-shadow var(--motion-standard) ease;
+}
+
+.topic-card::after {
+  content: "";
+  position: absolute;
+  top: -45px;
+  right: -45px;
+  z-index: -1;
+  width: 105px;
+  height: 105px;
+  border-radius: 50%;
+  background: radial-gradient(circle, var(--topic-soft), transparent 70%);
+  opacity: 0.55;
+  transition: transform var(--motion-standard) var(--ease-out-soft), opacity var(--motion-standard) ease;
+}
+
+.topic-card:hover::after { transform: scale(1.18); opacity: 0.9; }
+.topic-card:hover { transform: translateY(-4px); }
+
+.reply-shell {
+  animation: scene-settle 460ms var(--ease-out-soft) both;
+}
+
+.reply-bubble,
+.reply-guidance > article,
+.reply-actions {
+  animation: scene-rise 480ms var(--ease-out-soft) both;
+}
+
+.reply-bubble { animation-delay: 40ms; }
+.reply-guidance > article:nth-child(1) { animation-delay: 90ms; }
+.reply-guidance > article:nth-child(2) { animation-delay: 120ms; }
+.reply-guidance > article:nth-child(3) { animation-delay: 150ms; }
+.reply-actions { animation-delay: 180ms; }
+.reply-thanks { animation: scene-rise 360ms var(--ease-out-soft) both; }
+.trusted-adult-banner { animation: none; }
+
+/* Bible reading: a quiet shelf and a focused sheet of paper. */
+.bible-hero {
+  isolation: isolate;
+}
+
+.bible-hero::before {
+  content: "";
+  position: absolute;
+  top: -95px;
+  right: 7%;
+  z-index: -1;
+  width: 230px;
+  height: 230px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(239, 189, 98, 0.2), transparent 70%);
+  animation: light-pulse 9s ease-in-out infinite;
+  pointer-events: none;
+}
+
+.book-tile {
+  position: relative;
+  overflow: hidden;
+  animation: scene-rise 360ms var(--ease-out-soft) both;
+}
+
+.book-section { animation: scene-rise 380ms var(--ease-out-soft) both; }
+
+.book-tile::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 2px;
+  background: var(--gold);
+  opacity: 0;
+  transform: scaleY(0.25);
+  transition: opacity var(--motion-fast) ease, transform var(--motion-fast) var(--ease-out-soft);
+}
+
+.book-tile:hover::after { opacity: 0.8; transform: scaleY(1); }
+.book-tile:hover > svg { transform: translateX(2px); }
+.book-tile > svg { transition: transform var(--motion-fast) var(--ease-out-soft); }
+
+.bible-reader-hero {
+  position: relative;
+  overflow: hidden;
+}
+
+.bible-reader-hero::after {
+  content: "✦";
+  position: absolute;
+  top: -1rem;
+  right: 1rem;
+  color: rgba(239, 189, 98, 0.16);
+  font-size: 5rem;
+  line-height: 1;
+  pointer-events: none;
+}
+
+.bible-paper {
+  position: relative;
+  overflow: hidden;
+  background:
+    linear-gradient(90deg, rgba(237, 226, 207, 0.2), transparent 2.5%),
+    var(--paper);
+  animation: paper-edge 420ms var(--ease-out-soft) both;
+}
+
+.bible-paper::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 3px;
+  background: linear-gradient(var(--gold), transparent 75%);
+  opacity: 0.6;
+}
+
+.bible-text { max-width: var(--reading-measure); }
+.bible-text-skeleton { animation: scene-settle 220ms ease both; }
+
+.bible-chapter-strip {
+  transition: box-shadow var(--motion-fast) ease, background var(--motion-fast) ease;
+}
+
+/* Parent controls stay deliberately still and trustworthy. */
+.parent-page { animation: scene-settle 320ms var(--ease-out-soft) both; }
+.parent-stats > div { transition: background var(--motion-fast) ease; }
+.parent-stats > div:hover { background: rgba(237, 226, 207, 0.25); }
+.segmented-control button,
+.parent-age-button { transition: background var(--motion-fast) ease, border-color var(--motion-fast) ease; }
+
+/* Viewing platforms: touch-first floating navigation, TV focus, short landscape. */
+@media (min-width: 600px) and (max-width: 1023px) {
+  .bottom-nav {
+    right: auto;
+    bottom: max(0.8rem, env(safe-area-inset-bottom));
+    left: 50%;
+    width: min(540px, calc(100% - 2rem));
+    padding: 0.4rem;
+    border: 1px solid rgba(23, 51, 60, 0.11);
+    border-radius: 22px;
+    box-shadow: 0 16px 44px rgba(20, 43, 45, 0.16);
+    transform: translateX(-50%);
+  }
+
+  .bottom-link { min-height: 50px; border-radius: 16px; }
+  .app-main { padding-bottom: 110px; }
+  .hero-moment-card { animation: none; }
+}
+
+@media (min-width: 1024px) {
+  .rail-link:hover .nav-active-surface {
+    opacity: 0.48;
+    transform: scale(0.98);
+  }
+
+  .reader-card {
+    backdrop-filter: blur(2px);
+  }
+
+  .today-page::before { right: 8%; }
+}
+
+@media (max-width: 640px) {
+  .story-grid { grid-template-columns: minmax(0, 1fr); }
+
+  .library-stat {
+    min-width: 0;
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.25rem 0.6rem;
+    padding: 0.8rem 1rem;
+  }
+
+  .library-stat strong { font-size: 1.55rem; }
+  .library-stat span { margin: 0; }
+  .library-stat a { margin-left: auto; }
+}
+
+@media (max-width: 599px) {
+  .app-main { padding-bottom: calc(92px + env(safe-area-inset-bottom)); }
+  .today-page::before { width: 190px; height: 190px; right: -70px; }
+  .story-card:hover { transform: none; }
+  .hero-moment-card { animation: none; }
+  .story-grid { grid-template-columns: minmax(0, 1fr); }
+  .site-footer > div a {
+    display: inline-flex;
+    min-height: 44px;
+    align-items: center;
+  }
+  .reader-card::before { border-radius: 18px 0 0 18px; }
+  .reader-actions .button { min-height: 48px; }
+  .story-card-meta { flex-wrap: wrap; gap: 0.45rem 0.7rem; }
+}
+
+@media (max-height: 540px) and (orientation: landscape) {
+  .app-header { position: relative; }
+  .app-main { padding-top: 0.5rem; padding-bottom: 92px; }
+  .bottom-nav {
+    left: 50%;
+    width: min(600px, calc(100% - 1rem));
+    border: 1px solid var(--line);
+    border-radius: 18px;
+    transform: translateX(-50%);
+  }
+  .hero { min-height: auto; }
+  .hero-stage { min-height: 390px; }
+  .hero-art { inset: 0 0 20px 40px; }
+  .reader-art { aspect-ratio: 2.8; }
+  .reader-card { margin-top: -1rem; }
+  .bible-chapter-strip { top: calc(env(safe-area-inset-top) + 0.25rem); }
+}
+
+@media (hover: none), (pointer: coarse) {
+  .story-artwork[data-interactive="true"] svg { transform: none; }
+  .button:hover:not(:disabled),
+  .story-card:hover,
+  .topic-card:hover,
+  .rhythm-card:hover,
+  .verse-tile:hover,
+  .life-card:hover {
+    transform: none;
+  }
+  .button::after { display: none; }
+  .rail-link,
+  .bottom-link,
+  .filter-chip,
+  .save-filter,
+  .topic-card,
+  .quiz-option { min-height: 48px; }
+}
+
+@media (min-width: 1800px) {
+  .scroll-progress { height: 4px; }
+  .reader-card { max-width: 900px; }
+  .reader-text p { max-width: 62ch; }
+  .story-card:hover { transform: translateY(-8px); }
+  .desktop-rail { box-shadow: 0 24px 70px rgba(23, 51, 60, 0.1); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-old(*),
+  ::view-transition-new(*),
+  ::view-transition-group(*) {
+    animation-duration: 0.01ms !important;
+    animation-delay: 0s !important;
+  }
+
+  .hero-moment-card,
+  .hero-sticker,
+  .orbit-sun,
+  .orbit-star,
+  .done-sunburst,
+  .featured-verse::before,
+  .bible-hero::before,
+  .today-page::before,
+  .story-artwork[data-interactive="true"] svg {
+    animation: none !important;
+    transform: none !important;
+    filter: none !important;
+  }
+
+  .button::after { display: none; }
+  .route-stage { transform: none !important; }
+}
+
+@media (forced-colors: active) {
+  .scroll-progress,
+  .nav-active-surface,
+  .story-artwork::after,
+  .reader-card::before { display: none; }
+
+  .rail-link.is-active,
+  .bottom-link.is-active,
+  :focus-visible {
+    outline: 2px solid CanvasText;
+    outline-offset: 2px;
+  }
+}
+
+
+
+
+

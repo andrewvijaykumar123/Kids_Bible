@@ -11,6 +11,7 @@ import { ProductSignature } from "@/components/product-signature";
 import { useProfile } from "@/components/profile-provider";
 import { AGE_BANDS, DEFAULT_AGE, isAgeId } from "@/content/ages";
 import type { AgeId } from "@/content/types";
+import { EASE_OUT } from "@/lib/motion";
 import { cn } from "@/lib/utils";
 
 export function WelcomeFlow({ initialAge }: { initialAge?: string }) {
@@ -39,23 +40,33 @@ export function WelcomeFlow({ initialAge }: { initialAge?: string }) {
       </header>
 
       <div className="welcome-grid">
-        <aside className={`welcome-aside age-${selected.accent}`}>
-          <div>
+        <aside className={`welcome-aside age-${selected.accent}`} aria-live="polite">
+          <motion.div
+            key={`copy-${selected.accent}`}
+            initial={reduce ? false : { opacity: 0, y: 9 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: reduce ? 0 : 0.36, ease: EASE_OUT }}
+          >
             <span className="eyebrow eyebrow-light">Your path</span>
             <p className="welcome-years">{selected.years}</p>
             <h1>{selected.name}</h1>
             <p>{selected.description}</p>
-          </div>
+          </motion.div>
           <div className="welcome-orbit" aria-hidden="true">
             <span className="orbit-sun" />
             <span className="orbit-star">✦</span>
             <span className="orbit-hill orbit-hill-one" />
             <span className="orbit-hill orbit-hill-two" />
           </div>
-          <blockquote>
+          <motion.blockquote
+            key={`verse-${selected.accent}`}
+            initial={reduce ? false : { opacity: 0 }}
+            animate={{ opacity: 1 }}
+            transition={{ duration: reduce ? 0 : 0.4, ease: EASE_OUT }}
+          >
             “Let the little children come to me.”
             <cite>Matthew 19:14 · WEB</cite>
-          </blockquote>
+          </motion.blockquote>
         </aside>
 
         <section className="welcome-panel" aria-labelledby="welcome-title">

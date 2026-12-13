@@ -35,6 +35,8 @@ This repository contains a deployable MVP.
 - Hand-built responsive CSS design system and original inline SVG illustrations
 - Cloudflare Workers AI with a service-authenticated Worker, AI Gateway-compatible routing, KV cache, and Durable Object quota accounting
 - Motion for interface transitions with shared navigation, reading progress, and system/reduced/off preferences
+- React View Transitions for shared story-art continuity, with CSS and Motion fallbacks
+- Pointer-aware illustrated scenes, age-responsive motion intensity, and a documented experience system in [docs/DESIGN_SYSTEM.md](docs/DESIGN_SYSTEM.md)
 - LocalStorage profile persistence, reading-position resume, and the Web Speech API for narration
 - Manual service worker with network-first navigation and static-asset caching
 - Vitest for content, personalisation, safety, API, and profile validation tests
