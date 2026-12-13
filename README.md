@@ -27,7 +27,7 @@ This repository contains a deployable MVP.
 - Responsive application shell with mobile bottom navigation and desktop rail
 - Installable PWA manifest, generated app icons, offline fallback, versioned service-worker caches, and sensitive-route exclusions
 - Vercel Functions for dynamic personalisation and companion responses with server-side schema validation
-- Security headers, CI quality gate, unit/content/safety/API tests, browser E2E, visual overflow checks, and accessibility scans
+- Security headers, CI quality gate, performance budgets, unit/content/safety/API tests, browser E2E, visual overflow checks, and accessibility scans
 
 ## Technology
 
@@ -65,6 +65,7 @@ npm test
 npm run worker:typecheck
 npm run test:e2e
 npm run build
+npm run perf:budget
 npm start
 ```
 
@@ -76,17 +77,16 @@ Install Chromium once for browser tests with `npm run test:e2e:install`.
 |---|---|---|
 | `/` | Static | Public product experience |
 | `/welcome` | Dynamic | Two-step age onboarding |
-| `/home` | Static shell + client profile | Personalised daily experience via `/api/today` |
-| `/stories` | Static shell | Paginated 365-day story library with theme, Testament, search, and saved filters |
+| `/home` | Static shell + client profile | Personalised daily experience from the local calendar plan |
+| `/stories` | Pre-generated guest shell | Paginated 365-day story library with theme, Testament, search, and saved filters |
 | `/stories/[slug]` | Pre-generated | 366 static story routes with age-specific reading, narration, prayer, and quiz journeys |
-| `/bible` | Static shell | Complete 66-book bookshelf with search, Testament filters, and saved places |
-| `/bible/[book]` | Pre-generated shell + on-demand text | Chapter reader with read-aloud, glossary, bookmarks, and caregiver mode |
+| `/bible` | Pre-generated guest shell | Complete 66-book bookshelf with search, Testament filters, and saved places |
+| `/bible/[book]` | Pre-generated shell + chapter data | Chapter reader with read-aloud, glossary, bookmarks, and caregiver mode |
+| `/bible-chapters/[book]/[chapter].json` | Generated at build | Small per-chapter WEB payloads for the reader |
 | `/bible-simple/[book]/[chapter]` | Dynamic data route | Cached BBE chapter for ages 3–12, with WEB fallback |
-| `/companion` | Dynamic shell | Structured age-specific life guidance |
-| `/scripture` | Static shell | Curated Scripture explorer |
+| `/companion` | Static shell + client profile | Structured age-specific life guidance |
+| `/scripture` | Pre-generated guest shell | Curated Scripture explorer |
 | `/parent` | Static shell, no-index | Gated family controls |
-| `/api/today` | Dynamic Vercel Function | Validated age/completion personalisation |
-| `/api/companion` | Dynamic Vercel Function | Validated topic/age response |
 | `/api/ai/assist` | Dynamic Vercel Function → Cloudflare Worker | Token-bounded, cited AI study help |
 | `/api/ai/status` | Dynamic Vercel Function | Boolean-only AI capability status |
 | `/api/health` | Dynamic Vercel Function | Deployment health probe |

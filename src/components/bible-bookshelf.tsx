@@ -20,7 +20,7 @@ import {
   BIBLE_STATS,
   type BibleBook,
 } from "@/content/bible/books";
-import { prefetchBibleBook } from "@/lib/bible";
+import { prefetchBibleChapter } from "@/lib/bible";
 import { cn } from "@/lib/utils";
 
 type TestamentFilter = "old" | "new";
@@ -36,7 +36,7 @@ function bookmarkFor(value: string): { book: BibleBook; chapter: number } | null
 }
 
 export function BibleBookshelf() {
-  const { profile, ready } = useProfile();
+  const { profile } = useProfile();
   const { reduce } = useMotionSettings();
   const [testament, setTestament] = useState<TestamentFilter>("old");
   const [query, setQuery] = useState("");
@@ -55,21 +55,13 @@ export function BibleBookshelf() {
     [normalized, testament],
   );
 
-  if (!ready || !profile) {
-    return (
-      <div className="content-loading" role="status">
-        <span className="loading-orbit" /> Opening the Bible…
-      </div>
-    );
-  }
-
-  const age = getAgeBand(profile.ageId);
-  const lastReading = profile.lastBibleReading
+  const age = getAgeBand(profile?.ageId ?? "9-12");
+  const lastReading = profile?.lastBibleReading
     ? bookmarkFor(
         `${profile.lastBibleReading.bookSlug}:${profile.lastBibleReading.chapter}`,
       )
     : null;
-  const bookmarks = profile.bibleBookmarks
+  const bookmarks = (profile?.bibleBookmarks ?? [])
     .map(bookmarkFor)
     .filter((item): item is { book: BibleBook; chapter: number } => item !== null)
     .slice(-6)
@@ -295,8 +287,8 @@ function BookTile({ book }: { book: BibleBook }) {
     <Link
       className="book-tile"
       href={`/bible/${book.slug}?chapter=1`}
-      onPointerEnter={() => prefetchBibleBook(book.slug)}
-      onFocus={() => prefetchBibleBook(book.slug)}
+      onPointerEnter={() => prefetchBibleChapter(book.slug, 1)}
+      onFocus={() => prefetchBibleChapter(book.slug, 1)}
     >
       <span className="book-tile-number">{String(book.order).padStart(2, "0")}</span>
       <span className="book-tile-body">

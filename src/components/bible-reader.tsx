@@ -42,10 +42,8 @@ import {
   clampChapter,
   formatBibleReference,
   getAdjacentChapter,
-  getChapter,
-  loadBibleBook,
-  prefetchBibleBook,
-  type BibleBookData,
+  loadBibleChapter,
+  prefetchBibleChapter,
   type BibleChapter,
 } from "@/lib/bible";
 import { loadSimpleBibleChapter, SIMPLE_BIBLE_TRANSLATION } from "@/lib/bible-simple";
@@ -69,8 +67,8 @@ export function BibleReader({ book }: { book: BibleBook }) {
   const [chapter, setChapter] = useState(() =>
     clampChapter(book, searchParams.get("chapter")),
   );
-  const [bookData, setBookData] = useState<BibleBookData | null>(null);
-  const [loadError, setLoadError] = useState<{ slug: string; message: string } | null>(null);
+  const [bookData, setBookData] = useState<BibleChapter | null>(null);
+  const [loadError, setLoadError] = useState<{ slug: string; chapter: number; message: string } | null>(null);
   const [reloadToken, setReloadToken] = useState(0);
   const [glossaryEntry, setGlossaryEntry] = useState<GlossaryEntry | null>(null);
   const [glossaryVerse, setGlossaryVerse] = useState(1);
@@ -97,7 +95,7 @@ export function BibleReader({ book }: { book: BibleBook }) {
   useEffect(() => {
     let active = true;
 
-    loadBibleBook(book.slug)
+    loadBibleChapter(book.slug, chapter)
       .then((data) => {
         if (!active) return;
         setBookData(data);
@@ -107,6 +105,7 @@ export function BibleReader({ book }: { book: BibleBook }) {
         if (!active) return;
         setLoadError({
           slug: book.slug,
+          chapter,
           message:
             reason instanceof Error
               ? reason.message
@@ -117,7 +116,7 @@ export function BibleReader({ book }: { book: BibleBook }) {
     return () => {
       active = false;
     };
-  }, [book.slug, reloadToken]);
+  }, [book.slug, chapter, reloadToken]);
 
   useEffect(() => {
     const onPopState = () => {
@@ -150,13 +149,11 @@ export function BibleReader({ book }: { book: BibleBook }) {
     if (voiceReady) window.speechSynthesis.getVoices();
   }, [voiceReady]);
 
-  const profileAgeId = profile?.ageId;
-  const simpleReading = profileAgeId
-    ? getAgeBand(profileAgeId).readingTier !== "older"
-    : false;
+  const profileAgeId = profile?.ageId ?? "9-12";
+  const simpleReading = getAgeBand(profileAgeId).readingTier !== "older";
 
   useEffect(() => {
-    if (!profileAgeId || !simpleReading) return;
+    if (!simpleReading) return;
 
     let active = true;
     const controller = new AbortController();
@@ -176,11 +173,9 @@ export function BibleReader({ book }: { book: BibleBook }) {
       active = false;
       controller.abort();
     };
-  }, [book.slug, chapter, profileAgeId, simpleReading, reloadToken]);
+  }, [book.slug, chapter, simpleReading, reloadToken]);
 
-  const chapterData: BibleChapter | undefined = bookData
-    ? getChapter(bookData, chapter)
-    : undefined;
+  const chapterData: BibleChapter | undefined = bookData?.number === chapter ? bookData : undefined;
   const simpleMatch =
     simpleChapter?.bookSlug === book.slug && simpleChapter.chapter === chapter
       ? simpleChapter.data
@@ -188,11 +183,13 @@ export function BibleReader({ book }: { book: BibleBook }) {
   const simpleFailed =
     simpleError?.bookSlug === book.slug && simpleError.chapter === chapter;
   const displayChapter = simpleReading && simpleMatch ? simpleMatch : chapterData;
-  const error = loadError?.slug === book.slug ? loadError.message : null;
+  const error =
+    loadError?.slug === book.slug && loadError.chapter === chapter
+      ? loadError.message
+      : null;
   const loading =
     !error &&
-    (bookData?.slug !== book.slug ||
-      (simpleReading && !simpleMatch && !simpleFailed));
+    (!chapterData || (simpleReading && !simpleMatch && !simpleFailed));
 
   useEffect(() => {
     if (!chapterData || !ready || !profile) return;
@@ -215,9 +212,7 @@ export function BibleReader({ book }: { book: BibleBook }) {
 
   useEffect(() => {
     const adjacent = getAdjacentChapter(book, chapter, 1);
-    if (adjacent && adjacent.book.slug !== book.slug) {
-      prefetchBibleBook(adjacent.book.slug);
-    }
+    if (adjacent) prefetchBibleChapter(adjacent.book.slug, adjacent.chapter);
   }, [book, chapter]);
 
   const glossaryEntries = useMemo(() => {
@@ -233,20 +228,12 @@ export function BibleReader({ book }: { book: BibleBook }) {
     return [...found.values()].sort((a, b) => a.term.localeCompare(b.term));
   }, [displayChapter]);
 
-  if (!ready || !profile) {
-    return (
-      <div className="content-loading" role="status">
-        <span className="loading-orbit" /> Opening your Bible…
-      </div>
-    );
-  }
-
-  const age = getAgeBand(profile.ageId);
+  const age = getAgeBand(profile?.ageId ?? "9-12");
   const isLittle = age.readingTier === "little";
   const intro = isLittle ? book.intro : book.context;
   const guide = SECTION_GUIDES[book.section][age.readingTier];
   const reference = formatBibleReference(book, chapter);
-  const saved = profile.bibleBookmarks.includes(bookmarkKey(book, chapter));
+  const saved = profile?.bibleBookmarks.includes(bookmarkKey(book, chapter)) ?? false;
   const previous = getAdjacentChapter(book, chapter, -1);
   const next = getAdjacentChapter(book, chapter, 1);
 
@@ -623,13 +610,13 @@ export function BibleReader({ book }: { book: BibleBook }) {
         )}
       </article>
 
-      {chapterData && (
+      {chapterData && profile && (
         <BibleAiStudy
           key={`${book.slug}:${chapter}`}
           book={book}
           chapter={chapter}
           verseCount={chapterData.verses.length}
-          ageId={profile.ageId}
+          ageId={profileAgeId}
           readingTier={age.readingTier}
         />
       )}
@@ -638,7 +625,7 @@ export function BibleReader({ book }: { book: BibleBook }) {
         <GlossaryPanel
           entry={glossaryEntry}
           tier={age.readingTier}
-          ageId={profile.ageId}
+          ageId={profileAgeId}
           aiContext={{ bookSlug: book.slug, chapter, verse: glossaryVerse }}
           onClose={() => setGlossaryEntry(null)}
         />

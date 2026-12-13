@@ -49,7 +49,7 @@ export function AiStoryWonder({
 
   return (
     <div className="ai-story-wonder">
-      <button className="button button-soft" type="button" onClick={run}>
+      <button className="button button-soft" type="button" onClick={run} disabled={loading}>
         <Sparkles size={16} /> Give me another wonder
       </button>
       {loading && <AiLoading label="Listening for another wonder…" />}

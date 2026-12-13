@@ -50,6 +50,9 @@ jobs:
       - name: Build
         run: npm run build
 
+      - name: Performance budgets
+        run: npm run perf:budget
+
       - name: Install browser for end-to-end tests
         run: npx playwright install --with-deps chromium
 

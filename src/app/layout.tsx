@@ -1,7 +1,6 @@
 import type { Metadata, Viewport } from "next";
+import localFont from "next/font/local";
 import type { ReactNode } from "react";
-import "@fontsource-variable/nunito-sans";
-import "@fontsource-variable/fraunces";
 import "./globals.css";
 import { InstallPrompt } from "@/components/install-prompt";
 import { MotionRoot } from "@/components/motion";
@@ -10,6 +9,24 @@ import { PwaInstallProvider } from "@/components/pwa-install";
 import { ServiceWorkerRegistration } from "@/components/service-worker-registration";
 import { COMPANY_NAME, PRODUCT_NAME, PRODUCT_TITLE } from "@/lib/brand";
 import { getSiteUrl } from "@/lib/site";
+
+const nunito = localFont({
+  src: "../../node_modules/@fontsource-variable/nunito-sans/files/nunito-sans-latin-wght-normal.woff2",
+  variable: "--font-nunito",
+  weight: "200 1000",
+  style: "normal",
+  display: "swap",
+  preload: true,
+});
+
+const fraunces = localFont({
+  src: "../../node_modules/@fontsource-variable/fraunces/files/fraunces-latin-wght-normal.woff2",
+  variable: "--font-fraunces",
+  weight: "200 1000",
+  style: "normal",
+  display: "swap",
+  preload: true,
+});
 
 const siteUrl = getSiteUrl();
 
@@ -64,7 +81,7 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: Readonly<{ children: ReactNode }>) {
   return (
-    <html lang="en" suppressHydrationWarning data-scroll-behavior="smooth">
+    <html lang="en" suppressHydrationWarning data-scroll-behavior="smooth" className={`${nunito.variable} ${fraunces.variable}`}>
       <body>
         <a className="skip-link" href="#main-content">
           Skip to content

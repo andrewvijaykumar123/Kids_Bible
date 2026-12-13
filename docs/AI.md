@@ -58,8 +58,10 @@ The Worker is configured to:
 - Cache public study answers in KV for **30 days**, keyed by model, prompt version, age tier, content, question, and allowed citations.
 - Never cache private companion follow-up questions.
 - Reserve a conservative estimate before inference and reconcile actual usage afterward.
-- Record request, reserved, actual, and cached-answer totals by feature.
+- Record request, reserved, actual, and cached-answer totals by feature, plus quota-denial and failure-reason counts.
 - Deduplicate identical public browser requests and reuse successful public answers in memory.
+- Record cache-hit telemetry asynchronously so quota reporting never blocks a cached response.
+- Run a 15-minute Cloudflare cron that logs a structured warning at 70% and an error at 85% of the ceiling.
 - Return pre-written guided content when quota, safety, model, schema, or network checks fail.
 
 This is a pilot budget. It cannot provide unlimited unique AI answers to every child.
@@ -120,7 +122,7 @@ curl -H "Authorization: Bearer $AI_SERVICE_TOKEN" \
   https://kids-bible-ai.<subdomain>.workers.dev/v1/assist
 ```
 
-`/v1/usage` shows the current day, reserved Neurons, ceiling, percentage used, active clients, per-client limit, and per-feature request/reserved/actual/cached totals. It contains no child content.
+`/v1/usage` shows the current day, reserved Neurons, ceiling, percentage used, active clients, per-client limit, per-feature request/reserved/actual/cached totals, quota denials, and failure reasons. It contains no child content. The scheduled Worker cron emits a structured `ai-quota-threshold` log entry at 70% and 85% so Cloudflare observability can alert on it.
 
 ## Rotation and kill switches
 

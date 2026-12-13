@@ -3,6 +3,7 @@ import { CloudOff } from "lucide-react";
 import Link from "next/link";
 import { Brand } from "@/components/brand";
 import { ProductSignature } from "@/components/product-signature";
+import "@/styles/responsive.css";
 
 export const metadata: Metadata = {
   title: "You’re offline",

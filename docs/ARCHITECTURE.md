@@ -7,30 +7,28 @@
 The app is a Next.js App Router application deployed on Vercel. It is **not** a static export.
 
 - `/` and `/offline` are statically rendered.
-- `/stories/[slug]` uses `generateStaticParams` for the 366 structured story routes and rejects unknown slugs.
-- `/bible/[book]` is pre-generated for all 66 books; chapter text is fetched on demand from `/bible-data/<book>.json` and cached by the service worker. Ages 3–12 also fetch a cached BBE chapter from `/bible-simple/[book]/[chapter]`.
-- `/welcome` and `/companion` use server rendering to resolve search parameters.
-- `/home`, `/stories`, `/bible`, `/scripture`, and `/parent` are pre-rendered application shells whose local profile is hydrated on the client.
-- `/api/today`, `/api/companion`, and `/api/health` are dynamic Node.js Vercel Functions.
-- `/` and `/parent` are converted to static shells where possible; the absence of server-side child data is a privacy advantage.
+- `/stories/[slug]` uses `generateStaticParams` for the 366 structured story routes and rejects unknown slugs. Its public reading experience is server-rendered with the default age path and personalises after the local profile hydrates.
+- `/bible/[book]` is pre-generated for all 66 books. The client fetches only `/bible-chapters/<book>/<chapter>.json`, generated from the full WEB source at build time. Ages 3–12 also fetch a cached BBE chapter from `/bible-simple/[book]/[chapter]`.
+- `/welcome` uses server rendering to resolve search parameters. `/companion` is a client shell because it depends on the local profile.
+- `/home`, `/stories`, `/bible`, `/scripture`, and `/parent` are pre-rendered application shells. Public story, Bible, and Scripture routes render useful guest content before the local profile hydrates; home, companion, and parent remain gated.
+- `/api/health` and `/api/ai/assist` are dynamic Node.js Vercel Functions.
 - `vercel.json` pins the framework and reproduces the install/build commands.
 
-Personalisation currently travels through `/api/today?age=…&date=…`, which returns a deterministic, validation-friendly plan. The client computes the same plan locally, so an API or network failure does not block reading. This is intentional graceful degradation.
+Today and companion guidance are computed from the local deterministic content engine. They do not call a separate API, so reading works offline and there is no redundant function invocation.
 
 ## Data flow
 
 ```text
 Browser LocalStorage
   └─ age band, nickname, progress, bookmarks, settings
-       ├─ Today local plan ───────────────┐
-       ├─ /api/today (dynamic validation) ├─ rendered plan
-       ├─ /api/companion (curated data) ──┤
-       └─ /api/ai/assist (bounded AI) ────┘
-                    │
-                    ▼
+       ├─ Today local calendar plan
+       ├─ Companion local curated reply
+       └─ /api/ai/assist (bounded AI) ────┐
+                    │                     │
+                    ▼                     ▼
          Cloudflare Worker + Workers AI
              ├─ KV public cache
-             ├─ Durable Object quota
+             ├─ Durable Object quota + metrics
              └─ curated fallback
 ```
 

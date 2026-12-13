@@ -38,7 +38,7 @@ export async function GET(
       },
       {
         headers: {
-          "Cache-Control": "public, s-maxage=2592000, stale-while-revalidate=604800",
+          "Cache-Control": "public, max-age=2592000, s-maxage=2592000, stale-while-revalidate=604800",
         },
       },
     );

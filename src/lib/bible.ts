@@ -28,40 +28,41 @@ export const BIBLE_TRANSLATION = {
   source: "https://ebible.org/eng-web/",
 } as const;
 
-const bookCache = new Map<string, Promise<BibleBookData>>();
+const chapterCache = new Map<string, Promise<BibleChapter>>();
 
-export function bibleBookDataPath(slug: string): string {
-  return `/bible-data/${slug}.json`;
+export function bibleChapterDataPath(slug: string, chapter: number): string {
+  return `/bible-chapters/${slug}/${chapter}.json`;
 }
 
-export function loadBibleBook(slug: string): Promise<BibleBookData> {
-  const cached = bookCache.get(slug);
+export function loadBibleChapter(slug: string, chapter: number): Promise<BibleChapter> {
+  const key = `${slug}:${chapter}`;
+  const cached = chapterCache.get(key);
   if (cached) return cached;
 
-  const request = fetch(bibleBookDataPath(slug), {
+  const request = fetch(bibleChapterDataPath(slug, chapter), {
     headers: { Accept: "application/json" },
   }).then(async (response) => {
     if (!response.ok) {
       throw new Error(`Bible text could not be loaded (${response.status}).`);
     }
-    const data = (await response.json()) as BibleBookData;
+    const data = (await response.json()) as BibleChapter;
     if (
-      data.slug !== slug ||
-      !Array.isArray(data.chapters) ||
-      data.chapters.length === 0
+      data.number !== chapter ||
+      !Array.isArray(data.verses) ||
+      data.verses.length === 0
     ) {
       throw new Error("Bible text has an unexpected shape.");
     }
     return data;
   });
 
-  bookCache.set(slug, request);
-  request.catch(() => bookCache.delete(slug));
+  chapterCache.set(key, request);
+  request.catch(() => chapterCache.delete(key));
   return request;
 }
 
-export function prefetchBibleBook(slug: string): void {
-  void loadBibleBook(slug).catch(() => {});
+export function prefetchBibleChapter(slug: string, chapter: number): void {
+  void loadBibleChapter(slug, chapter).catch(() => {});
 }
 
 export function getChapter(

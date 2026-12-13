@@ -14,7 +14,7 @@ import { EASE_OUT, pageTurnOffset, storyTransitionName } from "@/lib/motion";
 import { cn } from "@/lib/utils";
 
 export function StoryReader({ story }: { story: Story }) {
-  const { profile, ready, toggleSavedStory, setLastStory } = useProfile();
+  const { profile, toggleSavedStory, setLastStory } = useProfile();
   const { reduce } = useMotionSettings();
   const activeAgeId = profile?.ageId ?? "9-12";
   const pageCount = story.variants[activeAgeId].pages.length;
@@ -51,15 +51,11 @@ export function StoryReader({ story }: { story: Story }) {
     setLastStory(story.slug, page);
   }, [page, profile, setLastStory, story.slug]);
 
-  if (!ready || !profile) {
-    return <div className="content-loading" role="status"><span className="loading-orbit" /> Opening the story…</div>;
-  }
-
   const voiceReady = typeof window !== "undefined" && "speechSynthesis" in window;
-  const age = getAgeBand(profile.ageId);
-  const variant = story.variants[profile.ageId];
-  const saved = profile.savedStories.includes(story.slug);
-  const completed = profile.completedStories.includes(story.slug);
+  const age = getAgeBand(activeAgeId);
+  const variant = story.variants[activeAgeId];
+  const saved = profile?.savedStories.includes(story.slug) ?? false;
+  const completed = profile?.completedStories.includes(story.slug) ?? false;
   const progress = Math.round(((page + 1) / (variant.pages.length + 1)) * 100);
   const nextLabel = page < variant.pages.length - 1 ? "Next part" : "Pause and wonder";
 
@@ -116,7 +112,11 @@ export function StoryReader({ story }: { story: Story }) {
             type="button"
             aria-pressed={saved}
             aria-label={saved ? "Remove from saved stories" : "Save story"}
-            onClick={() => toggleSavedStory(story.slug)}
+            disabled={!profile}
+            title={!profile ? "Choose a path to save this story" : undefined}
+            onClick={() => {
+              if (profile) toggleSavedStory(story.slug);
+            }}
           >
             <Bookmark size={19} fill={saved ? "currentColor" : "none"} />
           </button>

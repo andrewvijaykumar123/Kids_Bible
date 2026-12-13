@@ -10,7 +10,7 @@ import { SCRIPTURES, SCRIPTURE_TRANSLATION } from "@/content/scriptures";
 import { cn } from "@/lib/utils";
 
 export function ScriptureView() {
-  const { profile, ready } = useProfile();
+  const { profile } = useProfile();
   const [query, setQuery] = useState("");
   const [theme, setTheme] = useState("All");
   const [selectedId, setSelectedId] = useState(SCRIPTURES[0].id);
@@ -30,11 +30,7 @@ export function ScriptureView() {
     );
   }, [query, theme]);
 
-  if (!ready || !profile) {
-    return <div className="content-loading" role="status"><span className="loading-orbit" /> Opening Scripture…</div>;
-  }
-
-  const age = getAgeBand(profile.ageId);
+  const age = getAgeBand(profile?.ageId ?? "9-12");
   const selected =
     filtered.find((verse) => verse.id === selectedId) ?? filtered[0] ?? SCRIPTURES[0];
 

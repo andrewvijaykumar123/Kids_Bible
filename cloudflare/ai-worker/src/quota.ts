@@ -10,6 +10,8 @@ interface QuotaState {
   used: number;
   clients: Record<string, number>;
   features: Record<string, FeatureMetric>;
+  denials: Record<string, number>;
+  failures: Record<string, number>;
 }
 
 interface QuotaEnv {
@@ -18,7 +20,14 @@ interface QuotaEnv {
   AI_PER_CLIENT_DAILY?: string;
 }
 
-const DEFAULT_STATE: QuotaState = { day: "", used: 0, clients: {}, features: {} };
+const DEFAULT_STATE: QuotaState = {
+  day: "",
+  used: 0,
+  clients: {},
+  features: {},
+  denials: {},
+  failures: {},
+};
 
 function metricFor(state: QuotaState, feature: string): FeatureMetric {
   const key = /^(passage_help|word_help|story_help|companion_followup)$/u.test(feature)
@@ -53,8 +62,15 @@ export class QuotaDO {
 
   private async read(): Promise<QuotaState> {
     const stored = await this.state.storage.get<QuotaState>("quota");
-    if (!stored || stored.day !== today()) return { ...DEFAULT_STATE, day: today(), features: {} };
-    return { ...stored, features: stored.features ?? {} };
+    if (!stored || stored.day !== today()) {
+      return { ...DEFAULT_STATE, day: today(), features: {}, denials: {}, failures: {} };
+    }
+    return {
+      ...stored,
+      features: stored.features ?? {},
+      denials: stored.denials ?? {},
+      failures: stored.failures ?? {},
+    };
   }
 
   async fetch(request: Request): Promise<Response> {
@@ -73,6 +89,8 @@ export class QuotaDO {
         activeClients: Object.keys(quota.clients).length,
         perClientLimit: perClient,
         features: quota.features,
+        denials: quota.denials,
+        failures: quota.failures,
       });
     }
     if (request.method !== "POST") return json({ error: "Method not allowed" }, 405);
@@ -85,6 +103,7 @@ export class QuotaDO {
           estimated?: number;
           feature?: string;
           cached?: boolean;
+          failure?: string;
         }
       | null;
     if (!body) return json({ error: "Invalid body" }, 400);
@@ -112,9 +131,13 @@ export class QuotaDO {
       const clientUsed = quota.clients[clientKey] ?? 0;
 
       if (quota.used + estimated > ceiling) {
+        quota.denials["daily-budget"] = (quota.denials["daily-budget"] ?? 0) + 1;
+        await this.state.storage.put("quota", quota);
         return json({ allowed: false, reason: "daily-budget", used: quota.used, ceiling });
       }
       if (clientUsed >= perClient) {
+        quota.denials["client-limit"] = (quota.denials["client-limit"] ?? 0) + 1;
+        await this.state.storage.put("quota", quota);
         return json({ allowed: false, reason: "client-limit", used: quota.used, ceiling });
       }
 
@@ -129,6 +152,17 @@ export class QuotaDO {
         ceiling,
         remaining: Math.max(0, ceiling - quota.used),
       });
+    }
+
+    if (url.pathname === "/failure") {
+      const reason =
+        typeof body.failure === "string" &&
+        /^(safety|quota|unavailable|invalid-output|guard)$/u.test(body.failure)
+          ? body.failure
+          : "unknown";
+      quota.failures[reason] = (quota.failures[reason] ?? 0) + 1;
+      await this.state.storage.put("quota", quota);
+      return json({ recorded: true });
     }
 
     if (url.pathname === "/record") {

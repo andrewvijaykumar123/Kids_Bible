@@ -29,6 +29,20 @@ test.describe("public and child journeys", () => {
     await expectNoHorizontalOverflow(page);
   });
 
+  test("public story and Bible render before onboarding", async ({ page }) => {
+    await page.goto("/stories/the-good-shepherd");
+    await expect(
+      page.getByRole("heading", { level: 1, name: "Known by the Shepherd" }),
+    ).toBeVisible();
+    await expect(page.getByText("Where shall we begin?")).toHaveCount(0);
+
+    await page.goto("/bible");
+    await expect(
+      page.getByRole("heading", { level: 1, name: /The whole story/ }),
+    ).toBeVisible();
+  });
+
+
   test("download app opens install guidance", async ({ page }) => {
     await page.addInitScript(() => {
       window.addEventListener = new Proxy(window.addEventListener, {

@@ -1,5 +1,4 @@
 @import "./welcome.css";
-@import "./app-overlays.css";
 
 .app-frame {
   min-height: 100vh;

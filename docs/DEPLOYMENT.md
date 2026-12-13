@@ -66,13 +66,9 @@ Run from a shell, replacing the origin:
 BASE=https://your-deployment.vercel.app
 
 curl -fsS "$BASE/api/health"
-curl -fsS "$BASE/api/today?age=9-12" | head
-curl -fsS -X POST "$BASE/api/companion" \
-  -H "content-type: application/json" \
-  -d '{"topicId":"fear","ageId":"9-12"}'
 curl -fsSI "$BASE/sw.js"
 curl -fsS "$BASE/manifest.webmanifest"
-curl -fsSI "$BASE/bible-data/genesis.json"
+curl -fsSI "$BASE/bible-chapters/genesis/1.json"
 curl -fsS "$BASE/bible/genesis?chapter=1" | head
 curl -fsS "$BASE/api/ai/status"
 curl -fsS -X POST "$BASE/api/ai/assist" \
@@ -83,11 +79,8 @@ curl -fsS -X POST "$BASE/api/ai/assist" \
 Confirm:
 
 - `/api/health` returns `status: ok`.
-- `/api/today` returns a story, age-specific variant, Scripture, and life topic.
-- `/api/companion` returns the fear response with HTTP 200.
-- `/api/today?age=25-30` returns HTTP 400.
+- `/bible-chapters/genesis/1.json` returns the first chapter with a cacheable `Cache-Control` header.
 - `/sw.js` includes `Cache-Control: no-cache, no-store, must-revalidate`.
-- `/bible-data/genesis.json` returns JSON with 50 chapters and chapter data uses a cacheable `Cache-Control` header.
 - `/bible` lists 66 books, and `/bible/genesis?chapter=1` renders Genesis 1.
 - `/api/ai/status` returns booleans only and does not expose a service token or Worker URL.
 - The public passage-help request returns either validated `kind: "ai"` with citations or curated `kind: "fallback"`.

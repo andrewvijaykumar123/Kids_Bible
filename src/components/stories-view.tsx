@@ -17,7 +17,7 @@ const TESTAMENTS = ["All", "Old Testament", "New Testament"] as const;
 
 
 export function StoriesView() {
-  const { profile, ready } = useProfile();
+  const { profile } = useProfile();
   const { reduce } = useMotionSettings();
   const [query, setQuery] = useState("");
   const [theme, setTheme] = useState("All");
@@ -29,11 +29,11 @@ export function StoriesView() {
     () => ["All", ...Array.from(new Set(CORE_STORY_CATALOG.map((story) => story.theme)))],
     [],
   );
+  const ageId = profile?.ageId ?? "9-12";
   const filtered = useMemo(() => {
-    if (!profile) return [];
     const normalized = query.trim().toLowerCase();
     return CORE_STORY_CATALOG.filter((story) => {
-      const title = catalogTitleForAge(story, profile.ageId);
+      const title = catalogTitleForAge(story, ageId);
       const matchesQuery =
         !normalized ||
         `${story.title} ${title} ${story.summary} ${story.theme} ${story.scripture}`
@@ -42,28 +42,26 @@ export function StoriesView() {
       const matchesTheme = theme === "All" || story.theme === theme;
       const matchesTestament =
         testament === "All" || catalogTestament(story) === testament;
-      const matchesSaved = !savedOnly || profile.savedStories.includes(story.slug);
+      const matchesSaved =
+        !savedOnly || (profile?.savedStories.includes(story.slug) ?? false);
       return matchesQuery && matchesTheme && matchesTestament && matchesSaved;
     });
-  }, [profile, query, savedOnly, testament, theme]);
+  }, [ageId, profile, query, savedOnly, testament, theme]);
 
-  if (!ready || !profile) {
-    return <div className="content-loading" role="status"><span className="loading-orbit" /> Gathering stories…</div>;
-  }
-
-  const age = getAgeBand(profile.ageId);
+  const age = getAgeBand(ageId);
   const pageCount = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
   const currentPage = Math.min(page, pageCount - 1);
   const visibleStories = filtered.slice(
     currentPage * PAGE_SIZE,
     currentPage * PAGE_SIZE + PAGE_SIZE,
   );
-  const continueStory = profile.lastStory
-    ? CORE_STORY_CATALOG.find((story) => story.slug === profile.lastStory?.slug) ?? null
+  const continueStory = profile?.lastStory
+    ? CORE_STORY_CATALOG.find((story) => story.slug === profile?.lastStory?.slug) ?? null
     : null;
   const continuePage = continueStory
-    ? Math.max(0, Math.min(profile.lastStory?.page ?? 0, 20))
+    ? Math.max(0, Math.min(profile?.lastStory?.page ?? 0, 20))
     : 0;
+  const completedCount = profile?.completedStories.length ?? 0;
 
   return (
     <div className="library-page">
@@ -82,7 +80,7 @@ export function StoriesView() {
           </p>
         </div>
         <div className="library-stat">
-          <strong>{profile.completedStories.length}</strong>
+          <strong>{completedCount}</strong>
           <span>of {CORE_STORY_DAYS} stories explored</span>
           <Link href="/welcome">Change age path</Link>
         </div>
@@ -103,9 +101,9 @@ export function StoriesView() {
             <span className="continue-reading-copy">
               <span className="eyebrow">
                 <Play size={13} fill="currentColor" />{" "}
-                {profile.completedStories.includes(continueStory.slug) ? "Revisit a story" : "Continue your journey"}
+                {profile?.completedStories.includes(continueStory.slug) ? "Revisit a story" : "Continue your journey"}
               </span>
-              <strong>{catalogTitleForAge(continueStory, profile.ageId)}</strong>
+              <strong>{catalogTitleForAge(continueStory, ageId)}</strong>
               <span>
                 {continuePage > 0
                   ? `Pick up at part ${continuePage + 1}`
@@ -167,6 +165,8 @@ export function StoriesView() {
               type="button"
               className={cn("save-filter", savedOnly && "is-active")}
               aria-pressed={savedOnly}
+              disabled={!profile}
+              title={!profile ? "Choose a path to save stories" : undefined}
               onClick={() => {
                 setSavedOnly((value) => !value);
                 setPage(0);
@@ -185,8 +185,8 @@ export function StoriesView() {
               <StaggerItem className="story-motion-card" key={story.slug}>
                 <StoryCard
                   story={story}
-                  ageId={profile.ageId}
-                  completed={profile.completedStories.includes(story.slug)}
+                  ageId={ageId}
+                  completed={profile?.completedStories.includes(story.slug) ?? false}
                 />
               </StaggerItem>
             ))}

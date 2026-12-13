@@ -16,14 +16,14 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import Link from "next/link";
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import { Stagger, StaggerItem } from "@/components/motion";
 import { CompanionBack, CompanionReplyView } from "@/components/companion-reply";
 import { useProfile } from "@/components/profile-provider";
 import { getAgeBand } from "@/content/ages";
 import { SCENARIOS } from "@/content/scenarios";
 import type { Scenario } from "@/content/types";
-import { buildCompanionReply, type CompanionReply } from "@/lib/companion";
+import { buildCompanionReply } from "@/lib/companion";
 import { TRUSTED_ADULT_NOTICE } from "@/lib/safety";
 import { cn } from "@/lib/utils";
 
@@ -44,36 +44,14 @@ export function CompanionView({ initialTopic }: { initialTopic?: string }) {
   const { profile, ready } = useProfile();
   const validInitial = initialTopic && SCENARIOS.some((item) => item.id === initialTopic);
   const [activeTopic, setActiveTopic] = useState<string | null>(validInitial ? initialTopic : null);
-  const [remoteReply, setRemoteReply] = useState<CompanionReply | null>(null);
 
-  const localReply = useMemo(
+  const reply = useMemo(
     () =>
       profile && activeTopic ? buildCompanionReply(activeTopic, profile.ageId) : null,
     [activeTopic, profile],
   );
-  const reply = remoteReply?.topic.id === activeTopic ? remoteReply : localReply;
-
-  useEffect(() => {
-    if (!profile || !activeTopic) return;
-    const controller = new AbortController();
-    fetch("/api/companion", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ topicId: activeTopic, ageId: profile.ageId }),
-      signal: controller.signal,
-    })
-      .then((response) => (response.ok ? response.json() : null))
-      .then((data: CompanionReply | null) => {
-        if (data) setRemoteReply(data);
-      })
-      .catch(() => {
-        // The local curated-content engine remains available offline.
-      });
-    return () => controller.abort();
-  }, [activeTopic, profile]);
 
   const openTopic = (topicId: string) => {
-    setRemoteReply(null);
     setActiveTopic(topicId);
   };
 

@@ -34,11 +34,22 @@ function isNavActive(pathname: string, href: string): boolean {
   return pathname === href || pathname.startsWith(`${href}/`);
 }
 
+function isPublicJourney(pathname: string): boolean {
+  return (
+    pathname === "/stories" ||
+    pathname.startsWith("/stories/") ||
+    pathname === "/bible" ||
+    pathname.startsWith("/bible/") ||
+    pathname === "/scripture"
+  );
+}
+
 export function AppShell({ children }: { children: ReactNode }) {
   const pathname = usePathname();
   const { profile, ready } = useProfile();
   const { reduce } = useMotionSettings();
   const [scrolled, setScrolled] = useState(false);
+  const guestAllowed = !profile && isPublicJourney(pathname);
 
   useEffect(() => {
     const update = () => setScrolled(window.scrollY > 8);
@@ -55,7 +66,7 @@ export function AppShell({ children }: { children: ReactNode }) {
     };
   }, [profile]);
 
-  if (!ready) {
+  if (!ready && !guestAllowed) {
     return (
       <div className="app-loading" role="status">
         <span className="loading-orbit" />
@@ -64,21 +75,21 @@ export function AppShell({ children }: { children: ReactNode }) {
     );
   }
 
-  if (!profile) return <ProfileGate />;
+  if (!profile && !guestAllowed) return <ProfileGate />;
 
-  const age = getAgeBand(profile.ageId);
+  const age = getAgeBand(profile?.ageId ?? "9-12");
 
   return (
     <div className="app-frame">
       <header className={cn("app-header", scrolled && "is-scrolled")}>
         <Brand />
         <div className="app-header-right">
-          <span className="age-chip">
+          <Link className="age-chip" href={profile ? "/parent" : "/welcome"}>
             <Sparkles size={14} aria-hidden="true" />
-            {age.years}
-          </span>
-          <Link className="avatar-button" href="/parent" aria-label="Open grown-up space">
-            {profile.nickname ? profile.nickname.slice(0, 1).toUpperCase() : "G"}
+            {profile ? age.years : "Choose a path"}
+          </Link>
+          <Link className="avatar-button" href={profile ? "/parent" : "/welcome"} aria-label={profile ? "Open grown-up space" : "Choose your age path"}>
+            {profile?.nickname ? profile.nickname.slice(0, 1).toUpperCase() : "✦"}
           </Link>
         </div>
       </header>

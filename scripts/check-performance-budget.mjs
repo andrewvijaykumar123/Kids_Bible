@@ -1,0 +1,51 @@
+import { readFileSync, readdirSync } from "node:fs";
+import path from "node:path";
+import { gzipSync } from "node:zlib";
+
+const nextDirectory = path.join(process.cwd(), ".next");
+const buildManifest = JSON.parse(
+  readFileSync(path.join(nextDirectory, "build-manifest.json"), "utf8"),
+);
+const chunksDirectory = path.join(nextDirectory, "static", "chunks");
+
+const chunkFiles = readdirSync(chunksDirectory);
+const rootFiles = buildManifest.rootMainFiles ?? [];
+const rootBytes = rootFiles.reduce(
+  (total, file) => total + gzipSync(readFileSync(path.join(nextDirectory, file))).length,
+  0,
+);
+const cssBytes = chunkFiles
+  .filter((file) => file.endsWith(".css"))
+  .reduce(
+    (total, file) =>
+      total + gzipSync(readFileSync(path.join(chunksDirectory, file))).length,
+    0,
+  );
+const javascript = chunkFiles.filter((file) => file.endsWith(".js"));
+const largestChunk = javascript.reduce(
+  (largest, file) => Math.max(largest, readFileSync(path.join(chunksDirectory, file)).length),
+  0,
+);
+const totalJavascriptBytes = javascript.reduce(
+  (total, file) =>
+    total + gzipSync(readFileSync(path.join(chunksDirectory, file))).length,
+  0,
+);
+
+const budgets = [
+  ["root JavaScript (gzip)", rootBytes, 150 * 1024],
+  ["all CSS (gzip)", cssBytes, 35 * 1024],
+  ["largest JavaScript chunk (raw)", largestChunk, 260 * 1024],
+  ["all JavaScript chunks (gzip)", totalJavascriptBytes, 450 * 1024],
+];
+
+let failed = false;
+for (const [label, value, budget] of budgets) {
+  const passed = value <= budget;
+  failed ||= !passed;
+  console.log(
+    `${passed ? "PASS" : "FAIL"} ${label}: ${Math.round(value / 1024)} KB / ${Math.round(budget / 1024)} KB`,
+  );
+}
+
+if (failed) process.exitCode = 1;

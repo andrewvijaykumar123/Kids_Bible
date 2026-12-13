@@ -62,7 +62,7 @@ export function AiWordHelp({
 
   return (
     <div className="ai-word-help">
-      <button className="text-button ai-word-button" type="button" onClick={run}>
+      <button className="text-button ai-word-button" type="button" onClick={run} disabled={loading}>
         <Sparkles size={14} /> Explain in this verse
       </button>
       {loading && <AiLoading label="Connecting the word to this verse…" />}

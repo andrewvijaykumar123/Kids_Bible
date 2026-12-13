@@ -1,4 +1,4 @@
-const VERSION = "kids-bible-v11";
+const VERSION = "kids-bible-v12";
 const SHELL_CACHE = `${VERSION}-shell`;
 const PAGES_CACHE = `${VERSION}-pages`;
 const ASSETS_CACHE = `${VERSION}-assets`;
@@ -78,6 +78,23 @@ async function cacheFirstAsset(request) {
   return response;
 }
 
+async function staleWhileRevalidate(request, event) {
+  const cache = await caches.open(ASSETS_CACHE);
+  const cached = await cache.match(request);
+  const network = fetch(request)
+    .then((response) => {
+      if (response.ok) return cache.put(request, response.clone()).then(() => response);
+      return response;
+    })
+    .catch(() => null);
+  if (cached) {
+    event.waitUntil(network);
+    return cached;
+  }
+  const response = await network;
+  return response || Response.error();
+}
+
 self.addEventListener("fetch", (event) => {
   const { request } = event;
   if (request.method !== "GET") return;
@@ -98,9 +115,16 @@ self.addEventListener("fetch", (event) => {
   }
 
   if (
-    url.pathname.startsWith("/_next/static/") ||
     url.pathname.startsWith("/bible-data/") ||
-    url.pathname.startsWith("/bible-simple/") ||
+    url.pathname.startsWith("/bible-chapters/") ||
+    url.pathname.startsWith("/bible-simple/")
+  ) {
+    event.respondWith(staleWhileRevalidate(request, event));
+    return;
+  }
+
+  if (
+    url.pathname.startsWith("/_next/static/") ||
     ["image", "font", "style", "script"].includes(request.destination)
   ) {
     event.respondWith(cacheFirstAsset(request));

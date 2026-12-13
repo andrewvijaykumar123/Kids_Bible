@@ -45,7 +45,6 @@ export async function loadSimpleBibleChapter(
   const response = await fetch(simpleBibleChapterPath(slug, chapter), {
     headers: { Accept: "application/json" },
     signal,
-    cache: "no-store",
   });
   if (!response.ok) {
     throw new Error(`Simple reading could not be loaded (${response.status}).`);

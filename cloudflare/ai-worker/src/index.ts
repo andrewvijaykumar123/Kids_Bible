@@ -187,6 +187,20 @@ async function recordCacheHit(env: Env, feature: string): Promise<void> {
   }
 }
 
+async function recordFailure(env: Env, failure: string): Promise<void> {
+  try {
+    const id = env.AI_QUOTA.idFromName("global");
+    const stub = env.AI_QUOTA.get(id);
+    await stub.fetch("https://quota/failure", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ failure }),
+    });
+  } catch {
+    // Failure reporting must never replace the user-facing fallback.
+  }
+}
+
 async function runGuard(env: Env, text: string): Promise<{ safe: boolean; neurons: number }> {
   const model = env.AI_MODEL_GUARD || DEFAULT_GUARD;
   try {
@@ -212,7 +226,7 @@ function gatewayOptions(env: Env): unknown {
 }
 
 export default {
-  async fetch(request: Request, env: Env): Promise<Response> {
+  async fetch(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
     const url = new URL(request.url);
     if (url.pathname === "/health" && request.method === "GET") {
       return json({ service: "kids-bible-ai", status: "ok", version: env.AI_PROMPT_VERSION || "1" });
@@ -308,7 +322,7 @@ export default {
             data,
             meta: { cached: true, model: cached.model, promptVersion: cached.promptVersion },
           };
-          await recordCacheHit(env, context.feature);
+          ctx.waitUntil(recordCacheHit(env, context.feature));
           return json(success);
         }
         await env.AI_CACHE.delete(`ai:${cacheKey}`).catch(() => {});
@@ -342,6 +356,7 @@ export default {
       }, gatewayOptions(env))) as { response?: unknown; usage?: Record<string, number> };
     } catch {
       await recordBudget(env, estimate, 0, context.feature);
+      ctx.waitUntil(recordFailure(env, "unavailable"));
       return json(
         fallback("unavailable", "AI study help is unavailable right now. The chapter notes still work."),
       );
@@ -350,6 +365,7 @@ export default {
     const payload = parseAiPayload(result.response, context.allowedRefs, context.feature);
     if (!payload) {
       await recordBudget(env, estimate, actualNeurons(model, result.usage, mainEstimate), context.feature);
+      ctx.waitUntil(recordFailure(env, "invalid-output"));
       return json(
         fallback(
           "invalid-output",
@@ -369,6 +385,7 @@ export default {
           actualNeurons(model, result.usage, mainEstimate) + guardNeurons,
           context.feature,
         );
+        ctx.waitUntil(recordFailure(env, "guard"));
         return json(
           fallback("guard", "That answer needs a trusted adult. The guided response above is still here."),
         );
@@ -379,11 +396,13 @@ export default {
     await recordBudget(env, estimate, actual, context.feature);
 
     if (PUBLIC_FEATURES.has(context.feature)) {
-      await env.AI_CACHE.put(
-        `ai:${cacheKey}`,
-        JSON.stringify({ data: payload, model, promptVersion }),
-        { expirationTtl: 60 * 60 * 24 * 30 },
-      ).catch(() => {});
+      ctx.waitUntil(
+        env.AI_CACHE.put(
+          `ai:${cacheKey}`,
+          JSON.stringify({ data: payload, model, promptVersion }),
+          { expirationTtl: 60 * 60 * 24 * 30 },
+        ).catch(() => {}),
+      );
     }
 
     const success: AiSuccess = {
@@ -392,6 +411,36 @@ export default {
       meta: { cached: false, model, promptVersion },
     };
     return json(success);
+  },
+
+  async scheduled(_event: ScheduledController, env: Env): Promise<void> {
+    try {
+      const id = env.AI_QUOTA.idFromName("global");
+      const response = await env.AI_QUOTA.get(id).fetch("https://quota/usage");
+      if (!response.ok) return;
+      const usage = (await response.json()) as {
+        used: number;
+        ceiling: number;
+        percentUsed: number;
+        activeClients: number;
+        denials?: Record<string, number>;
+        failures?: Record<string, number>;
+      };
+      if (usage.percentUsed < 70) return;
+      const payload = {
+        event: "ai-quota-threshold",
+        used: usage.used,
+        ceiling: usage.ceiling,
+        percentUsed: usage.percentUsed,
+        activeClients: usage.activeClients,
+        denials: usage.denials ?? {},
+        failures: usage.failures ?? {},
+      };
+      if (usage.percentUsed >= 85) console.error(JSON.stringify(payload));
+      else console.warn(JSON.stringify(payload));
+    } catch {
+      // Scheduled telemetry must not affect normal inference.
+    }
   },
 } satisfies ExportedHandler<Env>;
 

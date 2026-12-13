@@ -3,7 +3,7 @@
 import { ArrowRight, BookHeart, Clock3, Compass, Sparkles } from "lucide-react";
 import Link from "next/link";
 import { motion } from "motion/react";
-import { useEffect, useMemo, useState, ViewTransition } from "react";
+import { useMemo, ViewTransition } from "react";
 import { useMotionSettings } from "@/components/motion";
 import { ProgressRing } from "@/components/progress-ring";
 import { StoryArtwork } from "@/components/story-artwork";
@@ -12,9 +12,9 @@ import { RhythmSection } from "@/components/today-rhythm";
 import { getAgeBand } from "@/content/ages";
 import { SCRIPTURE_TRANSLATION } from "@/content/scriptures";
 import { CORE_STORY_DAYS } from "@/content/stories/catalog";
-import { buildDailyPlan, type DailyPlan } from "@/lib/daily";
+import { buildDailyPlan } from "@/lib/daily";
 import { storyTransitionName } from "@/lib/motion";
-import { clamp, dayKey } from "@/lib/utils";
+import { clamp } from "@/lib/utils";
 
 
 function previewText(value: string): string {
@@ -31,14 +31,10 @@ function previewText(value: string): string {
 export function TodayView() {
   const { profile, ready } = useProfile();
   const { reduce } = useMotionSettings();
-  const [remotePlan, setRemotePlan] = useState<{ key: string; plan: DailyPlan } | null>(null);
-  const today = useMemo(() => dayKey(), []);
-  const planKey = profile ? `${today}:${profile.ageId}` : "";
-  const localPlan = useMemo(
+  const plan = useMemo(
     () => (profile ? buildDailyPlan(profile.ageId, [], new Date()) : null),
     [profile],
   );
-  const plan = remotePlan?.key === planKey ? remotePlan.plan : localPlan;
   const nowInfo = useMemo(() => {
     if (typeof window === "undefined") {
       return { greeting: "Hello", dateLabel: "", dayPart: "morning" as const };
@@ -55,25 +51,6 @@ export function TodayView() {
       }).format(now),
     };
   }, []);
-
-  useEffect(() => {
-    if (!profile) return;
-    const controller = new AbortController();
-    const params = new URLSearchParams({
-      age: profile.ageId,
-      date: today,
-    });
-    const key = `${today}:${profile.ageId}`;
-    fetch(`/api/today?${params.toString()}`, { signal: controller.signal })
-      .then((response) => (response.ok ? response.json() : null))
-      .then((remote: DailyPlan | null) => {
-        if (remote) setRemotePlan({ key, plan: remote });
-      })
-      .catch(() => {
-        // The local plan keeps Today usable offline.
-      });
-    return () => controller.abort();
-  }, [profile, today]);
 
   if (!ready || !profile || !plan) {
     return (

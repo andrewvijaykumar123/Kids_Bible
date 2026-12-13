@@ -91,12 +91,12 @@ export function BibleAiStudy({
         </label>
         <div className="ai-prompt-chips" role="group" aria-label="Study question">
           {isLittle ? (
-            <button type="button" onClick={() => run("context")}>Make a family guide</button>
+            <button type="button" disabled={loading} onClick={() => run("context")}>Make a family guide</button>
           ) : (
             <>
-              <button type="button" onClick={() => run("context")}>What is happening?</button>
-              <button type="button" onClick={() => run("meaning")}>What does it mean?</button>
-              <button type="button" onClick={() => run("apply")}>What can I do?</button>
+              <button type="button" disabled={loading} onClick={() => run("context")}>What is happening?</button>
+              <button type="button" disabled={loading} onClick={() => run("meaning")}>What does it mean?</button>
+              <button type="button" disabled={loading} onClick={() => run("apply")}>What can I do?</button>
             </>
           )}
         </div>
