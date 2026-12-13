@@ -26,6 +26,11 @@ test.describe("public and child journeys", () => {
       "content",
       "Cornerstone Tech Advisory LLP",
     );
+    const contact = page.getByRole("link", { name: "wecare@cornerstonetech.co.in" });
+    await expect(contact).toBeVisible();
+    await expect(contact).toHaveAttribute("href", "mailto:wecare@cornerstonetech.co.in");
+    expect(await contact.evaluate((element) => element.getClientRects().length)).toBe(1);
+    await expect(page.getByText(/To share feedback or ask for support/u)).toBeVisible();
     await expectNoHorizontalOverflow(page);
   });
 
@@ -82,6 +87,20 @@ test.describe("public and child journeys", () => {
     await seedProfile(page, { ageId: "3-5", nickname: "Sam" });
     await page.goto("/home");
     await expect(page.getByText("3–5 telling")).toBeVisible();
+    const ringCenter = await page.locator(".progress-ring").evaluate((ring) => {
+      const label = ring.querySelector(":scope > span");
+      if (!label) return null;
+      const outer = ring.getBoundingClientRect();
+      const inner = label.getBoundingClientRect();
+      return {
+        dx: inner.left + inner.width / 2 - (outer.left + outer.width / 2),
+        dy: inner.top + inner.height / 2 - (outer.top + outer.height / 2),
+      };
+    });
+    expect(ringCenter).not.toBeNull();
+    expect(Math.abs(ringCenter!.dx)).toBeLessThan(2);
+    expect(Math.abs(ringCenter!.dy)).toBeLessThan(2);
+
     const youngestTitle = await page.locator(".today-story-overlay h2").innerText();
     const youngestPreview = await page.locator(".today-story-overlay p").innerText();
     await replaceProfile(page, { ageId: "16-18", nickname: "Sam" });
