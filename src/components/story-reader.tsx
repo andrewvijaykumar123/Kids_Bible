@@ -2,7 +2,9 @@
 
 import { ArrowLeft, ArrowRight, Bookmark, Clock3, Pause, Play, Sparkles } from "lucide-react";
 import Link from "next/link";
+import { AnimatePresence, motion } from "motion/react";
 import { useEffect, useState } from "react";
+import { useMotionSettings, ReadingProgress } from "@/components/motion";
 import { useProfile } from "@/components/profile-provider";
 import { StoryArtwork } from "@/components/story-artwork";
 import { StoryJourney } from "@/components/story-journey";
@@ -11,8 +13,21 @@ import type { Story } from "@/content/types";
 import { cn } from "@/lib/utils";
 
 export function StoryReader({ story }: { story: Story }) {
-  const { profile, ready, toggleSavedStory } = useProfile();
-  const [page, setPage] = useState(0);
+  const { profile, ready, toggleSavedStory, setLastStory } = useProfile();
+  const { reduce } = useMotionSettings();
+  const activeAgeId = profile?.ageId ?? "9-12";
+  const pageCount = story.variants[activeAgeId].pages.length;
+  const savedPage =
+    profile?.lastStory?.slug === story.slug
+      ? Math.max(0, Math.min(profile.lastStory.page, pageCount - 1))
+      : 0;
+  const [pageOverride, setPageOverride] = useState<number | null>(null);
+  const page = Math.min(pageOverride ?? savedPage, pageCount - 1);
+  const setPage = (next: number | ((current: number) => number)) => {
+    setPageOverride((current) =>
+      typeof next === "function" ? next(current ?? savedPage) : next,
+    );
+  };
   const [phase, setPhase] = useState<"read" | "journey">("read");
   const [speaking, setSpeaking] = useState(false);
 
@@ -27,6 +42,12 @@ export function StoryReader({ story }: { story: Story }) {
       }
     };
   }, []);
+
+  useEffect(() => {
+    if (!profile) return;
+    if (profile.lastStory?.slug === story.slug && profile.lastStory.page === page) return;
+    setLastStory(story.slug, page);
+  }, [page, profile, setLastStory, story.slug]);
 
   if (!ready || !profile) {
     return <div className="content-loading" role="status"><span className="loading-orbit" /> Opening the story…</div>;
@@ -71,6 +92,7 @@ export function StoryReader({ story }: { story: Story }) {
 
   return (
     <div className="reader-page">
+      <ReadingProgress />
       <header className="reader-topbar">
         <Link className="back-link" href="/stories"><ArrowLeft size={17} /> Stories</Link>
         <div className="reader-top-meta">
@@ -87,13 +109,21 @@ export function StoryReader({ story }: { story: Story }) {
         </div>
       </header>
 
+      <AnimatePresence mode="wait" initial={false}>
+        <motion.div
+          key={phase}
+          initial={reduce ? false : { opacity: 0, y: 10 }}
+          animate={{ opacity: 1, y: 0 }}
+          exit={reduce ? undefined : { opacity: 0, y: -6 }}
+          transition={{ duration: reduce ? 0 : 0.28, ease: [0.22, 1, 0.36, 1] }}
+        >
       {phase === "read" ? (
         <>
           <StoryArtwork art={story.art} title={variant.title} className="reader-art" priority />
           <article className="reader-card">
             <div className="reader-progress">
               <div className="reader-progress-track">
-                <span style={{ width: `${progress}%` }} />
+                <motion.span animate={{ width: `${progress}%` }} initial={false} />
               </div>
               <span>Part {page + 1} of {variant.pages.length}</span>
             </div>
@@ -109,9 +139,15 @@ export function StoryReader({ story }: { story: Story }) {
               <span className="reader-time"><Clock3 size={15} /> {variant.minutes ?? story.minutes} min</span>
             </div>
 
-            <div className="reader-text" key={page}>
+            <motion.div
+              className="reader-text"
+              key={page}
+              initial={reduce ? false : { opacity: 0, y: 7 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: reduce ? 0 : 0.24, ease: [0.22, 1, 0.36, 1] }}
+            >
               <p>{variant.pages[page]}</p>
-            </div>
+            </motion.div>
 
             <div className="reader-actions">
               {voiceReady && (
@@ -129,6 +165,8 @@ export function StoryReader({ story }: { story: Story }) {
       ) : (
         <StoryJourney story={story} variant={variant} />
       )}
+        </motion.div>
+      </AnimatePresence>
     </div>
   );
 }

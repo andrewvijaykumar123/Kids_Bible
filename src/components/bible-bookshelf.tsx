@@ -9,7 +9,9 @@ import {
   Sparkles,
 } from "lucide-react";
 import Link from "next/link";
+import { motion } from "motion/react";
 import { useMemo, useState } from "react";
+import { Stagger, StaggerItem, useMotionSettings } from "@/components/motion";
 import { useProfile } from "@/components/profile-provider";
 import { getAgeBand } from "@/content/ages";
 import {
@@ -35,6 +37,7 @@ function bookmarkFor(value: string): { book: BibleBook; chapter: number } | null
 
 export function BibleBookshelf() {
   const { profile, ready } = useProfile();
+  const { reduce } = useMotionSettings();
   const [testament, setTestament] = useState<TestamentFilter>("old");
   const [query, setQuery] = useState("");
 
@@ -100,7 +103,12 @@ export function BibleBookshelf() {
 
   return (
     <div className="bible-page">
-      <section className="bible-hero">
+      <motion.section
+        className="bible-hero"
+        initial={reduce ? false : { opacity: 0, y: 14 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: reduce ? 0 : 0.48, ease: [0.22, 1, 0.36, 1] }}
+      >
         <div className="bible-hero-copy">
           <span className="eyebrow">
             <BookOpenText size={15} /> The whole library · {BIBLE_STATS.books} books
@@ -150,9 +158,15 @@ export function BibleBookshelf() {
           </div>
           <p>WEB for 13–18 · BBE for 3–12</p>
         </aside>
-      </section>
+      </motion.section>
 
-      <section className="bible-guidance" data-tier={age.readingTier}>
+      <motion.section
+        className="bible-guidance"
+        data-tier={age.readingTier}
+        initial={reduce ? false : { opacity: 0, y: 12 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: reduce ? 0 : 0.44, delay: reduce ? 0 : 0.08 }}
+      >
         <span className="bible-guidance-icon">
           {age.readingTier === "little" ? <Sparkles size={20} /> : <BookOpenText size={20} />}
         </span>
@@ -164,7 +178,7 @@ export function BibleBookshelf() {
         <span className="bible-guidance-question">
           “{guidance.question}”
         </span>
-      </section>
+      </motion.section>
 
       {bookmarks.length > 0 && (
         <section className="bible-bookmarks" aria-labelledby="bible-bookmarks-title">
@@ -234,11 +248,13 @@ export function BibleBookshelf() {
             </button>
           </div>
         ) : normalized ? (
-          <div className="book-grid">
+          <Stagger className="book-grid" stagger={0.012}>
             {matching.map((book) => (
-              <BookTile key={book.slug} book={book} />
+              <StaggerItem className="book-motion" key={book.slug}>
+                <BookTile book={book} />
+              </StaggerItem>
             ))}
-          </div>
+          </Stagger>
         ) : (
           grouped.map(({ section, books }) => (
             <div className="book-section" key={section}>
@@ -246,11 +262,13 @@ export function BibleBookshelf() {
                 <h3>{section}</h3>
                 <span>{books.length} books</span>
               </div>
-              <div className="book-grid">
+              <Stagger className="book-grid" stagger={0.012}>
                 {books.map((book) => (
-                  <BookTile key={book.slug} book={book} />
+                  <StaggerItem className="book-motion" key={book.slug}>
+                    <BookTile book={book} />
+                  </StaggerItem>
                 ))}
-              </div>
+              </Stagger>
             </div>
           ))
         )}

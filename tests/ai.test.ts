@@ -3,6 +3,8 @@ import {
   buildMessages,
   detectSafetyConcern,
   estimateNeurons,
+  maxTokensFor,
+  outputSchemaFor,
   parseAiPayload,
   type AiContext,
 } from "../cloudflare/ai-worker/src/core";
@@ -69,6 +71,39 @@ describe("AI contracts and prompt safety", () => {
     );
     expect(parsed?.title).toBe("A beginning");
     expect(parsed?.scriptureRefs).toEqual(["Genesis 1:1"]);
+  });
+
+  it("uses compact feature-specific output contracts", () => {
+    const story = parseAiPayload(
+      {
+        question: "What might the shepherd notice?",
+        action: "Name one place you feel safe.",
+        scriptureRefs: ["Psalm 23:1"],
+      },
+      ["Psalm 23:1"],
+      "story_help",
+    );
+    expect(story).toEqual({
+      question: "What might the shepherd notice?",
+      action: "Name one place you feel safe.",
+      scriptureRefs: ["Psalm 23:1"],
+    });
+    expect(maxTokensFor("story_help")).toBeLessThan(maxTokensFor("passage_help"));
+    expect(outputSchemaFor("story_help").required).toEqual([
+      "question",
+      "action",
+      "scriptureRefs",
+    ]);
+    expect(
+      parseAiPayload(
+        {
+          question: "What does this mean?",
+          scriptureRefs: ["Psalm 23:1"],
+        },
+        ["Psalm 23:1"],
+        "word_help",
+      ),
+    ).toBeNull();
   });
 
   it("rejects malformed, unsafe, or empty model output", () => {

@@ -6,7 +6,7 @@ import {
   estimateNeurons,
   estimateTokensFromMessages,
   maxTokensFor,
-  OUTPUT_SCHEMA,
+  outputSchemaFor,
   parseAiPayload,
   safetyMessage,
   type AiContext,
@@ -137,6 +137,7 @@ async function reserveBudget(
   env: Env,
   clientKey: string,
   estimatedNeurons: number,
+  feature: string,
 ): Promise<{ allowed: boolean; reason?: string; used?: number; ceiling?: number }> {
   try {
     const id = env.AI_QUOTA.idFromName("global");
@@ -144,7 +145,7 @@ async function reserveBudget(
     const response = await stub.fetch("https://quota/reserve", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ clientKey, estimatedNeurons }),
+      body: JSON.stringify({ clientKey, estimatedNeurons, feature }),
     });
     if (!response.ok) return { allowed: false, reason: "quota-unavailable" };
     return (await response.json()) as { allowed: boolean; reason?: string };
@@ -157,6 +158,7 @@ async function recordBudget(
   env: Env,
   estimatedNeurons: number,
   actual: number,
+  feature: string,
 ): Promise<void> {
   try {
     const id = env.AI_QUOTA.idFromName("global");
@@ -164,10 +166,24 @@ async function recordBudget(
     await stub.fetch("https://quota/record", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ estimatedNeurons, actualNeurons: actual }),
+      body: JSON.stringify({ estimatedNeurons, actualNeurons: actual, feature }),
     });
   } catch {
     // The estimate was already reserved; a failed correction never permits more.
+  }
+}
+
+async function recordCacheHit(env: Env, feature: string): Promise<void> {
+  try {
+    const id = env.AI_QUOTA.idFromName("global");
+    const stub = env.AI_QUOTA.get(id);
+    await stub.fetch("https://quota/metric", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ cached: true, feature }),
+    });
+  } catch {
+    // Cache reporting must never block a valid answer.
   }
 }
 
@@ -285,20 +301,21 @@ export default {
         | { data: AiPayload; model: string; promptVersion: string }
         | null;
       if (cached) {
-        const data = parseAiPayload(cached.data, context.allowedRefs);
+        const data = parseAiPayload(cached.data, context.allowedRefs, context.feature);
         if (data) {
           const success: AiSuccess = {
             kind: "ai",
             data,
             meta: { cached: true, model: cached.model, promptVersion: cached.promptVersion },
           };
+          await recordCacheHit(env, context.feature);
           return json(success);
         }
         await env.AI_CACHE.delete(`ai:${cacheKey}`).catch(() => {});
       }
     }
 
-    const reservation = await reserveBudget(env, clientKey, estimate);
+    const reservation = await reserveBudget(env, clientKey, estimate, context.feature);
     if (!reservation.allowed) {
       return json(
         fallback(
@@ -321,18 +338,18 @@ export default {
         max_tokens: maxTokens,
         temperature: 0.15,
         top_p: 0.85,
-        guided_json: OUTPUT_SCHEMA,
+        guided_json: outputSchemaFor(context.feature),
       }, gatewayOptions(env))) as { response?: unknown; usage?: Record<string, number> };
     } catch {
-      await recordBudget(env, estimate, 0);
+      await recordBudget(env, estimate, 0, context.feature);
       return json(
         fallback("unavailable", "AI study help is unavailable right now. The chapter notes still work."),
       );
     }
 
-    const payload = parseAiPayload(result.response, context.allowedRefs);
+    const payload = parseAiPayload(result.response, context.allowedRefs, context.feature);
     if (!payload) {
-      await recordBudget(env, estimate, actualNeurons(model, result.usage, mainEstimate));
+      await recordBudget(env, estimate, actualNeurons(model, result.usage, mainEstimate), context.feature);
       return json(
         fallback(
           "invalid-output",
@@ -350,6 +367,7 @@ export default {
           env,
           estimate,
           actualNeurons(model, result.usage, mainEstimate) + guardNeurons,
+          context.feature,
         );
         return json(
           fallback("guard", "That answer needs a trusted adult. The guided response above is still here."),
@@ -358,7 +376,7 @@ export default {
     }
 
     const actual = actualNeurons(model, result.usage, mainEstimate) + guardNeurons;
-    await recordBudget(env, estimate, actual);
+    await recordBudget(env, estimate, actual, context.feature);
 
     if (PUBLIC_FEATURES.has(context.feature)) {
       await env.AI_CACHE.put(

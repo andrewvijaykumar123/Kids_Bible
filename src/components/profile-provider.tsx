@@ -29,8 +29,10 @@ interface ProfileContextValue {
   setAge: (ageId: AgeId) => void;
   setNickname: (nickname: string) => void;
   setTypeScale: (typeScale: Profile["typeScale"]) => void;
+  setMotion: (motion: Profile["motion"]) => void;
   setLastBibleReading: (bookSlug: string, chapter: number) => void;
   toggleBibleBookmark: (reference: string) => void;
+  setLastStory: (slug: string, page: number) => void;
   reset: () => void;
 }
 
@@ -118,6 +120,7 @@ export function ProfileProvider({ children }: { children: ReactNode }) {
       setNickname: (nickname) =>
         commit((current) => ({ ...current, nickname: nickname.trim().slice(0, 24) })),
       setTypeScale: (typeScale) => commit((current) => ({ ...current, typeScale })),
+      setMotion: (motion) => commit((current) => ({ ...current, motion })),
       setLastBibleReading: (bookSlug, chapter) =>
         commit((current) => ({
           ...current,
@@ -129,6 +132,15 @@ export function ProfileProvider({ children }: { children: ReactNode }) {
           bibleBookmarks: current.bibleBookmarks.includes(reference)
             ? current.bibleBookmarks.filter((item) => item !== reference)
             : [...current.bibleBookmarks, reference].slice(-200),
+        })),
+      setLastStory: (slug, page) =>
+        commit((current) => ({
+          ...current,
+          lastStory: {
+            slug,
+            page: Math.max(0, Math.round(page)),
+            at: new Date().toISOString(),
+          },
         })),
       reset: () => {
         clearProfile();

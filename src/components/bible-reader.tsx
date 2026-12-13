@@ -15,11 +15,13 @@ import {
 } from "lucide-react";
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { motion } from "motion/react";
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { ChapterGlossary, GlossaryPanel } from "@/components/bible-glossary";
 import { BibleAiStudy } from "@/components/ai/bible-ai-study";
 import { useAiEnabled } from "@/components/ai/use-ai-enabled";
 import { VerseText } from "@/components/bible-verse-text";
+import { useMotionSettings, ReadingProgress } from "@/components/motion";
 import { useProfile } from "@/components/profile-provider";
 import { getAgeBand } from "@/content/ages";
 import { AI_HELPERS_ENABLED } from "@/lib/ai/flags";
@@ -62,6 +64,7 @@ export function BibleReader({ book }: { book: BibleBook }) {
   const pathname = usePathname();
   const router = useRouter();
   const { profile, ready, setLastBibleReading, toggleBibleBookmark } = useProfile();
+  const { reduce } = useMotionSettings();
 
   const [chapter, setChapter] = useState(() =>
     clampChapter(book, searchParams.get("chapter")),
@@ -356,6 +359,7 @@ export function BibleReader({ book }: { book: BibleBook }) {
 
   return (
     <div className="bible-reader" data-tier={age.readingTier}>
+      <ReadingProgress />
       <header className="reader-topbar">
         <Link className="back-link" href="/bible">
           <ArrowLeft size={17} /> All books
@@ -521,10 +525,13 @@ export function BibleReader({ book }: { book: BibleBook }) {
           <>
             <div className="bible-text" aria-label={reference}>
               {displayChapter.verses.map((verse) => (
-                <p
+                <motion.p
                   className={cn("bible-verse", activeVerse === verse.number && "is-speaking")}
                   id={`verse-${verse.number}`}
-                  key={verse.number}
+                  key={`${chapter}:${verse.number}`}
+                  initial={reduce ? false : { opacity: 0, y: 3 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ duration: reduce ? 0 : 0.2, delay: reduce ? 0 : Math.min(verse.number - 1, 8) * 0.012 }}
                 >
                   <button
                     className="verse-number"
@@ -537,7 +544,7 @@ export function BibleReader({ book }: { book: BibleBook }) {
                   <span className="verse-body">
                     <VerseText text={verse.text} onSelect={(entry) => openGlossary(entry, verse.number)} />
                   </span>
-                </p>
+                </motion.p>
               ))}
             </div>
 

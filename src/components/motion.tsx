@@ -1,22 +1,69 @@
 "use client";
 
-import { motion, useReducedMotion } from "motion/react";
+import {
+  AnimatePresence,
+  MotionConfig,
+  motion,
+  useReducedMotion,
+  useScroll,
+  useSpring,
+  type HTMLMotionProps,
+  type Variants,
+} from "motion/react";
 import { usePathname } from "next/navigation";
-import type { ReactNode } from "react";
+import { useEffect, type ReactNode } from "react";
+import { useProfile } from "@/components/profile-provider";
+import { cn } from "@/lib/utils";
+
+const EASE = [0.22, 1, 0.36, 1] as const;
+
+export function useMotionSettings() {
+  const systemReduced = useReducedMotion();
+  const { profile } = useProfile();
+  const preference = profile?.motion ?? "system";
+  const reduce = Boolean(
+    systemReduced || preference === "reduced" || preference === "off",
+  );
+  return {
+    preference,
+    reduce,
+    disabled: preference === "off",
+  };
+}
+
+export function MotionRoot({ children }: { children: ReactNode }) {
+  const { reduce, preference } = useMotionSettings();
+
+  useEffect(() => {
+    document.documentElement.dataset.motion = preference;
+    return () => {
+      delete document.documentElement.dataset.motion;
+    };
+  }, [preference]);
+
+  return (
+    <MotionConfig reducedMotion={reduce ? "always" : "user"}>
+      {children}
+    </MotionConfig>
+  );
+}
 
 export function PageTransition({ children }: { children: ReactNode }) {
   const pathname = usePathname();
-  const reduce = useReducedMotion();
+  const { reduce, disabled } = useMotionSettings();
 
   return (
-    <motion.div
-      key={pathname}
-      initial={reduce ? false : { opacity: 0, y: 10 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
-    >
-      {children}
-    </motion.div>
+    <AnimatePresence mode="wait" initial={false}>
+      <motion.div
+        key={pathname}
+        initial={reduce || disabled ? false : { opacity: 0, y: 10 }}
+        animate={{ opacity: 1, y: 0 }}
+        exit={reduce || disabled ? undefined : { opacity: 0, y: -6 }}
+        transition={{ duration: reduce ? 0 : 0.32, ease: EASE }}
+      >
+        {children}
+      </motion.div>
+    </AnimatePresence>
   );
 }
 
@@ -24,21 +71,175 @@ export function Reveal({
   children,
   delay = 0,
   className,
+  y = 18,
+  once = true,
 }: {
   children: ReactNode;
   delay?: number;
   className?: string;
+  y?: number;
+  once?: boolean;
 }) {
-  const reduce = useReducedMotion();
+  const { reduce, disabled } = useMotionSettings();
   return (
     <motion.div
       className={className}
-      initial={reduce ? false : { opacity: 0, y: 18 }}
+      initial={reduce || disabled ? false : { opacity: 0, y }}
       whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, amount: 0.18 }}
-      transition={{ duration: 0.55, delay, ease: [0.22, 1, 0.36, 1] }}
+      viewport={{ once, amount: 0.18 }}
+      transition={{ duration: reduce ? 0 : 0.55, delay: reduce ? 0 : delay, ease: EASE }}
     >
       {children}
     </motion.div>
   );
 }
+
+const staggerContainer = (stagger: number): Variants => ({
+  hidden: {},
+  visible: {
+    transition: { staggerChildren: stagger, delayChildren: 0.04 },
+  },
+});
+
+const staggerItem: Variants = {
+  hidden: { opacity: 0, y: 16 },
+  visible: {
+    opacity: 1,
+    y: 0,
+    transition: { duration: 0.48, ease: EASE },
+  },
+};
+
+export function Stagger({
+  children,
+  className,
+  stagger = 0.055,
+  delay = 0,
+}: {
+  children: ReactNode;
+  className?: string;
+  stagger?: number;
+  delay?: number;
+}) {
+  const { reduce, disabled } = useMotionSettings();
+  return (
+    <motion.div
+      className={className}
+      variants={staggerContainer(stagger)}
+      initial={reduce || disabled ? false : "hidden"}
+      whileInView="visible"
+      viewport={{ once: true, amount: 0.08 }}
+      transition={{ delayChildren: delay }}
+    >
+      {children}
+    </motion.div>
+  );
+}
+
+export function StaggerItem({
+  children,
+  className,
+  ...props
+}: { children: ReactNode; className?: string } & HTMLMotionProps<"div">) {
+  const { reduce, disabled } = useMotionSettings();
+  return (
+    <motion.div
+      className={className}
+      variants={reduce || disabled ? undefined : staggerItem}
+      {...props}
+    >
+      {children}
+    </motion.div>
+  );
+}
+
+export function FadeSwap({
+  children,
+  className,
+  swapKey,
+}: {
+  children: ReactNode;
+  className?: string;
+  swapKey: string | number;
+}) {
+  const { reduce, disabled } = useMotionSettings();
+  return (
+    <AnimatePresence mode="wait" initial={false}>
+      <motion.div
+        key={swapKey}
+        className={className}
+        initial={reduce || disabled ? false : { opacity: 0, y: 8 }}
+        animate={{ opacity: 1, y: 0 }}
+        exit={reduce || disabled ? undefined : { opacity: 0, y: -5 }}
+        transition={{ duration: reduce ? 0 : 0.22, ease: EASE }}
+      >
+        {children}
+      </motion.div>
+    </AnimatePresence>
+  );
+}
+
+export function Presence({
+  show,
+  children,
+  className,
+}: {
+  show: boolean;
+  children: ReactNode;
+  className?: string;
+}) {
+  const { reduce, disabled } = useMotionSettings();
+  return (
+    <AnimatePresence initial={false}>
+      {show && (
+        <motion.div
+          className={className}
+          initial={reduce || disabled ? false : { opacity: 0, y: 8, scale: 0.98 }}
+          animate={{ opacity: 1, y: 0, scale: 1 }}
+          exit={reduce || disabled ? undefined : { opacity: 0, y: -4, scale: 0.98 }}
+          transition={{ duration: reduce ? 0 : 0.2, ease: EASE }}
+        >
+          {children}
+        </motion.div>
+      )}
+    </AnimatePresence>
+  );
+}
+
+export function Pressable({
+  children,
+  className,
+  ...props
+}: HTMLMotionProps<"button"> & { children: ReactNode; className?: string }) {
+  const { reduce, disabled } = useMotionSettings();
+  return (
+    <motion.button
+      className={cn(className)}
+      whileHover={reduce || disabled || props.disabled ? undefined : { y: -2 }}
+      whileTap={reduce || disabled || props.disabled ? undefined : { scale: 0.98 }}
+      transition={{ duration: 0.16, ease: EASE }}
+      {...props}
+    >
+      {children}
+    </motion.button>
+  );
+}
+
+export function ReadingProgress() {
+  const { reduce } = useMotionSettings();
+  const { scrollYProgress } = useScroll();
+  const scaleX = useSpring(scrollYProgress, {
+    stiffness: 180,
+    damping: 30,
+    restDelta: 0.001,
+  });
+
+  return (
+    <motion.div
+      className="reading-progress"
+      style={{ scaleX: reduce ? scrollYProgress : scaleX }}
+      aria-hidden="true"
+    />
+  );
+}
+

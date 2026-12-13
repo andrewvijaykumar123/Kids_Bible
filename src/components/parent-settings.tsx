@@ -7,7 +7,7 @@ import { AGE_BANDS } from "@/content/ages";
 import { cn } from "@/lib/utils";
 
 export function ExperienceSettings() {
-  const { profile, setAge, setNickname, setTypeScale } = useProfile();
+  const { profile, setAge, setNickname, setTypeScale, setMotion } = useProfile();
   const [nickname, setNicknameValue] = useState(profile?.nickname ?? "");
   const [savedMessage, setSavedMessage] = useState(false);
 
@@ -77,6 +77,29 @@ export function ExperienceSettings() {
           Larger text
         </button>
       </div>
+
+      <span className="field-label">Motion</span>
+      <div className="segmented-control motion-control" aria-label="Motion preference">
+        {([
+          ["system", "Follow device"],
+          ["reduced", "Calmer"],
+          ["full", "Full"],
+          ["off", "Off"],
+        ] as const).map(([value, label]) => (
+          <button
+            key={value}
+            type="button"
+            className={cn(profile.motion === value && "is-active")}
+            aria-pressed={profile.motion === value}
+            onClick={() => setMotion(value)}
+          >
+            {label}
+          </button>
+        ))}
+      </div>
+      <p className="setting-help">
+        Calmer reduces movement and follows the device&apos;s accessibility preference.
+      </p>
     </section>
   );
 }

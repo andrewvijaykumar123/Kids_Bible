@@ -37,6 +37,9 @@
   box-shadow: var(--shadow);
 }
 
+.reader-art svg { transition: transform 1.2s var(--motion-ease); }
+.reader-art:hover svg { transform: scale(1.018); }
+
 .reader-card {
   position: relative;
   z-index: 2;

@@ -1,12 +1,15 @@
 "use client";
 
-import { Bookmark, ChevronLeft, ChevronRight, Search, Sparkles } from "lucide-react";
+import { Bookmark, ChevronLeft, ChevronRight, Play, Search, Sparkles } from "lucide-react";
 import Link from "next/link";
+import { motion } from "motion/react";
 import { useMemo, useState } from "react";
+import { Stagger, StaggerItem, useMotionSettings } from "@/components/motion";
+import { StoryArtwork } from "@/components/story-artwork";
 import { StoryCard } from "@/components/story-card";
 import { useProfile } from "@/components/profile-provider";
 import { getAgeBand } from "@/content/ages";
-import { CORE_STORY_CATALOG, CORE_STORY_DAYS, catalogTestament, catalogTitleForAge } from "@/content/stories/catalog";
+import { CORE_STORY_CATALOG, CORE_STORY_DAYS, catalogArt, catalogTestament, catalogTitleForAge } from "@/content/stories/catalog";
 import { cn } from "@/lib/utils";
 
 const PAGE_SIZE = 24;
@@ -15,6 +18,7 @@ const TESTAMENTS = ["All", "Old Testament", "New Testament"] as const;
 
 export function StoriesView() {
   const { profile, ready } = useProfile();
+  const { reduce } = useMotionSettings();
   const [query, setQuery] = useState("");
   const [theme, setTheme] = useState("All");
   const [testament, setTestament] = useState<(typeof TESTAMENTS)[number]>("All");
@@ -54,10 +58,21 @@ export function StoriesView() {
     currentPage * PAGE_SIZE,
     currentPage * PAGE_SIZE + PAGE_SIZE,
   );
+  const continueStory = profile.lastStory
+    ? CORE_STORY_CATALOG.find((story) => story.slug === profile.lastStory?.slug) ?? null
+    : null;
+  const continuePage = continueStory
+    ? Math.max(0, Math.min(profile.lastStory?.page ?? 0, 20))
+    : 0;
 
   return (
     <div className="library-page">
-      <section className="library-heading">
+      <motion.section
+        className="library-heading"
+        initial={reduce ? false : { opacity: 0, y: 14 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: reduce ? 0 : 0.46, ease: [0.22, 1, 0.36, 1] }}
+      >
         <div>
           <span className="eyebrow"><Sparkles size={14} /> {age.name} · {age.years}</span>
           <h1>Stories that grow<br /><em>with you.</em></h1>
@@ -71,7 +86,36 @@ export function StoriesView() {
           <span>of {CORE_STORY_DAYS} stories explored</span>
           <Link href="/welcome">Change age path</Link>
         </div>
-      </section>
+      </motion.section>
+
+      {continueStory && (
+        <motion.div
+          initial={reduce ? false : { opacity: 0, y: 12 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: reduce ? 0 : 0.42, delay: reduce ? 0 : 0.08 }}
+        >
+          <Link className="continue-reading-card" href={`/stories/${continueStory.slug}`}>
+            <StoryArtwork
+              art={catalogArt(continueStory)}
+              title={continueStory.title}
+              className="continue-reading-art"
+            />
+            <span className="continue-reading-copy">
+              <span className="eyebrow">
+                <Play size={13} fill="currentColor" />{" "}
+                {profile.completedStories.includes(continueStory.slug) ? "Revisit a story" : "Continue your journey"}
+              </span>
+              <strong>{catalogTitleForAge(continueStory, profile.ageId)}</strong>
+              <span>
+                {continuePage > 0
+                  ? `Pick up at part ${continuePage + 1}`
+                  : "Open where you left off"}
+              </span>
+            </span>
+            <span className="continue-reading-arrow" aria-hidden="true">→</span>
+          </Link>
+        </motion.div>
+      )}
 
       <section className="library-controls" aria-label="Filter stories">
         <label className="search-box">
@@ -134,16 +178,17 @@ export function StoriesView() {
 
       {visibleStories.length > 0 ? (
         <>
-          <div className="story-grid">
+          <Stagger className="story-grid">
             {visibleStories.map((story) => (
-              <StoryCard
-                key={story.slug}
-                story={story}
-                ageId={profile.ageId}
-                completed={profile.completedStories.includes(story.slug)}
-              />
+              <StaggerItem className="story-motion-card" key={story.slug}>
+                <StoryCard
+                  story={story}
+                  ageId={profile.ageId}
+                  completed={profile.completedStories.includes(story.slug)}
+                />
+              </StaggerItem>
             ))}
-          </div>
+          </Stagger>
           {pageCount > 1 && (
             <nav className="story-pagination" aria-label="Story pages">
               <button

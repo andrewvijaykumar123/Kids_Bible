@@ -47,18 +47,20 @@ export function AiResponseView({
       <span className="ai-kicker">
         <Sparkles size={13} /> AI-assisted {meta.cached ? "· saved study help" : ""}
       </span>
-      <h3>{data.title}</h3>
-      <p className="ai-answer-summary">{data.summary}</p>
-      <p>{data.explanation}</p>
+      {data.title && <h3>{data.title}</h3>}
+      {data.summary && <p className="ai-answer-summary">{data.summary}</p>}
+      {data.explanation && <p>{data.explanation}</p>}
       <div className="ai-answer-grid">
         <div>
           <span>Wonder</span>
           <strong>{data.question}</strong>
         </div>
-        <div>
-          <span>Try this</span>
-          <p>{data.action}</p>
-        </div>
+        {data.action && (
+          <div>
+            <span>Try this</span>
+            <p>{data.action}</p>
+          </div>
+        )}
       </div>
       <div className="ai-citations">
         <BookOpenText size={14} />

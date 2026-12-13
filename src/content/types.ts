@@ -85,6 +85,14 @@ export interface BibleReading {
   at: string;
 }
 
+export interface StoryReading {
+  slug: string;
+  page: number;
+  at: string;
+}
+
+export type MotionPreference = "system" | "full" | "reduced" | "off";
+
 export interface Profile {
   version: 1;
   ageId: AgeId;
@@ -95,6 +103,8 @@ export interface Profile {
   completedScenarios: string[];
   moments: number;
   typeScale: "comfortable" | "large";
+  motion: MotionPreference;
   lastBibleReading: BibleReading | null;
   bibleBookmarks: string[];
+  lastStory: StoryReading | null;
 }

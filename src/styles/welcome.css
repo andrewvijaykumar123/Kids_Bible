@@ -137,9 +137,11 @@
   height: 3px;
   border-radius: 999px;
   background: var(--cream-deep);
+  transition: background-color var(--motion-medium) var(--motion-ease),
+    width var(--motion-medium) var(--motion-ease);
 }
 
-.stepper span.is-active { background: var(--coral); }
+.stepper span.is-active { width: 48px; background: var(--coral); }
 
 .welcome-step { max-width: 490px; }
 .welcome-step h2 { margin-bottom: 0.85rem; font-size: clamp(2rem, 4vw, 2.8rem); }

@@ -45,7 +45,7 @@ function excerptFromVerses(verses: BibleVerse[]): string {
   return verses
     .map((verse) => `${verse.number}. ${verse.text}`)
     .join("\n")
-    .slice(0, 5900);
+    .slice(0, 3200);
 }
 
 function passageReference(book: BibleBook, chapter: number, verses: BibleVerse[]): string {
@@ -164,6 +164,10 @@ async function buildStoryContext(
     .split(/[·,]/u)
     .map((ref) => ref.trim())
     .filter(Boolean);
+  const compactStory = `${story.summary}\n\n${variant.pages.slice(0, 2).join("\n")}`.slice(
+    0,
+    1800,
+  );
   return {
     context: {
       feature: request.feature,
@@ -171,8 +175,8 @@ async function buildStoryContext(
       readingTier: age.readingTier,
       title: story.title,
       reference: story.scripture,
-      excerpt: variant.pages.join("\n").slice(0, 4900),
-      context: `Theme: ${story.theme}. ${story.summary}`,
+      excerpt: compactStory,
+      context: `Theme: ${story.theme}. Keep the response within the supplied story and its Scripture reference.`,
       allowedRefs: refs.length > 0 ? refs : [story.scripture],
       focus: "Offer one fresh wonder question and one gentle practice drawn from this story.",
     },

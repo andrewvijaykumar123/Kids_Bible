@@ -115,6 +115,8 @@
 .book-section-heading h3 { margin: 0; font-family: var(--font-display); font-size: 1.05rem; font-weight: 600; }
 .book-section-heading span { color: var(--ink-soft); font-size: 0.56rem; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase; }
 .book-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(185px, 1fr)); gap: 0.55rem; }
+.book-motion { min-width: 0; height: 100%; }
+.book-motion .book-tile { height: 100%; }
 
 .book-tile {
   display: flex;
@@ -250,7 +252,7 @@
 .bible-paper-heading div { display: flex; align-items: baseline; gap: 0.55rem; }
 .bible-paper-heading div span { color: var(--ink-soft); font-size: 0.62rem; font-weight: 900; letter-spacing: 0.12em; text-transform: uppercase; }
 .bible-paper-heading div strong { font-family: var(--font-display); font-size: 2.2rem; font-weight: 500; line-height: 0.8; }
-.bible-paper-translation { color: rgba(23, 51, 60, 0.38); font-size: 0.56rem; font-weight: 850; letter-spacing: 0.08em; }
+.bible-paper-translation { color: var(--ink-soft); font-size: 0.62rem; font-weight: 850; letter-spacing: 0.08em; }
 
 .bible-text { max-width: 760px; margin: 0 auto; }
 .bible-verse {
@@ -263,8 +265,8 @@
   transition: background 160ms ease;
 }
 .bible-verse.is-speaking { background: rgba(248, 223, 170, 0.55); box-shadow: -6px 0 0 rgba(248, 223, 170, 0.55); }
-.verse-number { position: relative; min-width: 44px; min-height: 44px; padding: 0.18rem 0.2rem 0 0; border: 0; color: #aa7b2b; background: transparent; font-size: 0.55rem; font-weight: 900; line-height: 2.05; text-align: right; cursor: pointer; }
-.verse-number:hover { color: var(--coral); }
+.verse-number { position: relative; min-width: 44px; min-height: 44px; padding: 0.18rem 0.2rem 0 0; border: 0; color: #85581c; background: transparent; font-size: 0.55rem; font-weight: 900; line-height: 2.05; text-align: right; cursor: pointer; }
+.verse-number:hover { color: #9b4a38; }
 .verse-body { color: #294750; font-size: clamp(1.02rem, 1.55vw, 1.13rem); line-height: 1.85; letter-spacing: -0.002em; }
 
 .bible-reader[data-tier="little"] .bible-text { max-width: 680px; }
@@ -297,7 +299,7 @@
 .bible-pager-button span { display: flex; flex-direction: column; min-width: 0; }
 .bible-pager-button small { color: var(--ink-soft); font-size: 0.52rem; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase; }
 .bible-pager-button strong { overflow: hidden; font-size: 0.7rem; text-overflow: ellipsis; white-space: nowrap; }
-.bible-translation { margin: 0; color: rgba(23, 51, 60, 0.45); font-size: 0.56rem; line-height: 1.5; }
+.bible-translation { margin: 0; color: var(--ink-soft); font-size: 0.64rem; line-height: 1.5; }
 .bible-translation a { text-decoration: underline; text-underline-offset: 2px; }
 
 .bible-text-skeleton { display: grid; gap: 0.75rem; padding: 1.5rem 0; }

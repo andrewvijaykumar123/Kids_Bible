@@ -1,6 +1,6 @@
 import { ArrowRight, BookHeart, Compass, HeartHandshake } from "lucide-react";
 import Link from "next/link";
-import { Reveal } from "@/components/motion";
+import { Reveal, Stagger, StaggerItem } from "@/components/motion";
 import { StoryArtwork } from "@/components/story-artwork";
 import { AGE_BANDS } from "@/content/ages";
 
@@ -19,9 +19,9 @@ export function AgeSection() {
           matures with them.
         </p>
       </Reveal>
-      <div className="age-grid">
+      <Stagger className="age-grid">
         {AGE_BANDS.map((age, index) => (
-          <Reveal delay={index * 0.06} key={age.id}>
+          <StaggerItem className="age-card-shell" key={age.id}>
             <Link href={`/welcome?age=${age.id}`} className={`age-card age-${age.accent}`}>
               <span className="age-card-number">0{index + 1}</span>
               <span className="age-years">{age.years}</span>
@@ -29,9 +29,9 @@ export function AgeSection() {
               <p>{age.description}</p>
               <span className="age-meta">{age.minutes} · {age.stage}</span>
             </Link>
-          </Reveal>
+          </StaggerItem>
         ))}
-      </div>
+      </Stagger>
     </section>
   );
 }
@@ -61,19 +61,19 @@ export function StoriesSection() {
           </div>
         </div>
       </Reveal>
-      <div className="feature-row">
+      <Stagger className="feature-row">
         {[
           { icon: BookHeart, tone: "amber", title: "Rooted in the Bible", body: "Curated stories and exact Scripture references, clearly distinguished from reflection." },
           { icon: HeartHandshake, tone: "sage", title: "A safe place to wonder", body: "Guided conversations that encourage honest questions, safe boundaries, and trusted adults." },
           { icon: Compass, tone: "sky", title: "Faith for real life", body: "Fear, friendship, forgiveness, identity—one gentle next step at a time." },
-        ].map(({ icon: Icon, tone, title, body }, index) => (
-          <Reveal className="feature-card" delay={index * 0.06} key={title}>
+        ].map(({ icon: Icon, tone, title, body }) => (
+          <StaggerItem className="feature-card" key={title}>
             <span className={`feature-icon ${tone}`}><Icon /></span>
             <h3>{title}</h3>
             <p>{body}</p>
-          </Reveal>
+          </StaggerItem>
         ))}
-      </div>
+      </Stagger>
     </section>
   );
 }

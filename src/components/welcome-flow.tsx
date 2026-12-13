@@ -4,7 +4,9 @@ import { ArrowLeft, ArrowRight, Check, LockKeyhole, Sparkles } from "lucide-reac
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
+import { motion } from "motion/react";
 import { Brand } from "@/components/brand";
+import { FadeSwap, useMotionSettings } from "@/components/motion";
 import { ProductSignature } from "@/components/product-signature";
 import { useProfile } from "@/components/profile-provider";
 import { AGE_BANDS, DEFAULT_AGE, isAgeId } from "@/content/ages";
@@ -14,6 +16,7 @@ import { cn } from "@/lib/utils";
 export function WelcomeFlow({ initialAge }: { initialAge?: string }) {
   const router = useRouter();
   const { profile, begin } = useProfile();
+  const { reduce } = useMotionSettings();
   const [step, setStep] = useState(1);
   const [ageId, setAgeId] = useState<AgeId>(
     isAgeId(initialAge) ? initialAge : profile?.ageId ?? DEFAULT_AGE,
@@ -61,6 +64,7 @@ export function WelcomeFlow({ initialAge }: { initialAge?: string }) {
             <span className={cn(step >= 2 && "is-active")} />
           </div>
 
+          <FadeSwap swapKey={step}>
           {step === 1 ? (
             <div className="welcome-step">
               <span className="eyebrow"><Sparkles size={14} /> Begin with where they are</span>
@@ -85,7 +89,15 @@ export function WelcomeFlow({ initialAge }: { initialAge?: string }) {
                       <small>{age.stage} · {age.minutes}</small>
                     </span>
                     <span className="age-option-check">
-                      {age.id === ageId && <Check size={14} />}
+                      {age.id === ageId && (
+                        <motion.span
+                          initial={reduce ? false : { scale: 0.55, opacity: 0 }}
+                          animate={{ scale: 1, opacity: 1 }}
+                          transition={{ duration: reduce ? 0 : 0.18 }}
+                        >
+                          <Check size={14} />
+                        </motion.span>
+                      )}
                     </span>
                   </button>
                 ))}
@@ -141,6 +153,7 @@ export function WelcomeFlow({ initialAge }: { initialAge?: string }) {
               </button>
             </div>
           )}
+          </FadeSwap>
         </section>
       </div>
       <ProductSignature />

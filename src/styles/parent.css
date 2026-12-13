@@ -143,6 +143,8 @@
 }
 
 .segmented-control button.is-active { color: var(--ink); background: var(--paper); box-shadow: 0 2px 7px rgba(23, 51, 60, 0.08); }
+.motion-control { flex-wrap: wrap; }
+.setting-help { margin: 0.5rem 0 0; color: var(--ink-soft); font-size: 0.64rem; line-height: 1.45; }
 
 .safety-explainer ul { display: grid; gap: 0.8rem; margin: 0; padding: 0; list-style: none; }
 .safety-explainer li { display: flex; align-items: flex-start; gap: 0.55rem; color: var(--ink-soft); font-size: 0.71rem; line-height: 1.5; }

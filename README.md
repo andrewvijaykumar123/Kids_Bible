@@ -25,17 +25,18 @@ This repository contains a deployable MVP.
 - Responsive application shell with mobile bottom navigation and desktop rail
 - Installable PWA manifest, generated app icons, offline fallback, versioned service-worker caches, and sensitive-route exclusions
 - Vercel Functions for dynamic personalisation and companion responses with server-side schema validation
-- Security headers, CI quality gate, unit/content/safety tests, and deployment documentation
+- Security headers, CI quality gate, unit/content/safety/API tests, browser E2E, visual overflow checks, and accessibility scans
 
 ## Technology
 
 - Next.js 16 App Router, React 19, TypeScript
 - Hand-built responsive CSS design system and original inline SVG illustrations
 - Cloudflare Workers AI with a service-authenticated Worker, AI Gateway-compatible routing, KV cache, and Durable Object quota accounting
-- Motion for interface transitions with reduced-motion support
-- LocalStorage profile persistence and the Web Speech API for narration
+- Motion for interface transitions with shared navigation, reading progress, and system/reduced/off preferences
+- LocalStorage profile persistence, reading-position resume, and the Web Speech API for narration
 - Manual service worker with network-first navigation and static-asset caching
-- Vitest for content, personalisation, safety, and profile validation tests
+- Vitest for content, personalisation, safety, API, and profile validation tests
+- Playwright and axe-core for desktop/mobile journeys, overflow, and serious/critical accessibility checks
 - Vercel for dynamic rendering and deployment
 
 The core reading and curated experience needs no database, accounts, analytics, or AI key and remains useful offline. AI study helpers require the Cloudflare Worker and server-only environment variables described in [docs/AI.md](docs/AI.md); without them, the app automatically uses curated guidance.
@@ -57,9 +58,13 @@ Production validation:
 npm run typecheck
 npm run lint
 npm test
+npm run worker:typecheck
+npm run test:e2e
 npm run build
 npm start
 ```
+
+Install Chromium once for browser tests with `npm run test:e2e:install`.
 
 ## Routes
 
@@ -137,7 +142,8 @@ src/components/     journey UI, story art, companion, parent controls
 src/content/        typed age, story, scenario, and Scripture content
 src/lib/            daily planning, safety, AI client/context, profile, site helpers
 src/styles/         responsive design system
-tests/              content, Bible integrity, AI validation, safety, profile, and personalisation contracts
+tests/              content, Bible integrity, API, AI validation, safety, profile, and personalisation contracts
+e2e/                Chromium desktop/mobile journeys, overflow, and accessibility checks
 scripts/            repeatable WEB VPL importer
 cloudflare/ai-worker/  service-authenticated Workers AI gateway, cache, quota, and safety pipeline
 docs/               architecture, AI operations, safety, and deployment guidance

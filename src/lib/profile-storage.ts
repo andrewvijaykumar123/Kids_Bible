@@ -1,6 +1,6 @@
 import { AGE_IDS, isAgeId } from "@/content/ages";
 import { getBibleBook } from "@/content/bible/books";
-import type { AgeId, BibleReading, Profile } from "@/content/types";
+import type { AgeId, BibleReading, MotionPreference, Profile, StoryReading } from "@/content/types";
 
 export const PROFILE_KEY = "kids-bible:profile:v1";
 export const STORAGE_EVENT = "kids-bible:profile-changed";
@@ -16,8 +16,10 @@ export function makeProfile(ageId: AgeId, nickname = ""): Profile {
     completedScenarios: [],
     moments: 0,
     typeScale: "comfortable",
+    motion: "system",
     lastBibleReading: null,
     bibleBookmarks: [],
+    lastStory: null,
   };
 }
 
@@ -57,6 +59,27 @@ function bibleReading(value: unknown): BibleReading | null {
   };
 }
 
+function storyReading(value: unknown): StoryReading | null {
+  if (!value || typeof value !== "object") return null;
+  const candidate = value as Partial<StoryReading>;
+  if (typeof candidate.slug !== "string" || !/^[a-z0-9-]{2,80}$/u.test(candidate.slug)) {
+    return null;
+  }
+  const page =
+    typeof candidate.page === "number" && Number.isFinite(candidate.page)
+      ? Math.max(0, Math.min(100, Math.round(candidate.page)))
+      : 0;
+  return {
+    slug: candidate.slug,
+    page,
+    at: typeof candidate.at === "string" ? candidate.at : new Date().toISOString(),
+  };
+}
+
+function motionPreference(value: unknown): MotionPreference {
+  return value === "full" || value === "reduced" || value === "off" ? value : "system";
+}
+
 export function parseProfile(value: unknown): Profile | null {
   if (!value || typeof value !== "object") return null;
   const candidate = value as Partial<Profile>;
@@ -76,8 +99,10 @@ export function parseProfile(value: unknown): Profile | null {
         ? Math.max(0, Math.min(100000, Math.round(candidate.moments)))
         : 0,
     typeScale: candidate.typeScale === "large" ? "large" : "comfortable",
+    motion: motionPreference(candidate.motion),
     lastBibleReading: bibleReading(candidate.lastBibleReading),
     bibleBookmarks: bibleBookmarks(candidate.bibleBookmarks),
+    lastStory: storyReading(candidate.lastStory),
   };
 }
 

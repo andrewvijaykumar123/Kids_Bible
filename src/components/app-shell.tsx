@@ -10,9 +10,10 @@ import {
 } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, type ReactNode } from "react";
+import { motion } from "motion/react";
+import { useEffect, useState, type ReactNode } from "react";
 import { Brand } from "@/components/brand";
-import { PageTransition } from "@/components/motion";
+import { PageTransition, useMotionSettings } from "@/components/motion";
 import { ProductSignature } from "@/components/product-signature";
 import { useProfile } from "@/components/profile-provider";
 import { getAgeBand } from "@/content/ages";
@@ -36,6 +37,15 @@ function isNavActive(pathname: string, href: string): boolean {
 export function AppShell({ children }: { children: ReactNode }) {
   const pathname = usePathname();
   const { profile, ready } = useProfile();
+  const { reduce } = useMotionSettings();
+  const [scrolled, setScrolled] = useState(false);
+
+  useEffect(() => {
+    const update = () => setScrolled(window.scrollY > 8);
+    update();
+    window.addEventListener("scroll", update, { passive: true });
+    return () => window.removeEventListener("scroll", update);
+  }, []);
 
   useEffect(() => {
     if (!profile) return;
@@ -60,7 +70,7 @@ export function AppShell({ children }: { children: ReactNode }) {
 
   return (
     <div className="app-frame">
-      <header className="app-header">
+      <header className={cn("app-header", scrolled && "is-scrolled")}>
         <Brand />
         <div className="app-header-right">
           <span className="age-chip">
@@ -85,6 +95,13 @@ export function AppShell({ children }: { children: ReactNode }) {
                 className={cn("rail-link", active && "is-active")}
                 aria-current={active ? "page" : undefined}
               >
+                {active && (
+                  <motion.span
+                    className="nav-active-indicator"
+                    layoutId="rail-active-indicator"
+                    transition={{ duration: reduce ? 0 : 0.28, ease: [0.22, 1, 0.36, 1] }}
+                  />
+                )}
                 <Icon size={20} aria-hidden="true" />
                 <span>{label}</span>
               </Link>
@@ -114,6 +131,13 @@ export function AppShell({ children }: { children: ReactNode }) {
               className={cn("bottom-link", active && "is-active")}
               aria-current={active ? "page" : undefined}
             >
+              {active && (
+                <motion.span
+                  className="nav-active-indicator"
+                  layoutId="bottom-active-indicator"
+                  transition={{ duration: reduce ? 0 : 0.26, ease: [0.22, 1, 0.36, 1] }}
+                />
+              )}
               <Icon size={21} strokeWidth={active ? 2.3 : 1.8} aria-hidden="true" />
               <span>{label}</span>
             </Link>

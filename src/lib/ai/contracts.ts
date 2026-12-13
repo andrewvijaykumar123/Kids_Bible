@@ -41,11 +41,11 @@ export const aiRequestSchema = z.discriminatedUnion("feature", [
 export type AiRequest = z.infer<typeof aiRequestSchema>;
 
 export const aiPayloadSchema = z.object({
-  title: z.string().min(1).max(120),
-  summary: z.string().min(1).max(400),
-  explanation: z.string().min(1).max(1000),
+  title: z.string().min(1).max(120).optional(),
+  summary: z.string().min(1).max(400).optional(),
+  explanation: z.string().min(1).max(1000).optional(),
   question: z.string().min(1).max(300),
-  action: z.string().min(1).max(400),
+  action: z.string().min(1).max(400).optional(),
   scriptureRefs: z.array(z.string().min(1).max(100)).min(1).max(4),
 });
 

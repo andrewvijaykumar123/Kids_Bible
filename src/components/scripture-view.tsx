@@ -3,6 +3,7 @@
 import { BookOpenText, Check, Copy, Search, Sparkles } from "lucide-react";
 import Link from "next/link";
 import { useMemo, useState } from "react";
+import { FadeSwap, Stagger, StaggerItem } from "@/components/motion";
 import { useProfile } from "@/components/profile-provider";
 import { getAgeBand } from "@/content/ages";
 import { SCRIPTURES, SCRIPTURE_TRANSLATION } from "@/content/scriptures";
@@ -71,16 +72,18 @@ export function ScriptureView() {
             {copied ? <Check size={18} /> : <Copy size={18} />}
           </button>
         </div>
-        <blockquote>“{selected.text}”</blockquote>
-        <div className="featured-verse-ref">
-          <strong>{selected.reference}</strong>
-          <span>{SCRIPTURE_TRANSLATION}</span>
-        </div>
-        <div className="verse-meaning">
-          <span>What it means for {age.years}</span>
-          <p>{selected.meaning[age.readingTier]}</p>
-        </div>
-        {copied && <span className="copy-toast">Verse copied</span>}
+        <FadeSwap swapKey={`${selected.id}:${age.readingTier}`}>
+          <blockquote>“{selected.text}”</blockquote>
+          <div className="featured-verse-ref">
+            <strong>{selected.reference}</strong>
+            <span>{SCRIPTURE_TRANSLATION}</span>
+          </div>
+          <div className="verse-meaning">
+            <span>What it means for {age.years}</span>
+            <p>{selected.meaning[age.readingTier]}</p>
+          </div>
+        </FadeSwap>
+        {copied && <span className="copy-toast" role="status">Verse copied</span>}
       </section>
 
       <section className="scripture-controls" aria-label="Find a verse">
@@ -110,23 +113,24 @@ export function ScriptureView() {
       </section>
 
       {filtered.length > 0 ? (
-        <div className="scripture-grid">
+        <Stagger className="scripture-grid">
           {filtered.map((verse, index) => (
-            <button
-              key={verse.id}
-              type="button"
-              className={cn("verse-tile", selected.id === verse.id && "is-selected")}
-              onClick={() => setSelectedId(verse.id)}
-              aria-pressed={selected.id === verse.id}
-            >
-              <span className="verse-tile-number">{String(index + 1).padStart(2, "0")}</span>
-              <span className="verse-tile-theme">{verse.theme}</span>
-              <blockquote>“{verse.text}”</blockquote>
-              <strong>{verse.reference}</strong>
-              <span className="verse-tile-meaning">{verse.meaning[age.readingTier]}</span>
-            </button>
+            <StaggerItem className="verse-tile-shell" key={verse.id}>
+              <button
+                type="button"
+                className={cn("verse-tile", selected.id === verse.id && "is-selected")}
+                onClick={() => setSelectedId(verse.id)}
+                aria-pressed={selected.id === verse.id}
+              >
+                <span className="verse-tile-number">{String(index + 1).padStart(2, "0")}</span>
+                <span className="verse-tile-theme">{verse.theme}</span>
+                <blockquote>“{verse.text}”</blockquote>
+                <strong>{verse.reference}</strong>
+                <span className="verse-tile-meaning">{verse.meaning[age.readingTier]}</span>
+              </button>
+            </StaggerItem>
           ))}
-        </div>
+        </Stagger>
       ) : (
         <div className="empty-state">
           <BookOpenText size={28} />

@@ -26,6 +26,19 @@ describe("calendar personalization", () => {
     expect(new Set(responses).size).toBe(AGE_IDS.length);
   });
 
+  it("gives every calendar day five genuinely different age tellings", () => {
+    for (const entry of STORY_CATALOG) {
+      const date = entry.leapDay
+        ? new Date(2028, 1, 29, 12)
+        : new Date(2027, 0, entry.day, 12);
+      const tellings = AGE_IDS.map((age) => buildDailyPlan(age, [], date).variant);
+      expect(new Set(tellings.map((variant) => variant.pages[0])).size, entry.slug).toBe(5);
+      expect(new Set(tellings.map((variant) => variant.pages.join(" "))).size, entry.slug).toBe(5);
+      expect(new Set(tellings.map((variant) => variant.practice)).size, entry.slug).toBe(5);
+      expect(new Set(tellings.map((variant) => variant.prayer)).size, entry.slug).toBe(5);
+    }
+  });
+
   it("never lets completion history replace today's scheduled story", () => {
     const scheduled = buildDailyPlan("9-12", [], fixedDay);
     const completed = ["the-world-god-made", "david-and-goliath", scheduled.story.slug];

@@ -1,0 +1,112 @@
+import AxeBuilder from "@axe-core/playwright";
+import { expect, test } from "@playwright/test";
+import { expectNoHorizontalOverflow, replaceProfile, seedProfile } from "./helpers";
+
+test.describe("public and child journeys", () => {
+  test("landing page renders without overflow", async ({ page }) => {
+    await page.goto("/");
+    await expect(page.getByRole("heading", { level: 1 })).toContainText("Big questions");
+    await expectNoHorizontalOverflow(page);
+  });
+
+  test("onboarding creates a profile and opens Today", async ({ page }) => {
+    await page.goto("/welcome");
+    await page.getByRole("radio").nth(1).click();
+    await page.getByRole("button", { name: /Continue as/ }).click();
+    await page.getByLabel(/Nickname/).fill("Ada");
+    await page.getByRole("checkbox").check();
+    await page.getByRole("button", { name: /Begin my path/ }).click();
+    await expect(page).toHaveURL(/\/home$/u);
+    await expect(page.getByRole("heading", { level: 1 })).toContainText("Ada");
+    await expect(page.getByText("6–8 telling")).toBeVisible();
+  });
+
+  test("Today exposes the selected age telling", async ({ page }) => {
+    await seedProfile(page, { ageId: "3-5", nickname: "Sam" });
+    await page.goto("/home");
+    await expect(page.getByText("3–5 telling")).toBeVisible();
+    await replaceProfile(page, { ageId: "16-18", nickname: "Sam" });
+    await expect(page.getByText("16–18 telling")).toBeVisible();
+  });
+
+  test("library continues a saved reading position", async ({ page }) => {
+    await seedProfile(page, {
+      lastStory: {
+        slug: "the-good-shepherd",
+        page: 1,
+        at: "2026-12-12T00:00:00.000Z",
+      },
+    });
+    await page.goto("/stories");
+    await expect(page.getByText("Continue your journey")).toBeVisible();
+    await expect(page.getByText("Pick up at part 2")).toBeVisible();
+    await page.getByText("Continue your journey").click();
+    await expect(page).toHaveURL(/\/stories\/the-good-shepherd$/u);
+    await expect(page.getByText("Part 2 of 2")).toBeVisible();
+  });
+
+  test("library search and saved filters work together", async ({ page }) => {
+    await seedProfile(page);
+    await page.goto("/stories");
+    await page.getByRole("button", { name: "Saved" }).click();
+    await page.getByPlaceholder("Search a story or feeling…").fill("shepherd");
+    await expect(page.getByRole("heading", { name: /Shepherd/i })).toBeVisible();
+    await expectNoHorizontalOverflow(page);
+  });
+
+  test("Bible reader loads a chapter and navigation controls", async ({ page }) => {
+    await seedProfile(page, {
+      ageId: "16-18",
+      lastBibleReading: { bookSlug: "genesis", chapter: 1, at: "2026-12-12T00:00:00.000Z" },
+    });
+    await page.goto("/bible/genesis?chapter=1");
+    await expect(page.getByRole("heading", { level: 1, name: "Genesis" })).toBeVisible();
+    await expect(page.getByText(/In the beginning/u).first()).toBeVisible();
+    await expect(page.getByRole("button", { name: "Listen", exact: true })).toBeVisible();
+    await expectNoHorizontalOverflow(page);
+  });
+
+  test("companion keeps trusted-adult guidance visible", async ({ page }) => {
+    await seedProfile(page);
+    await page.goto("/companion?topic=fear");
+    await expect(page.getByRole("heading", { level: 1 })).toContainText("When I feel afraid");
+    await expect(page.getByText(/trusted adult/u).first()).toBeVisible();
+    await expectNoHorizontalOverflow(page);
+  });
+
+  test("parent gate opens settings and persists reduced motion", async ({ page }) => {
+    await seedProfile(page);
+    await page.goto("/parent");
+    await page.getByLabel(/What is 8/).fill("48");
+    await page.getByRole("button", { name: "Open controls" }).click();
+    await expect(page.getByRole("heading", { name: /Care, clarity/u })).toBeVisible();
+    await page.getByRole("button", { name: "Calmer" }).click();
+    await expect(page.locator("html")).toHaveAttribute("data-motion", "reduced");
+    await page.reload();
+    await expect(page.getByLabel(/What is 8/)).toBeVisible();
+  });
+});
+
+test.describe("accessibility", () => {
+  for (const route of ["/home", "/stories", "/bible/genesis?chapter=1", "/companion"]) {
+    test(`no serious accessibility violations on ${route}`, async ({ page }, testInfo) => {
+      test.skip(testInfo.project.name !== "desktop-chromium", "Axe scan runs once per route");
+      await seedProfile(page);
+      await page.goto(route);
+      await expect(page.locator("body")).toBeVisible();
+      if (route.startsWith("/bible/")) {
+        await expect(page.locator(".bible-verse").first()).toBeVisible();
+      }
+      if (route.startsWith("/home")) {
+        await expect(page.getByText(/telling/).first()).toBeVisible();
+      }
+      const results = await new AxeBuilder({ page })
+        .withTags(["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"])
+        .analyze();
+      const blocking = results.violations.filter(
+        (violation) => violation.impact === "critical" || violation.impact === "serious",
+      );
+      expect(blocking, JSON.stringify(blocking, null, 2)).toEqual([]);
+    });
+  }
+});

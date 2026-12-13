@@ -13,7 +13,7 @@ The app is a Next.js App Router application deployed on Vercel. It is **not** a 
 - `/` and `/parent` are converted to static shells where possible; the absence of server-side child data is a privacy advantage.
 - `vercel.json` pins the framework and reproduces the install/build commands.
 
-Personalisation currently travels through `/api/today?age=…&completed=…`, which returns a deterministic, validation-friendly plan. The client computes the same plan locally, so an API or network failure does not block reading. This is intentional graceful degradation.
+Personalisation currently travels through `/api/today?age=…&date=…`, which returns a deterministic, validation-friendly plan. The client computes the same plan locally, so an API or network failure does not block reading. This is intentional graceful degradation.
 
 ## Data flow
 
@@ -38,7 +38,13 @@ No API route writes a child profile. No current route accepts unrestricted free 
 
 `ProfileProvider` uses `useSyncExternalStore` over LocalStorage rather than setting state in a mount effect. This avoids hydration cascades and keeps cross-tab synchronisation predictable.
 
-The persisted object is versioned and validated by `parseProfile`. Unknown fields are discarded, strings are bounded, and malformed values fall back safely.
+The persisted object is versioned and validated by `parseProfile`. Unknown fields are discarded, strings are bounded, and malformed values fall back safely. Profiles also retain a bounded story reading position and a `system`, `full`, `reduced`, or `off` motion preference.
+
+## Motion and presentation
+
+`MotionRoot` applies the saved preference and combines it with the operating-system reduced-motion setting. CSS disables ambient and transition effects for reduced/off modes, while Motion primitives avoid entering/exiting movement. Shared navigation indicators, page transitions, card staggering, chapter fades, story resume, and reading progress all use the same motion tokens.
+
+Motion never delays safeguarding guidance or blocks reading. Narrative scenes stop when reduced motion is requested, and reading-progress indicators are visual-only and hidden from assistive technology.
 
 ## Content model
 
@@ -54,7 +60,7 @@ All content is typed in `src/content/types.ts`:
 - A glossary links selected terms in the verse text without altering the verse text.
 - Age bands map to tiers while retaining five distinct developmental paths.
 
-Tests enforce completeness. A content change cannot silently omit an age band, book, chapter, or book-level orientation note without failing CI.
+Tests enforce completeness, five distinct age tellings for every calendar day, API contracts, profile migration, and safety/AI validation. Vitest covers content and backend contracts; Playwright covers onboarding, Today, library resume/filtering, Bible, companion, parent settings, responsive overflow, and serious/critical accessibility scans. A content change cannot silently omit an age band, book, chapter, or book-level orientation note without failing CI.
 
 ## Companion boundaries
 
@@ -97,7 +103,7 @@ See [AI.md](AI.md) for model selection, quota math, deployment, rotation, and pr
 - Deletes caches from older version prefixes during activation.
 - Requests immediate activation through a controlled `SKIP_WAITING` message.
 
-The cache version (`kids-bible-v8`) must be incremented when the cache contract or bundled Bible data changes. The service worker is served with `no-store` so clients can discover updates promptly.
+The cache version (`kids-bible-v9`) must be incremented when the cache contract or bundled Bible data changes. The service worker is served with `no-store` so clients can discover updates promptly.
 
 ## Security
 

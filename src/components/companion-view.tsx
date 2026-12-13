@@ -17,6 +17,7 @@ import {
 } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
+import { Stagger, StaggerItem } from "@/components/motion";
 import { CompanionBack, CompanionReplyView } from "@/components/companion-reply";
 import { useProfile } from "@/components/profile-provider";
 import { getAgeBand } from "@/content/ages";
@@ -99,24 +100,26 @@ export function CompanionView({ initialTopic }: { initialTopic?: string }) {
         <p>Choose what feels closest. There is no right answer, and you can take your time.</p>
       </section>
 
-      <section className="topic-grid" aria-label="Choose a feeling or situation">
-        {SCENARIOS.map((scenario, index) => {
-          const Icon = ICONS[scenario.icon];
-          return (
-            <button
-              key={scenario.id}
-              type="button"
-              className={cn("topic-card", `topic-${scenario.color}`)}
-              style={{ animationDelay: `${index * 35}ms` }}
-              onClick={() => openTopic(scenario.id)}
-            >
-              <span className="topic-icon"><Icon size={22} aria-hidden="true" /></span>
-              <strong>{scenario.shortTitle}</strong>
-              <span>{scenario.summary}</span>
-              <ArrowRight size={16} className="topic-arrow" aria-hidden="true" />
-            </button>
-          );
-        })}
+      <section aria-label="Choose a feeling or situation">
+        <Stagger className="topic-grid" stagger={0.045}>
+          {SCENARIOS.map((scenario) => {
+            const Icon = ICONS[scenario.icon];
+            return (
+              <StaggerItem className="topic-motion-card" key={scenario.id}>
+                <button
+                  type="button"
+                  className={cn("topic-card", `topic-${scenario.color}`)}
+                  onClick={() => openTopic(scenario.id)}
+                >
+                  <span className="topic-icon"><Icon size={22} aria-hidden="true" /></span>
+                  <strong>{scenario.shortTitle}</strong>
+                  <span>{scenario.summary}</span>
+                  <ArrowRight size={16} className="topic-arrow" aria-hidden="true" />
+                </button>
+              </StaggerItem>
+            );
+          })}
+        </Stagger>
       </section>
 
       <div className="companion-away">

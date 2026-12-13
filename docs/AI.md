@@ -45,7 +45,7 @@ The browser never receives `AI_SERVICE_TOKEN`, the Worker URL, or model credenti
 
 The older Llama 3.1/3.2 small text models are deprecated and are not used.
 
-Prompts place stable instructions first, use `temperature: 0.15`, and cap output at 170–280 tokens. Model IDs, prompt version, budget, and cache TTL are in `cloudflare/ai-worker/wrangler.jsonc` and `src/lib/ai`.
+Prompts place stable instructions first, use `temperature: 0.15`, and return only the fields each feature needs. Story help uses a compact 90-token question/action contract; word help uses 120 tokens; passage help uses 220; companion follow-up uses 250. Model IDs, prompt version, budget, and cache TTL are in `cloudflare/ai-worker/wrangler.jsonc` and `src/lib/ai`.
 
 ## Free-quota strategy
 
@@ -58,6 +58,8 @@ The Worker is configured to:
 - Cache public study answers in KV for **30 days**, keyed by model, prompt version, age tier, content, question, and allowed citations.
 - Never cache private companion follow-up questions.
 - Reserve a conservative estimate before inference and reconcile actual usage afterward.
+- Record request, reserved, actual, and cached-answer totals by feature.
+- Deduplicate identical public browser requests and reuse successful public answers in memory.
 - Return pre-written guided content when quota, safety, model, schema, or network checks fail.
 
 This is a pilot budget. It cannot provide unlimited unique AI answers to every child.
@@ -118,7 +120,7 @@ curl -H "Authorization: Bearer $AI_SERVICE_TOKEN" \
   https://kids-bible-ai.<subdomain>.workers.dev/v1/assist
 ```
 
-`/v1/usage` shows the current day, reserved Neurons, ceiling, percentage used, active clients, and per-client limit. It contains no child content.
+`/v1/usage` shows the current day, reserved Neurons, ceiling, percentage used, active clients, per-client limit, and per-feature request/reserved/actual/cached totals. It contains no child content.
 
 ## Rotation and kill switches
 

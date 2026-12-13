@@ -125,6 +125,10 @@ function secondSentence(value: string): string {
   return value.slice(first.length).trim() || first;
 }
 
+function lowerFirst(value: string): string {
+  return value.length > 0 ? `${value.charAt(0).toLowerCase()}${value.slice(1)}` : value;
+}
+
 export function testamentFor(scripture: string): Story["testament"] {
   const book = scripture.replace(/^\d\s+/u, "").split(/\s+/u)[0];
   return OLD_TESTAMENT_BOOKS.has(book) ? "Old Testament" : "New Testament";
@@ -173,19 +177,19 @@ function buildVariant(
   const significance = secondSentence(seed.summary);
   const guidance = guidanceFor(seed.theme);
   const theme = seed.theme.toLowerCase();
-  const practice = `${seed.practice} ${PRACTICE_SUFFIX[ageId]}`;
+  const littleGuidance = littleText(LITTLE_GUIDANCE[seed.theme] ?? guidanceFor(seed.theme));
 
   if (ageId === "3-5") {
     return {
       title: seed.title,
       minutes: 3,
       pages: [
-        `${littleText(opening)} This story is called ${seed.title}, and it helps us learn about ${theme}.`,
-        `In this story, God's people learn something important. ${littleText(LITTLE_GUIDANCE[seed.theme] ?? guidanceFor(seed.theme))} God is good, and God stays close.`,
-        `${littleText(seed.practice)} You can talk about ${theme} with your grown-up. What do you think God wants us to notice today?`,
+        `A long time ago, ${lowerFirst(littleText(opening))} This is the story of ${seed.title}.`,
+        `In this true story, ${lowerFirst(littleText(significance))} ${littleGuidance}`,
+        `Try this with your grown-up: ${lowerFirst(littleText(seed.practice))} ${PRACTICE_SUFFIX[ageId]} You can talk about ${theme} together. What do you think God wants us to notice today?`,
       ],
       wonder: `I wonder what you would see, hear, or feel if you were inside the story of ${seed.title}.`,
-      practice,
+      practice: `With your grown-up: ${lowerFirst(seed.practice)} ${PRACTICE_SUFFIX[ageId]}`,
       prayer: `Dear God, thank you for teaching us through ${seed.title}. Help us remember that you are close and good. Amen.`,
       quiz: quizFor(seed, nearby, ageId),
     };
@@ -196,12 +200,12 @@ function buildVariant(
       title: seed.title,
       minutes: 4,
       pages: [
-        `${opening} The Bible tells this account in ${seed.scripture}. As you listen, imagine the places, faces, and sounds of the story.`,
+        `Picture the scene. ${opening} The Bible places this story in ${seed.scripture}, so you can go back and read it for yourself.`,
         `${significance} One truth to carry is this: ${guidance}`,
-        `This is more than a fact to remember. ${seed.practice} Can you think of one person who could help you take that step?`,
+        `Your next step: ${seed.practice} ${PRACTICE_SUFFIX[ageId]} Can you think of one person who could help you take that step?`,
       ],
       wonder: `Where do you see ${theme} in ${seed.title}, and where might you need it this week?`,
-      practice,
+      practice: `Your next step: ${seed.practice} ${PRACTICE_SUFFIX[ageId]}`,
       prayer: `God of the Bible, thank you for the account of ${seed.title}. Teach us to follow you with courage and kindness. Amen.`,
       quiz: quizFor(seed, nearby, ageId),
     };
@@ -212,13 +216,13 @@ function buildVariant(
       title: seed.title,
       minutes: 7,
       pages: [
-        `${seed.summary} The account is found in ${seed.scripture}, where choices, relationships, and faith become visible.`,
-        `${significance} The theme of ${theme} matters because God's character is meant to reshape how his people think and act. ${guidance}`,
-        `This story is not only for admiring from a distance. It invites a response. ${seed.practice} Faith grows in concrete decisions, including the small ones others never notice.`,
+        `${significance} That tension sits at the centre of ${seed.title}. Read the account in ${seed.scripture} and notice the choices people make.`,
+        `The story begins like this: ${opening} ${guidance}`,
+        `This is not only a story to admire from a distance; it invites a response. ${seed.practice} Faith grows through concrete decisions, including the small ones others never notice.`,
         `Before you close, name one question the story leaves with you. A good question can be part of following God too.`,
       ],
       wonder: `What choice in ${seed.title} would be hardest for you, and what could that reveal about the way you follow God?`,
-      practice,
+      practice: `Put faith into action: ${seed.practice} ${PRACTICE_SUFFIX[ageId]}`,
       prayer: `Faithful God, help us read ${seed.title} honestly. Shape our choices by your wisdom and mercy. Amen.`,
       quiz: quizFor(seed, nearby, ageId),
     };
@@ -229,13 +233,13 @@ function buildVariant(
       title: seed.title,
       minutes: 9,
       pages: [
-        `${seed.summary} Read alongside ${seed.scripture}, the story refuses to flatten people into heroes or villains without context.`,
-        `${significance} The Bible's honesty about its people is important. ${guidance}`,
-        `The story also asks something of its hearers. ${seed.practice} Notice that faithfulness is not the same as keeping the approval of everyone around you. It has to do with who God is calling you to become.`,
+        `${significance} In ${seed.title}, the text offers more than a hero to imitate. It invites us to notice motive, consequence, and grace.`,
+        `Here is the heart of the account: ${opening} ${guidance} The Bible's honesty about its people is important; it refuses to flatten them into heroes or villains without context.`,
+        `The story asks something of its hearers too. ${seed.practice} Notice that faithfulness is not the same as keeping everyone's approval. It has to do with who God is calling you to become.`,
         `A question to carry: where does ${theme} require both patience and action in your friendships, family, school, or decisions? Bring that question into prayer rather than forcing a quick answer.`,
       ],
       wonder: `Which person in ${seed.title} can you understand most easily, and which one challenges you?`,
-      practice,
+      practice: `Practise this: ${seed.practice} ${PRACTICE_SUFFIX[ageId]}`,
       prayer: `God, meet us in our honest questions as we consider ${seed.title}. Give us courage to follow you with wisdom and grace. Amen.`,
       quiz: quizFor(seed, nearby, ageId),
     };
@@ -245,14 +249,14 @@ function buildVariant(
     title: seed.title,
     minutes: 11,
     pages: [
-      `${seed.summary} The account is found in ${seed.scripture}. It asks us to read within its historical setting while listening for what it reveals about God.`,
-      `${significance} Reading carefully means noticing both grace and responsibility. ${guidance} The story should move us beyond quick slogans into mature reflection, prayer, and faithful action.`,
-      `Consider where the story makes you uncomfortable or hopeful. Those reactions can be useful questions to bring to Scripture, trusted adults, trusted church leaders, and prayer.`,
-      `Your next step is not to perform a perfect answer but to practise a faithful response. ${seed.practice}`,
+      `${significance} Read ${seed.title} within the wider biblical story and the social world of ${seed.scripture}. The passage resists reducing faith to a slogan.`,
+      `The account itself begins here: ${opening} ${guidance} Reading carefully means noticing both grace and responsibility, and refusing quick conclusions.`,
+      `Consider where the story makes you uncomfortable or hopeful. Those reactions can become useful questions for Scripture, trusted adults, trusted church leaders, and prayer.`,
+      `Your next step is not to perform a perfect answer but to practise a faithful response. ${seed.practice} ${PRACTICE_SUFFIX[ageId]}`,
       `Close by naming one conviction and one uncertainty. Following Jesus leaves room to hold both before God with humility and hope.`,
     ],
     wonder: `What would it mean to read ${seed.title} with intellectual honesty and a willingness to be changed, rather than only to defend what you already believe?`,
-    practice,
+    practice: `An honest next step: ${seed.practice} ${PRACTICE_SUFFIX[ageId]}`,
     prayer: `God of truth and grace, guide us as we listen to ${seed.title}. Keep us humble, observant, and ready to act with love. Amen.`,
     quiz: quizFor(seed, nearby, ageId),
   };

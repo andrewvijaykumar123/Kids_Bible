@@ -1,7 +1,15 @@
+interface FeatureMetric {
+  requests: number;
+  reserved: number;
+  actual: number;
+  cached: number;
+}
+
 interface QuotaState {
   day: string;
   used: number;
   clients: Record<string, number>;
+  features: Record<string, FeatureMetric>;
 }
 
 interface QuotaEnv {
@@ -10,7 +18,18 @@ interface QuotaEnv {
   AI_PER_CLIENT_DAILY?: string;
 }
 
-const DEFAULT_STATE: QuotaState = { day: "", used: 0, clients: {} };
+const DEFAULT_STATE: QuotaState = { day: "", used: 0, clients: {}, features: {} };
+
+function metricFor(state: QuotaState, feature: string): FeatureMetric {
+  const key = /^(passage_help|word_help|story_help|companion_followup)$/u.test(feature)
+    ? feature
+    : "unknown";
+  const existing = state.features[key];
+  if (existing) return existing;
+  const created = { requests: 0, reserved: 0, actual: 0, cached: 0 };
+  state.features[key] = created;
+  return created;
+}
 
 function json(value: unknown, status = 200): Response {
   return new Response(JSON.stringify(value), {
@@ -34,8 +53,8 @@ export class QuotaDO {
 
   private async read(): Promise<QuotaState> {
     const stored = await this.state.storage.get<QuotaState>("quota");
-    if (!stored || stored.day !== today()) return { ...DEFAULT_STATE, day: today() };
-    return stored;
+    if (!stored || stored.day !== today()) return { ...DEFAULT_STATE, day: today(), features: {} };
+    return { ...stored, features: stored.features ?? {} };
   }
 
   async fetch(request: Request): Promise<Response> {
@@ -53,20 +72,36 @@ export class QuotaDO {
         percentUsed: Number(((quota.used / ceiling) * 100).toFixed(1)),
         activeClients: Object.keys(quota.clients).length,
         perClientLimit: perClient,
+        features: quota.features,
       });
     }
     if (request.method !== "POST") return json({ error: "Method not allowed" }, 405);
 
     const body = (await request.json().catch(() => null)) as
-      | { clientKey?: string; estimatedNeurons?: number; actualNeurons?: number; estimated?: number }
+      | {
+          clientKey?: string;
+          estimatedNeurons?: number;
+          actualNeurons?: number;
+          estimated?: number;
+          feature?: string;
+          cached?: boolean;
+        }
       | null;
     if (!body) return json({ error: "Invalid body" }, 400);
 
     const quota = await this.read();
+    const feature = typeof body.feature === "string" ? body.feature : "unknown";
+    const featureMetric = metricFor(quota, feature);
     const dailyBudget = Math.max(1000, Number(this.env.AI_DAILY_NEURON_BUDGET) || 10000);
     const stopPercent = Math.min(95, Math.max(50, Number(this.env.AI_BUDGET_STOP_PERCENT) || 85));
     const perClient = Math.max(1, Number(this.env.AI_PER_CLIENT_DAILY) || 12);
     const ceiling = Math.floor((dailyBudget * stopPercent) / 100);
+
+    if (url.pathname === "/metric") {
+      if (body.cached === true) featureMetric.cached += 1;
+      await this.state.storage.put("quota", quota);
+      return json({ recorded: true });
+    }
 
     if (url.pathname === "/reserve") {
       const clientKey = typeof body.clientKey === "string" ? body.clientKey.slice(0, 64) : "unknown";
@@ -85,6 +120,8 @@ export class QuotaDO {
 
       quota.used += estimated;
       quota.clients[clientKey] = clientUsed + 1;
+      featureMetric.requests += 1;
+      featureMetric.reserved += estimated;
       await this.state.storage.put("quota", quota);
       return json({
         allowed: true,
@@ -98,6 +135,7 @@ export class QuotaDO {
       const actual = Math.min(500, Math.max(0, Number(body.actualNeurons) || 0));
       const estimated = Math.min(500, Math.max(0, Number(body.estimatedNeurons) || 0));
       quota.used = Math.max(0, quota.used + actual - estimated);
+      featureMetric.actual += actual;
       await this.state.storage.put("quota", quota);
       return json({ used: quota.used, ceiling });
     }

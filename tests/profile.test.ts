@@ -55,6 +55,25 @@ describe("local profile validation", () => {
     expect(parsed?.completedStories.at(-1)).toBe("story-365");
   });
 
+  it("stores a safe reading position and motion preference", () => {
+    const profile = makeProfile("6-8", "Ada");
+    profile.lastStory = {
+      slug: "the-good-shepherd",
+      page: 2,
+      at: "2026-12-12T00:00:00.000Z",
+    };
+    profile.motion = "reduced";
+    expect(parseProfile(JSON.parse(JSON.stringify(profile)))).toEqual(profile);
+
+    const invalid = parseProfile({
+      ...profile,
+      motion: "chaotic",
+      lastStory: { slug: "../not-safe", page: 9999, at: "now" },
+    });
+    expect(invalid?.motion).toBe("system");
+    expect(invalid?.lastStory).toBeNull();
+  });
+
   it("clamps untrusted persisted values", () => {
     const profile = parseProfile({
       version: 1,
@@ -69,5 +88,7 @@ describe("local profile validation", () => {
     expect(profile?.moments).toBe(0);
     expect(profile?.completedStories).toEqual(["story"]);
     expect(profile?.typeScale).toBe("comfortable");
+    expect(profile?.motion).toBe("system");
+    expect(profile?.lastStory).toBeNull();
   });
 });

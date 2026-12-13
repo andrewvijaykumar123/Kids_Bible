@@ -4,6 +4,7 @@ import "@fontsource-variable/nunito-sans";
 import "@fontsource-variable/fraunces";
 import "./globals.css";
 import { InstallPrompt } from "@/components/install-prompt";
+import { MotionRoot } from "@/components/motion";
 import { ProfileProvider } from "@/components/profile-provider";
 import { ServiceWorkerRegistration } from "@/components/service-worker-registration";
 import { getSiteUrl } from "@/lib/site";
@@ -57,15 +58,17 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: Readonly<{ children: ReactNode }>) {
   return (
-    <html lang="en" suppressHydrationWarning>
+    <html lang="en" suppressHydrationWarning data-scroll-behavior="smooth">
       <body>
         <a className="skip-link" href="#main-content">
           Skip to content
         </a>
         <ProfileProvider>
-          {children}
-          <InstallPrompt />
-          <ServiceWorkerRegistration />
+          <MotionRoot>
+            {children}
+            <InstallPrompt />
+            <ServiceWorkerRegistration />
+          </MotionRoot>
         </ProfileProvider>
       </body>
     </html>

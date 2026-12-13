@@ -24,7 +24,15 @@
     max(1.1rem, env(safe-area-inset-left));
   border-bottom: 1px solid rgba(23, 51, 60, 0.07);
   background: rgba(247, 241, 229, 0.87);
+  box-shadow: 0 0 0 rgba(23, 51, 60, 0);
   backdrop-filter: blur(18px);
+  transition: box-shadow var(--motion-medium) var(--motion-ease),
+    background-color var(--motion-medium) var(--motion-ease);
+}
+
+.app-header.is-scrolled {
+  background: rgba(247, 241, 229, 0.94);
+  box-shadow: 0 10px 28px rgba(23, 51, 60, 0.07);
 }
 
 .app-header .brand-mark { width: 36px; height: 36px; }
@@ -85,6 +93,8 @@
 .desktop-rail nav { display: grid; gap: 0.3rem; }
 
 .rail-link {
+  position: relative;
+  isolation: isolate;
   display: flex;
   min-height: 44px;
   align-items: center;
@@ -97,11 +107,13 @@
   transition: color 160ms ease, background 160ms ease;
 }
 
+.rail-link > *:not(.nav-active-indicator) { position: relative; z-index: 1; }
+.nav-active-indicator { position: absolute; inset: 0; z-index: 0; border-radius: inherit; background: var(--cream-deep); }
+
 .rail-link:hover { color: var(--ink); background: rgba(237, 226, 207, 0.52); }
 
 .rail-link.is-active {
   color: var(--ink);
-  background: var(--cream-deep);
   font-weight: 850;
 }
 
@@ -154,6 +166,8 @@
 }
 
 .bottom-link {
+  position: relative;
+  isolation: isolate;
   display: flex;
   min-height: 46px;
   flex-direction: column;
@@ -170,7 +184,8 @@
   text-align: center;
 }
 
-.bottom-link.is-active { color: var(--ink); background: rgba(237, 226, 207, 0.44); }
+.bottom-link > *:not(.nav-active-indicator) { position: relative; z-index: 1; }
+.bottom-link.is-active { color: var(--ink); }
 .bottom-link.is-active svg { color: #b4792d; }
 
 @media (min-width: 1024px) {

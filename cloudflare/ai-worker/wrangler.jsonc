@@ -35,7 +35,7 @@
   "vars": {
     "AI_MODEL_DEFAULT": "@cf/mistralai/mistral-small-3.1-24b-instruct",
     "AI_MODEL_GUARD": "@cf/meta/llama-guard-3-8b",
-    "AI_PROMPT_VERSION": "2",
+    "AI_PROMPT_VERSION": "3",
     "AI_DAILY_NEURON_BUDGET": "10000",
     "AI_BUDGET_STOP_PERCENT": "85",
     "AI_PER_CLIENT_DAILY": "12",

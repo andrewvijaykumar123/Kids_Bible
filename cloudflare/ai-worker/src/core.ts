@@ -25,11 +25,11 @@ export interface AiContext {
 }
 
 export interface AiPayload {
-  title: string;
-  summary: string;
-  explanation: string;
+  title?: string;
+  summary?: string;
+  explanation?: string;
   question: string;
-  action: string;
+  action?: string;
   scriptureRefs: string[];
 }
 
@@ -74,6 +74,42 @@ export const OUTPUT_SCHEMA = {
   },
 } as const;
 
+const OUTPUT_FIELDS: Record<AiFeature, string[]> = {
+  passage_help: ["title", "summary", "explanation", "question", "action", "scriptureRefs"],
+  word_help: ["title", "summary", "question", "scriptureRefs"],
+  story_help: ["question", "action", "scriptureRefs"],
+  companion_followup: ["title", "summary", "explanation", "question", "action", "scriptureRefs"],
+};
+
+const OUTPUT_INSTRUCTIONS: Record<AiFeature, string> = {
+  passage_help:
+    "Return title, summary, explanation, question, action, and scriptureRefs. Keep the reflection warm, concrete, and concise.",
+  word_help:
+    "Return title, summary, question, and scriptureRefs only. The summary explains the word in this verse; the question invites one short reflection.",
+  story_help:
+    "Return question, action, and scriptureRefs only. The question must be fresh and the action must be one gentle practice drawn from the story.",
+  companion_followup:
+    "Return title, summary, explanation, question, action, and scriptureRefs. Keep the response brief, empathetic, and bounded to one follow-up question.",
+};
+
+export function outputSchemaFor(feature: AiFeature) {
+  const fields = OUTPUT_FIELDS[feature];
+  const properties: Record<string, unknown> = {
+    scriptureRefs: { type: "array", items: { type: "string" } },
+  };
+  if (fields.includes("title")) properties.title = { type: "string" };
+  if (fields.includes("summary")) properties.summary = { type: "string" };
+  if (fields.includes("explanation")) properties.explanation = { type: "string" };
+  properties.question = { type: "string" };
+  if (fields.includes("action")) properties.action = { type: "string" };
+  return {
+    type: "object",
+    additionalProperties: false,
+    required: fields,
+    properties,
+  } as const;
+}
+
 const TIER_GUIDANCE: Record<ReadingTier, string> = {
   little:
     "Use very short sentences, concrete words, and a warm tone. One idea at a time. Do not introduce abstract theology or frightening detail.",
@@ -99,10 +135,8 @@ You are not Jesus, God, a prophet, a therapist, or an emergency service. Never c
 Use only the supplied context. Never add Bible quotations, facts, people, or events that are not present.
 Do not create a new Scripture verse or alter the wording of Scripture.
 Do not shame, frighten, diagnose, promise healing, encourage revenge, or ask for secrecy.
-If the context is insufficient, say so plainly. Keep the whole answer under 120 words.
-Every field must be non-empty. Use one or two sentences for summary, two or three for explanation,
-one sentence for question, and one sentence for action. Keep the title under eight words.
-Return the requested JSON only. Cite only references from ALLOWED REFERENCES.`;
+If the context is insufficient, say so plainly. Keep the whole answer under 100 words.
+Use concise, complete sentences. Return only the requested JSON fields. Cite only references from ALLOWED REFERENCES.`;
 
 const BLOCKED_PATTERNS = [
   /\bi am (jesus|god|the father|the holy spirit)\b/i,
@@ -135,7 +169,7 @@ export function buildMessages(context: AiContext) {
   return [
     {
       role: "system",
-      content: `${SYSTEM_PROMPT}\n${FEATURE_GUIDANCE[context.feature]}\n${TIER_GUIDANCE[context.readingTier]}`,
+      content: `${SYSTEM_PROMPT}\n${FEATURE_GUIDANCE[context.feature]}\n${TIER_GUIDANCE[context.readingTier]}\n${OUTPUT_INSTRUCTIONS[context.feature]}`,
     },
     { role: "user", content: user },
   ];
@@ -144,13 +178,13 @@ export function buildMessages(context: AiContext) {
 export function maxTokensFor(feature: AiFeature): number {
   switch (feature) {
     case "word_help":
-      return 280;
+      return 120;
     case "story_help":
-      return 240;
+      return 90;
     case "companion_followup":
-      return 280;
-    default:
       return 250;
+    default:
+      return 220;
   }
 }
 
@@ -203,7 +237,11 @@ export function blockedOutput(value: string): boolean {
   return BLOCKED_PATTERNS.some((pattern) => pattern.test(value));
 }
 
-export function parseAiPayload(raw: unknown, allowedRefs: string[]): AiPayload | null {
+export function parseAiPayload(
+  raw: unknown,
+  allowedRefs: string[],
+  feature: AiFeature = "passage_help",
+): AiPayload | null {
   let value = raw;
   if (typeof value === "string") {
     const cleaned = value.replace(/^```(?:json)?/i, "").replace(/```$/i, "").trim();
@@ -222,8 +260,19 @@ export function parseAiPayload(raw: unknown, allowedRefs: string[]): AiPayload |
   const question = cleanText(candidate.question, 260);
   const action = cleanText(candidate.action, 320);
 
-  if (!title || !summary || !explanation || !question || !action) return null;
-  if (`${summary} ${explanation} ${action}`.split(/\s+/u).length > 165) return null;
+  const needsTitle = feature !== "story_help";
+  const needsSummary = feature === "passage_help" || feature === "word_help" || feature === "companion_followup";
+  const needsExplanation = feature === "passage_help" || feature === "companion_followup";
+  const needsAction = feature !== "word_help";
+
+  if (!question) return null;
+  if (needsTitle && !title) return null;
+  if (needsSummary && !summary) return null;
+  if (needsExplanation && !explanation) return null;
+  if (needsAction && !action) return null;
+  if (`${summary} ${explanation} ${action} ${question}`.split(/\s+/u).length > 165) {
+    return null;
+  }
   if (blockedOutput(`${title} ${summary} ${explanation} ${question} ${action}`)) return null;
 
   const refs = Array.isArray(candidate.scriptureRefs)
@@ -241,7 +290,14 @@ export function parseAiPayload(raw: unknown, allowedRefs: string[]): AiPayload |
     scriptureRefs.push(fallback);
   }
 
-  return { title, summary, explanation, question, action, scriptureRefs };
+  return {
+    ...(title ? { title } : {}),
+    ...(summary ? { summary } : {}),
+    ...(explanation ? { explanation } : {}),
+    question,
+    ...(action ? { action } : {}),
+    scriptureRefs,
+  };
 }
 
 const MODEL_RATES: Record<string, { input: number; output: number }> = {
