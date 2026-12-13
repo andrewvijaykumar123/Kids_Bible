@@ -184,7 +184,7 @@ function buildVariant(
       title: seed.title,
       minutes: 3,
       pages: [
-        `A long time ago, ${lowerFirst(littleText(opening))} This is the story of ${seed.title}.`,
+        `A long time ago, ${littleText(opening)} This is the story of ${seed.title}.`,
         `In this true story, ${lowerFirst(littleText(significance))} ${littleGuidance}`,
         `Try this with your grown-up: ${lowerFirst(littleText(seed.practice))} ${PRACTICE_SUFFIX[ageId]} You can talk about ${theme} together. What do you think God wants us to notice today?`,
       ],

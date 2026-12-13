@@ -16,6 +16,12 @@ import { buildDailyPlan, type DailyPlan } from "@/lib/daily";
 import { clamp, dayKey } from "@/lib/utils";
 
 
+function firstSentence(value: string): string {
+  const match = /^(.+?[.!?])(?:\s|$)/u.exec(value);
+  return match?.[1] ?? value;
+}
+
+
 export function TodayView() {
   const { profile, ready } = useProfile();
   const { reduce } = useMotionSettings();
@@ -120,7 +126,7 @@ export function TodayView() {
               <span><Clock3 size={13} /> {plan.story.minutes} min</span>
             </div>
             <h2>{plan.variant.title}</h2>
-            <p>{plan.story.subtitle}</p>
+            <p>{firstSentence(plan.variant.pages[0])}</p>
             <Link className="button button-cream" href={`/stories/${plan.story.slug}`}>
               Begin today’s story <ArrowRight size={17} aria-hidden="true" />
             </Link>

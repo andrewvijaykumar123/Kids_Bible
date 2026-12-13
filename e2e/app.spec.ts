@@ -25,8 +25,11 @@ test.describe("public and child journeys", () => {
     await seedProfile(page, { ageId: "3-5", nickname: "Sam" });
     await page.goto("/home");
     await expect(page.getByText("3–5 telling")).toBeVisible();
+    const youngestPreview = await page.locator(".today-story-overlay p").innerText();
     await replaceProfile(page, { ageId: "16-18", nickname: "Sam" });
     await expect(page.getByText("16–18 telling")).toBeVisible();
+    const oldestPreview = await page.locator(".today-story-overlay p").innerText();
+    expect(oldestPreview).not.toBe(youngestPreview);
   });
 
   test("library continues a saved reading position", async ({ page }) => {
