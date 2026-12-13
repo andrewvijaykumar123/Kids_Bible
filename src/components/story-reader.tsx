@@ -3,7 +3,7 @@
 import { ArrowLeft, ArrowRight, Bookmark, Clock3, Pause, Play, Sparkles } from "lucide-react";
 import Link from "next/link";
 import { AnimatePresence, motion } from "motion/react";
-import { useEffect, useState, ViewTransition } from "react";
+import { useEffect, useState, useSyncExternalStore, ViewTransition } from "react";
 import { useMotionSettings, ReadingProgress } from "@/components/motion";
 import { useProfile } from "@/components/profile-provider";
 import { StoryArtwork } from "@/components/story-artwork";
@@ -12,6 +12,14 @@ import { getAgeBand } from "@/content/ages";
 import type { Story } from "@/content/types";
 import { EASE_OUT, pageTurnOffset, storyTransitionName } from "@/lib/motion";
 import { cn } from "@/lib/utils";
+
+function subscribeToNothing(): () => void {
+  return () => {};
+}
+
+function getVoiceReady(): boolean {
+  return typeof window !== "undefined" && "speechSynthesis" in window;
+}
 
 export function StoryReader({ story }: { story: Story }) {
   const { profile, toggleSavedStory, setLastStory } = useProfile();
@@ -31,19 +39,17 @@ export function StoryReader({ story }: { story: Story }) {
   };
   const [phase, setPhase] = useState<"read" | "journey">("read");
   const [speaking, setSpeaking] = useState(false);
+  const voiceReady = useSyncExternalStore(subscribeToNothing, getVoiceReady, () => false);
   const [direction, setDirection] = useState<1 | -1>(1);
 
   useEffect(() => {
     // Nudge mobile browsers to populate their voice list before the first tap.
-    if (typeof window !== "undefined" && "speechSynthesis" in window) {
-      window.speechSynthesis.getVoices();
-    }
+    if (!voiceReady) return;
+    window.speechSynthesis.getVoices();
     return () => {
-      if (typeof window !== "undefined" && "speechSynthesis" in window) {
-        window.speechSynthesis.cancel();
-      }
+      window.speechSynthesis.cancel();
     };
-  }, []);
+  }, [voiceReady]);
 
   useEffect(() => {
     if (!profile) return;
@@ -51,7 +57,6 @@ export function StoryReader({ story }: { story: Story }) {
     setLastStory(story.slug, page);
   }, [page, profile, setLastStory, story.slug]);
 
-  const voiceReady = typeof window !== "undefined" && "speechSynthesis" in window;
   const age = getAgeBand(activeAgeId);
   const variant = story.variants[activeAgeId];
   const saved = profile?.savedStories.includes(story.slug) ?? false;

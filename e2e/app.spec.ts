@@ -30,11 +30,15 @@ test.describe("public and child journeys", () => {
   });
 
   test("public story and Bible render before onboarding", async ({ page }) => {
+    const pageErrors: string[] = [];
+    page.on("pageerror", (error) => pageErrors.push(error.message));
     await page.goto("/stories/the-good-shepherd");
     await expect(
       page.getByRole("heading", { level: 1, name: "Known by the Shepherd" }),
     ).toBeVisible();
     await expect(page.getByText("Where shall we begin?")).toHaveCount(0);
+    await expect(page.getByRole("button", { name: "Listen", exact: true })).toBeVisible();
+    expect(pageErrors).toEqual([]);
 
     await page.goto("/bible");
     await expect(
