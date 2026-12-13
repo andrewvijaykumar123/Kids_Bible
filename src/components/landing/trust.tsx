@@ -1,6 +1,7 @@
 import { ArrowRight, Check, Download, HeartHandshake, ShieldCheck } from "lucide-react";
 import Link from "next/link";
 import { Reveal } from "@/components/motion";
+import { PwaInstallButton } from "@/components/pwa-install";
 import { SCRIPTURES } from "@/content/scriptures";
 
 export function CompanionSection() {
@@ -82,10 +83,11 @@ export function TrustSection() {
             Install Kids Bible from the browser—no app store required. Read where Wi-Fi is thin,
             with stories and opened Bible chapters available offline after a first visit.
           </p>
+          <PwaInstallButton className="button button-primary install-cta" label="Download Kids Bible" />
           <div className="install-steps">
-            <span><b>1</b> Open in Safari or Chrome</span>
-            <span><b>2</b> Choose “Install” or “Add to Home Screen”</span>
-            <span><b>3</b> Begin your age path</span>
+            <span><b>1</b> Tap “Download Kids Bible”</span>
+            <span><b>2</b> Confirm install or follow the guided steps</span>
+            <span><b>3</b> Open it from your Home Screen</span>
           </div>
         </Reveal>
         <Reveal className="install-visual" delay={0.1}>

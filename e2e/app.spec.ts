@@ -7,11 +7,32 @@ test.describe("public and child journeys", () => {
     await page.goto("/");
     await expect(page.getByRole("heading", { level: 1 })).toContainText("Big questions");
     await expect(page.getByText("A product of Cornerstone Tech Advisory LLP")).toBeVisible();
+    await expect(page.getByRole("button", { name: "Download app" })).toBeVisible();
+    await expect(page.getByRole("button", { name: "Download Kids Bible" })).toBeVisible();
     await expect(page.locator('meta[name="publisher"]')).toHaveAttribute(
       "content",
       "Cornerstone Tech Advisory LLP",
     );
     await expectNoHorizontalOverflow(page);
+  });
+
+  test("download app opens install guidance", async ({ page }) => {
+    await page.addInitScript(() => {
+      window.addEventListener = new Proxy(window.addEventListener, {
+        apply(target, thisArg, args) {
+          if (args[0] === "beforeinstallprompt") return undefined;
+          return Reflect.apply(target, thisArg, args);
+        },
+      });
+    });
+    await page.goto("/");
+    await page.getByRole("button", { name: "Download app" }).click();
+    const dialog = page.getByRole("dialog");
+    await expect(dialog).toBeVisible();
+    await expect(dialog.getByRole("heading")).toContainText("Kids Bible");
+    await expect(dialog).toContainText("No app store. No ads. No account required.");
+    await page.getByRole("button", { name: "Close install instructions" }).click();
+    await expect(dialog).toBeHidden();
   });
 
   test("onboarding creates a profile and opens Today", async ({ page }) => {

@@ -1,6 +1,7 @@
 import { ArrowRight, BookHeart, Check, Sparkles, Star } from "lucide-react";
 import Link from "next/link";
 import { Reveal } from "@/components/motion";
+import { PwaInstallButton } from "@/components/pwa-install";
 import { StoryArtwork } from "@/components/story-artwork";
 import { catalogMinutes } from "@/content/stories/catalog";
 
@@ -30,6 +31,7 @@ export function LandingHero() {
             <Link className="button button-soft" href="/bible">
               Open the Bible
             </Link>
+            <PwaInstallButton label="Download app" />
           </div>
           <div className="hero-trust">
             <span><Check size={14} /> 66 books</span>

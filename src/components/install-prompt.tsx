@@ -2,51 +2,30 @@
 
 import { Download, X } from "lucide-react";
 import { useEffect, useState } from "react";
-
-interface BeforeInstallPromptEvent extends Event {
-  prompt: () => Promise<void>;
-  userChoice: Promise<{ outcome: "accepted" | "dismissed" }>;
-}
+import { usePwaInstall } from "@/components/pwa-install";
 
 const DISMISS_KEY = "kids-bible:install-dismissed";
 
 export function InstallPrompt() {
-  const [installEvent, setInstallEvent] = useState<BeforeInstallPromptEvent | null>(null);
+  const { canInstall, installed, promptInstall } = usePwaInstall();
   const [visible, setVisible] = useState(false);
-  const [installed, setInstalled] = useState(false);
 
   useEffect(() => {
-    const standalone =
-      window.matchMedia("(display-mode: standalone)").matches ||
-      (window.navigator as Navigator & { standalone?: boolean }).standalone === true;
-    if (standalone || window.localStorage.getItem(DISMISS_KEY) === "true") return;
+    if (installed || !canInstall || window.localStorage.getItem(DISMISS_KEY) === "true") {
+      return;
+    }
 
-    const onPrompt = (event: Event) => {
-      if (window.localStorage.getItem(DISMISS_KEY) === "true") return;
-      event.preventDefault();
-      setInstallEvent(event as BeforeInstallPromptEvent);
-      window.setTimeout(() => {
-        if (window.localStorage.getItem(DISMISS_KEY) !== "true") setVisible(true);
-      }, 12000);
-    };
-    const onInstalled = () => {
-      setInstalled(true);
-      setVisible(false);
-      setInstallEvent(null);
-    };
-    window.addEventListener("beforeinstallprompt", onPrompt);
-    window.addEventListener("appinstalled", onInstalled);
-    return () => {
-      window.removeEventListener("beforeinstallprompt", onPrompt);
-      window.removeEventListener("appinstalled", onInstalled);
-    };
-  }, []);
+    const timer = window.setTimeout(() => {
+      if (window.localStorage.getItem(DISMISS_KEY) !== "true") setVisible(true);
+    }, 12000);
 
-  if (!visible || installed || !installEvent) return null;
+    return () => window.clearTimeout(timer);
+  }, [canInstall, installed]);
+
+  if (!visible || installed || !canInstall) return null;
 
   const dismiss = () => {
     setVisible(false);
-    setInstallEvent(null);
     window.localStorage.setItem(DISMISS_KEY, "true");
   };
 
@@ -62,11 +41,9 @@ export function InstallPrompt() {
       <button
         className="text-button text-button-light"
         type="button"
-        onClick={async () => {
-          await installEvent.prompt();
-          const choice = await installEvent.userChoice;
-          if (choice.outcome === "accepted") setInstalled(true);
+        onClick={() => {
           setVisible(false);
+          void promptInstall();
         }}
       >
         Install

@@ -6,6 +6,7 @@ import "./globals.css";
 import { InstallPrompt } from "@/components/install-prompt";
 import { MotionRoot } from "@/components/motion";
 import { ProfileProvider } from "@/components/profile-provider";
+import { PwaInstallProvider } from "@/components/pwa-install";
 import { ServiceWorkerRegistration } from "@/components/service-worker-registration";
 import { COMPANY_NAME, PRODUCT_NAME, PRODUCT_TITLE } from "@/lib/brand";
 import { getSiteUrl } from "@/lib/site";
@@ -70,8 +71,10 @@ export default function RootLayout({ children }: Readonly<{ children: ReactNode 
         </a>
         <ProfileProvider>
           <MotionRoot>
-            {children}
-            <InstallPrompt />
+            <PwaInstallProvider>
+              {children}
+              <InstallPrompt />
+            </PwaInstallProvider>
             <ServiceWorkerRegistration />
           </MotionRoot>
         </ProfileProvider>

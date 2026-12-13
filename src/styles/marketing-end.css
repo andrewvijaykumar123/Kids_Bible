@@ -63,6 +63,8 @@
   font-size: 0.68rem;
 }
 
+.install-cta { justify-self: start; margin-top: 1.4rem; }
+
 .install-visual {
   display: flex;
   flex-direction: column;
