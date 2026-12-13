@@ -9,6 +9,19 @@ test.describe("public and child journeys", () => {
     await expect(page.getByText("A product of Cornerstone Tech Advisory LLP")).toBeVisible();
     await expect(page.getByRole("button", { name: "Download app" })).toBeVisible();
     await expect(page.getByRole("button", { name: "Download Kids Bible" })).toBeVisible();
+    const upi = page.locator(".donation-upi");
+    await expect(upi).toHaveText("cornerstonetechllp@idfcbank");
+    await expect(upi).toBeVisible();
+    const upiMetrics = await upi.evaluate((element) => {
+      const styles = window.getComputedStyle(element);
+      return {
+        whiteSpace: styles.whiteSpace,
+        clientWidth: element.clientWidth,
+        scrollWidth: element.scrollWidth,
+      };
+    });
+    expect(upiMetrics.whiteSpace).toBe("nowrap");
+    expect(upiMetrics.scrollWidth).toBeLessThanOrEqual(upiMetrics.clientWidth + 1);
     await expect(page.locator('meta[name="publisher"]')).toHaveAttribute(
       "content",
       "Cornerstone Tech Advisory LLP",

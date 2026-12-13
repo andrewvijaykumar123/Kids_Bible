@@ -10,7 +10,7 @@ export const creation: Story = {
   art: "creation",
   accent: "mint",
   minutes: 4,
-  summary: "Genesis opens with God bringing shape, life, and delight to the world—and calling human beings good.",
+  summary: "Genesis opens with God bringing shape, life, and delight to the world and calling human beings good.",
   quiz: {
     question: "What did God say about everything he had made?",
     options: ["It was nearly finished", "It was very good", "It was too small", "It needed a new plan"],
@@ -45,7 +45,7 @@ export const creation: Story = {
         "Being made in God’s image gives every person value before they can achieve anything. It also gives us a calling: to represent God’s care in the world, to be stewards rather than owners, and to treat others with dignity.",
         "The goodness of creation does not mean the world is unbroken now; Genesis goes on to describe rupture and grief. But the first word over you is not accidental, unwanted, or disposable. It is “very good.”",
       ],
-      wonder: "Where do you find it easiest to see something of God’s goodness—and where is it harder?",
+      wonder: "Where do you find it easiest to see something of God’s goodness, and where is it harder?",
       practice: "Choose one way to care for creation this week. Also choose one way to honour the image of God in a person you find difficult.",
       prayer: "Creator God, open my eyes to wonder and make me a faithful caretaker of what you love. Amen.",
     },

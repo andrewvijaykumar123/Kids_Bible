@@ -34,7 +34,7 @@ export const forgiveness: Scenario = {
     },
     "13-15": {
       empathy: "Forgiving does not erase the impact of harm, and it does not obligate you to remain in an unsafe relationship.",
-      prompt: "What are you hoping will happen—repair, peace in yourself, or the return of trust?",
+      prompt: "What are you hoping for: repair, peace in yourself, or the return of trust?",
       practice: "Name the harm without minimising it. Take the apology/repair path only if it is safe. Bring serious or repeated harm to a trusted adult rather than carrying it alone.",
       prayer: "God, hold my anger and my grief. Lead me toward freedom without asking me to call harm good. Amen.",
     },

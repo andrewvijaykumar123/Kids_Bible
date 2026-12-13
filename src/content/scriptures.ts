@@ -110,7 +110,7 @@ export const SCRIPTURES: readonly Scripture[] = [
     meaning: {
       little: "God wants me to be fair, kind, and close to him.",
       young: "Faith is not just knowing good words. It is doing what is fair, loving mercy, and walking with God.",
-      older: "Purpose is shaped by justice, mercy, and humility—three practices that protect faith from becoming self-centred performance.",
+      older: "Purpose is shaped by justice, mercy, and humility: three practices that protect faith from becoming self-centred performance.",
     },
   },
   {

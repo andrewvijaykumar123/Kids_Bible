@@ -80,7 +80,7 @@ export function TrustSection() {
           <span className="eyebrow">Take the calm with you</span>
           <h2>A quiet place in their pocket.</h2>
           <p>
-            Install Kids Bible from the browser—no app store required. Read where Wi-Fi is thin,
+            Install Kids Bible from the browser. No app store required. Read where Wi-Fi is thin,
             with stories and opened Bible chapters available offline after a first visit.
           </p>
           <PwaInstallButton className="button button-primary install-cta" label="Download Kids Bible" />

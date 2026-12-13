@@ -63,7 +63,7 @@ export const goodShepherd: Story = {
       title: "The Costly Care of the Shepherd",
       pages: [
         "The shepherd language Jesus used in John 10 was not sentimental decoration. It carried the weight of Israel’s memory: leaders were called to shepherd God’s people, yet many had cared for themselves. Jesus draws a sharp contrast. He is not a contractor who abandons the flock when the risk becomes personal.",
-        "“I know my own, and my own know me,” he says, in a relationship compared to the mutual knowing of the Father and the Son. This is an astonishing claim—not merely that God is generally kind, but that Jesus is the place where divine knowledge and human need meet.",
+        "“I know my own, and my own know me,” he says, in a relationship compared to the mutual knowing of the Father and the Son. This is an astonishing claim: not merely that God is generally kind, but that Jesus is the place where divine knowledge and human need meet.",
         "The good shepherd gives his life, and he has authority to take it up again. Christian hope rests here: love that is active, personal, costly, and stronger than death. Psalm 23 does not deny valleys; it relocates them inside the shepherd’s care. Faith is not the absence of fear. It is learning where to take your fear.",
       ],
       wonder: "What would change in your decisions this week if you truly believed your worth was already secure in Christ?",

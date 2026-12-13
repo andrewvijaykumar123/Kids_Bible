@@ -10,7 +10,7 @@ export function AgeSection() {
       <Reveal className="section-heading centered">
         <span className="eyebrow">One faith. Five growing worlds.</span>
         <h2>
-          It speaks their language—
+          It speaks their language,
           <br />
           <em>at every age.</em>
         </h2>
@@ -45,7 +45,7 @@ export function StoriesSection() {
           <h2>Not just heard.<br /><em>Lived.</em></h2>
           <p>
             Every story moves from wonder to reflection to one brave, practical step. Art, sound,
-            and interaction serve the message—never the other way around.
+            and interaction serve the message, never the other way around.
           </p>
           <Link className="button button-cream" href="/stories">
             Enter the story library <ArrowRight size={17} aria-hidden="true" />
@@ -65,7 +65,7 @@ export function StoriesSection() {
         {[
           { icon: BookHeart, tone: "amber", title: "Rooted in the Bible", body: "Curated stories and exact Scripture references, clearly distinguished from reflection." },
           { icon: HeartHandshake, tone: "sage", title: "A safe place to wonder", body: "Guided conversations that encourage honest questions, safe boundaries, and trusted adults." },
-          { icon: Compass, tone: "sky", title: "Faith for real life", body: "Fear, friendship, forgiveness, identity—one gentle next step at a time." },
+          { icon: Compass, tone: "sky", title: "Faith for real life", body: "Fear, friendship, forgiveness, identity: one gentle next step at a time." },
         ].map(({ icon: Icon, tone, title, body }) => (
           <StaggerItem className="feature-card" key={title}>
             <span className={`feature-icon ${tone}`}><Icon /></span>

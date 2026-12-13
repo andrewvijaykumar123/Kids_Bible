@@ -178,11 +178,13 @@
 }
 
 .donation-upi {
+  max-width: 100%;
   color: #744a13;
-  font-size: 0.68rem;
+  font-size: 0.62rem;
   font-weight: 850;
-  letter-spacing: -0.015em;
-  overflow-wrap: anywhere;
+  letter-spacing: -0.02em;
+  white-space: nowrap;
+  overflow-wrap: normal;
 }
 
 .donation-details small {

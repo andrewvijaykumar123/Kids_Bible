@@ -219,7 +219,7 @@ export function StoriesView() {
         <div className="empty-state">
           <Bookmark size={28} />
           <h2>No stories here yet</h2>
-          <p>Try another word, theme, or Testament—or clear your filters to see every story.</p>
+          <p>Try another word, theme, or Testament. Or clear your filters to see every story.</p>
           <button
             type="button"
             className="button button-soft"

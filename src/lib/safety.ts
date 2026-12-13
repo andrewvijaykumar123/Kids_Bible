@@ -34,4 +34,4 @@ export function getSafetyMessage(ageId: AgeId): string {
 }
 
 export const TRUSTED_ADULT_NOTICE =
-  "The companion offers structured biblical encouragement—not therapy, emergency support, or a replacement for trusted adults and professionals.";
+  "The companion offers structured biblical encouragement, not therapy, emergency support, or a replacement for trusted adults and professionals.";

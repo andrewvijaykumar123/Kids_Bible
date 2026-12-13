@@ -28,7 +28,7 @@ export const purpose: Scenario = {
     },
     "9-12": {
       empathy: "Purpose is often discovered in ordinary faithfulness, not in one perfect career choice.",
-      prompt: "Which activities make you feel most alive—and which ones also help others?",
+      prompt: "Which activities make you feel most alive, and which ones also help others?",
       practice: "Try one small responsibility or service project. Ask a trusted adult what they notice about your gifts and strengths.",
       prayer: "God, guide my choices. Make me useful in small things and faithful in love. Amen.",
     },

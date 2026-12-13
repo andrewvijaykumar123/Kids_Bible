@@ -34,7 +34,7 @@ export const doubt: Scenario = {
     },
     "13-15": {
       empathy: "Faith can hold honest questions. You do not have to perform certainty to belong.",
-      prompt: "What has led to this question—a story you heard, pain you have seen, or something you can’t reconcile?",
+      prompt: "What has led to this question: a story you heard, pain you have seen, or something you can’t reconcile?",
       practice: "Learn from more than one wise voice. Bring your question to a trusted adult, pastor, or teacher. Distinguish what you cannot answer from what you are afraid of.",
       prayer: "God, I bring you what I do not understand. Give me humility, curiosity, and enough light for the next step. Amen.",
     },
