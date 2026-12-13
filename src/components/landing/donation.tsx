@@ -8,7 +8,7 @@ export function DonationSection() {
         <span className="eyebrow">
           <HeartHandshake size={15} aria-hidden="true" /> Support the work
         </span>
-        <h2 id="support-title">Help this app—and the next one—grow.</h2>
+        <h2 id="support-title">Help this app, and the next one, grow.</h2>
         <p>
           If you would like to support the technology behind Kids Bible, or help us build
           another Christ-centred app, you can contribute using the enclosed UPI QR code.
