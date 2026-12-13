@@ -10,6 +10,8 @@ import {
   VerseSection,
 } from "@/components/landing/trust";
 
+import { COMPANY_NAME, PRODUCT_NAME } from "@/lib/brand";
+
 export default function LandingPage() {
   return (
     <div className="marketing">
@@ -42,7 +44,7 @@ export default function LandingPage() {
           <Link href="/scripture">Scripture</Link>
           <Link href="/offline">Offline help</Link>
         </div>
-        <small>© {new Date().getFullYear()} Kids Bible. Made with care for curious hearts.</small>
+        <small>© {new Date().getFullYear()} {COMPANY_NAME}. {PRODUCT_NAME} is made with care for curious hearts.</small>
         <ProductSignature />
       </footer>
     </div>

@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { PRODUCT_NAME, PRODUCT_TAGLINE } from "@/lib/brand";
 import { cn } from "@/lib/utils";
 
 export function BrandMark({ className }: { className?: string }) {
@@ -19,11 +20,11 @@ export function BrandMark({ className }: { className?: string }) {
 
 export function Brand({ compact = false }: { compact?: boolean }) {
   return (
-    <Link className="brand" href="/" aria-label="Kids Bible home">
+    <Link className="brand" href="/" aria-label={`${PRODUCT_NAME} home`}>
       <BrandMark />
       <span className="brand-copy">
-        <strong>Kids Bible</strong>
-        {!compact && <small>With you, always</small>}
+        <strong>{PRODUCT_NAME}</strong>
+        {!compact && <small>{PRODUCT_TAGLINE}</small>}
       </span>
     </Link>
   );

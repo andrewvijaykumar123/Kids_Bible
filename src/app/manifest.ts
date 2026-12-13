@@ -1,11 +1,12 @@
 import type { MetadataRoute } from "next";
+import { COMPANY_NAME, PRODUCT_NAME, PRODUCT_TAGLINE } from "@/lib/brand";
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: "Kids Bible — With you, always",
-    short_name: "Kids Bible",
+    name: `${PRODUCT_NAME} — ${PRODUCT_TAGLINE}`,
+    short_name: PRODUCT_NAME,
     description:
-      "Read the complete 66-book Bible with age-shaped helps, stories, honest life questions, and Scripture for ages 3–18.",
+      `Read the complete 66-book Bible with age-shaped helps, stories, honest life questions, and Scripture for ages 3–18. ${PRODUCT_NAME} is a product of ${COMPANY_NAME}.`,
     start_url: "/home",
     scope: "/",
     display: "standalone",

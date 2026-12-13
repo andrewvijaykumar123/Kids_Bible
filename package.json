@@ -2,7 +2,8 @@
   "name": "kids-bible",
   "version": "0.1.0",
   "private": true,
-  "description": "An age-adaptive, Christ-centred Bible companion for children and teens.",
+  "description": "Kids Bible, a product of Cornerstone Tech Advisory LLP: an age-adaptive, Christ-centred Bible companion for children and teens.",
+  "author": "Cornerstone Tech Advisory LLP",
   "scripts": {
     "dev": "next dev",
     "build": "next build",

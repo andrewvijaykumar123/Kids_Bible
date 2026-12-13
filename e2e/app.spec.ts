@@ -6,6 +6,11 @@ test.describe("public and child journeys", () => {
   test("landing page renders without overflow", async ({ page }) => {
     await page.goto("/");
     await expect(page.getByRole("heading", { level: 1 })).toContainText("Big questions");
+    await expect(page.getByText("A product of Cornerstone Tech Advisory LLP")).toBeVisible();
+    await expect(page.locator('meta[name="publisher"]')).toHaveAttribute(
+      "content",
+      "Cornerstone Tech Advisory LLP",
+    );
     await expectNoHorizontalOverflow(page);
   });
 

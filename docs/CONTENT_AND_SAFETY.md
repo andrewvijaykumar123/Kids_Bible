@@ -1,5 +1,7 @@
 # Content and safeguarding policy
 
+**Kids Bible is a product of Cornerstone Tech Advisory LLP.**
+
 ## Non-negotiable principle
 
 The app points children toward Jesus. It must never present an AI persona as Jesus, imply new divine revelation, or replace parents, pastors, safeguarding professionals, or emergency services.

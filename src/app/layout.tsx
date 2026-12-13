@@ -7,6 +7,7 @@ import { InstallPrompt } from "@/components/install-prompt";
 import { MotionRoot } from "@/components/motion";
 import { ProfileProvider } from "@/components/profile-provider";
 import { ServiceWorkerRegistration } from "@/components/service-worker-registration";
+import { COMPANY_NAME, PRODUCT_NAME, PRODUCT_TITLE } from "@/lib/brand";
 import { getSiteUrl } from "@/lib/site";
 
 const siteUrl = getSiteUrl();
@@ -14,15 +15,19 @@ const siteUrl = getSiteUrl();
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
   title: {
-    default: "Kids Bible — With you, always",
-    template: "%s · Kids Bible",
+    default: PRODUCT_TITLE,
+    template: `%s · ${PRODUCT_NAME}`,
   },
   description:
     "An age-adaptive Bible companion for ages 3–18: the complete Bible, beautiful stories, honest questions, and a next step grounded in Scripture.",
-  applicationName: "Kids Bible",
-  authors: [{ name: "Cornerstone Tech" }],
-  creator: "Cornerstone Tech",
-  publisher: "Cornerstone Tech",
+  applicationName: PRODUCT_NAME,
+  authors: [{ name: COMPANY_NAME }],
+  creator: COMPANY_NAME,
+  publisher: COMPANY_NAME,
+  other: {
+    owner: COMPANY_NAME,
+    "product-owner": COMPANY_NAME,
+  },
   manifest: "/manifest.webmanifest",
   formatDetection: { telephone: false, address: false, email: false },
   icons: {
@@ -35,14 +40,14 @@ export const metadata: Metadata = {
   appleWebApp: {
     capable: true,
     statusBarStyle: "default",
-    title: "Kids Bible",
+    title: PRODUCT_NAME,
   },
   openGraph: {
-    title: "Kids Bible — With you, always",
+    title: PRODUCT_TITLE,
     description:
       "The complete Bible, stories, real-life questions, and biblical hope for every age from 3 to 18.",
     type: "website",
-    siteName: "Kids Bible",
+    siteName: PRODUCT_NAME,
   },
 };
 

@@ -2,6 +2,8 @@
 
 **With you, always.**
 
+**Kids Bible is a product of Cornerstone Tech Advisory LLP.**
+
 [Live application](https://kids-bible-eight.vercel.app) · [Quality gate](https://github.com/andrewvijaykumar123/Kids_Bible/actions/workflows/quality.yml)
 
 An age-adaptive, Christ-centred Bible companion for young people aged 3–18. The app combines illustrated Scripture stories, speech narration, reflective activities, age-shaped real-life guidance, a parent space, and installable offline support.
