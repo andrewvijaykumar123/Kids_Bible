@@ -73,14 +73,22 @@ describe("calendar personalization", () => {
     expect(decemberLast.date).toBe("2028-12-31");
   });
 
-  it("maps every catalog entry to a complete story", () => {
+  it("schedules five different stories per day and a unique year per age", () => {
     expect(CORE_STORY_CATALOG).toHaveLength(365);
     expect(STORY_CATALOG).toHaveLength(366);
-    for (const entry of STORY_CATALOG) {
-      const date = entry.leapDay
-        ? new Date(2028, 1, 29, 12)
-        : new Date(2027, 0, entry.day, 12);
-      expect(buildDailyPlan("6-8", [], date).story.slug).toBe(entry.slug);
+    const perAge = new Map(AGE_IDS.map((age) => [age, new Set<string>()]));
+    const coreSlugs = new Set(CORE_STORY_CATALOG.map((entry) => entry.slug));
+
+    for (let day = 1; day <= 365; day += 1) {
+      const date = new Date(2027, 0, day, 12);
+      const slugs = AGE_IDS.map((age) => buildDailyPlan(age, [], date).story.slug);
+      expect(new Set(slugs).size, `day ${day}`).toBe(AGE_IDS.length);
+      for (const slug of slugs) expect(coreSlugs.has(slug), `day ${day}: ${slug}`).toBe(true);
+      AGE_IDS.forEach((age, index) => perAge.get(age)?.add(slugs[index]));
+    }
+
+    for (const age of AGE_IDS) {
+      expect(perAge.get(age)?.size, age).toBe(365);
     }
   });
 

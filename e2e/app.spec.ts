@@ -25,10 +25,13 @@ test.describe("public and child journeys", () => {
     await seedProfile(page, { ageId: "3-5", nickname: "Sam" });
     await page.goto("/home");
     await expect(page.getByText("3–5 telling")).toBeVisible();
+    const youngestTitle = await page.locator(".today-story-overlay h2").innerText();
     const youngestPreview = await page.locator(".today-story-overlay p").innerText();
     await replaceProfile(page, { ageId: "16-18", nickname: "Sam" });
     await expect(page.getByText("16–18 telling")).toBeVisible();
+    const oldestTitle = await page.locator(".today-story-overlay h2").innerText();
     const oldestPreview = await page.locator(".today-story-overlay p").innerText();
+    expect(oldestTitle).not.toBe(youngestTitle);
     expect(oldestPreview).not.toBe(youngestPreview);
   });
 
@@ -54,6 +57,8 @@ test.describe("public and child journeys", () => {
     await page.getByRole("button", { name: "Saved" }).click();
     await page.getByPlaceholder("Search a story or feeling…").fill("shepherd");
     await expect(page.getByRole("heading", { name: /Shepherd/i })).toBeVisible();
+    await expect(page.getByLabel("Theme")).toBeVisible();
+    await expect(page.locator(".story-card h3").first()).toBeVisible();
     await expectNoHorizontalOverflow(page);
   });
 

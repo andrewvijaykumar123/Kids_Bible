@@ -120,7 +120,7 @@ export function buildDailyPlan(
   _completedStories: readonly string[] = [],
   date = new Date(),
 ): DailyPlan {
-  const scheduled = getScheduledStory(date);
+  const scheduled = getScheduledStory(date, ageId);
   void _completedStories;
   const story = getStory(scheduled.entry.slug);
   if (!story) {

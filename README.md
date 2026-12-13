@@ -12,7 +12,7 @@ This repository contains a deployable MVP.
 
 - Five distinct age paths: 3–5, 6–8, 9–12, 13–15, and 16–18
 - Local-first onboarding with optional nickname and grown-up acknowledgement
-- A deterministic 365-day story calendar with a leap-day bonus and five age-shaped tellings for every story
+- A deterministic 365-day story calendar with a leap-day bonus, a different underlying story for every age on the same date, and five age-shaped tellings for every story
 - Personalised “Today” experience with the scheduled daily story, promise, life topic, and practice
 - Complete 66-book Bible reader: 1,189 chapters, using the public-domain World English Bible for ages 13–18 and a simpler public-domain (US) Bible in Basic English reading for ages 3–12, with chapter navigation, read-aloud, bookmarks, plain-language glossary, book context, and a caregiver co-reading mode
 - Cloudflare Workers AI study helpers for Bible passages, contextual word meanings, story wonder questions, and an age-appropriate guided follow-up

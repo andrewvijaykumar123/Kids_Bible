@@ -98,9 +98,10 @@ This is implemented for every companion follow-up: crisis language returns befor
 - The core annual calendar contains exactly 365 distinct stories, ordered from Genesis through Revelation.
 - February 29 receives a separate day-366 bonus story. December 31 remains day 365 in every year.
 - Each story has five age-shaped tellings. The 3–5 and 6–8 versions require caregiver co-reading; older versions add context, honest questions, and more independent application.
-- The story is selected from the reader's local date. Completing, saving, or replaying another story cannot change which story is scheduled for that date.
+- Age paths use staggered calendar offsets: every date schedules five different underlying stories, while each age path still receives all 365 core stories exactly once in a non-leap year.
+- The story is selected from the reader's local date and age path. Completing, saving, or replaying another story cannot change which story is scheduled for that date.
 - Every story includes a Scripture reference, reflection, prayer, practical response, and age-appropriate comprehension check.
-- Automated tests enforce unique slugs and summaries, complete five-age coverage, 365 date mappings, leap-day behavior, and distinct age tellings.
+- Automated tests enforce unique slugs and summaries, complete five-age coverage, five different scheduled stories per date, 365 unique stories per age path, leap-day behavior, and distinct age tellings.
 - Structured seed records provide the story facts and application. The app renders the five age-shaped tellings deterministically, so the experience remains free, offline-capable, and stable.
 - Automated completeness is **not** editorial approval. The entire 366-story calendar remains subject to the named theological, child-development, and safeguarding workflow above before public launch.
 - New calendar entries must be added through the source-controlled seed files and must pass the full quality gate. A missing day or age variant blocks the build.

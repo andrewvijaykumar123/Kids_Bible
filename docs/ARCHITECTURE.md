@@ -51,8 +51,8 @@ Motion never delays safeguarding guidance or blocks reading. Narrative scenes st
 All content is typed in `src/content/types.ts`:
 
 - Each story requires a variant for every age band.
-- A lightweight catalog maps days 1–365 to distinct stories, plus day 366 as a leap-day bonus. Full variants are built only when a story route or the daily plan requests one.
-- The scheduled story is selected from the reader's local calendar date. Completion history never replaces the scheduled story.
+- A lightweight catalog maps days 1–365 to distinct stories, plus day 366 as a leap-day bonus. Age paths use staggered catalog offsets, so the same date gives every age a different underlying story while each age still receives all 365 core stories exactly once per year. Full variants are built only when a story route or the daily plan requests one.
+- The scheduled story is selected from the reader's local calendar date and age path. Completion history never replaces the scheduled story.
 - Each life topic requires an age-specific draft response for every age band.
 - Each Scripture passage requires explanations for the three reading tiers.
 - The complete Bible metadata requires all 66 books, matching chapter counts, an introduction and older-reader context, and optional content notes.

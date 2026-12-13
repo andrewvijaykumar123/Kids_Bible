@@ -7,7 +7,7 @@ import { GET as today } from "@/app/api/today/route";
 describe("API contracts", () => {
   it("returns deterministic age-specific plans and validates input", async () => {
     const ok = await today(
-      new Request("http://localhost/api/today?age=9-12&date=2028-02-29"),
+      new Request("http://localhost/api/today?age=16-18&date=2028-02-29"),
     );
     expect(ok.status).toBe(200);
     expect(ok.headers.get("cache-control")).toContain("no-store");

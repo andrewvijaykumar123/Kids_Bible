@@ -118,62 +118,64 @@ export function StoriesView() {
       )}
 
       <section className="library-controls" aria-label="Filter stories">
-        <label className="search-box">
-          <Search size={18} aria-hidden="true" />
-          <span className="sr-only">Search stories</span>
-          <input
-            type="search"
-            placeholder="Search a story or feeling…"
-            value={query}
-            onChange={(event) => {
-              setQuery(event.target.value);
-              setPage(0);
-            }}
-          />
-        </label>
-        <div className="filter-chips" role="group" aria-label="Story theme">
-          {themes.map((item) => (
+        <div className="library-controls-top">
+          <label className="search-box">
+            <Search size={18} aria-hidden="true" />
+            <span className="sr-only">Search stories</span>
+            <input
+              type="search"
+              placeholder="Search a story or feeling…"
+              value={query}
+              onChange={(event) => {
+                setQuery(event.target.value);
+                setPage(0);
+              }}
+            />
+          </label>
+          <div className="library-quick-filters">
+            <label className="library-select">
+              <span>Theme</span>
+              <select
+                aria-label="Theme"
+                value={theme}
+                onChange={(event) => {
+                  setTheme(event.target.value);
+                  setPage(0);
+                }}
+              >
+                {themes.map((item) => (
+                  <option value={item} key={item}>{item}</option>
+                ))}
+              </select>
+            </label>
+            <label className="library-select">
+              <span>Testament</span>
+              <select
+                aria-label="Testament"
+                value={testament}
+                onChange={(event) => {
+                  setTestament(event.target.value as (typeof TESTAMENTS)[number]);
+                  setPage(0);
+                }}
+              >
+                {TESTAMENTS.map((item) => (
+                  <option value={item} key={item}>{item}</option>
+                ))}
+              </select>
+            </label>
             <button
-              key={item}
               type="button"
-              className={cn("filter-chip", theme === item && "is-active")}
-              aria-pressed={theme === item}
+              className={cn("save-filter", savedOnly && "is-active")}
+              aria-pressed={savedOnly}
               onClick={() => {
-                setTheme(item);
+                setSavedOnly((value) => !value);
                 setPage(0);
               }}
             >
-              {item}
+              <Bookmark size={16} fill={savedOnly ? "currentColor" : "none"} /> Saved
             </button>
-          ))}
+          </div>
         </div>
-        <div className="filter-chips testament-filter" role="group" aria-label="Testament">
-          {TESTAMENTS.map((item) => (
-            <button
-              key={item}
-              type="button"
-              className={cn("filter-chip", testament === item && "is-active")}
-              aria-pressed={testament === item}
-              onClick={() => {
-                setTestament(item);
-                setPage(0);
-              }}
-            >
-              {item}
-            </button>
-          ))}
-        </div>
-        <button
-          type="button"
-          className={cn("save-filter", savedOnly && "is-active")}
-          aria-pressed={savedOnly}
-          onClick={() => {
-            setSavedOnly((value) => !value);
-            setPage(0);
-          }}
-        >
-          <Bookmark size={16} fill={savedOnly ? "currentColor" : "none"} /> Saved
-        </button>
       </section>
 
       {visibleStories.length > 0 ? (
