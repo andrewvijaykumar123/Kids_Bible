@@ -103,6 +103,21 @@
 }
 
 .save-filter.is-active { color: var(--ink); background: var(--gold-soft); }
+.testament-filter { padding-left: 0.45rem; border-left: 1px solid var(--line); }
+
+.story-pagination {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1rem;
+  margin-top: 1.5rem;
+  padding: 0.75rem;
+  border-top: 1px solid var(--line);
+}
+
+.story-pagination > span { color: var(--ink-soft); font-size: 0.72rem; font-weight: 750; }
+.story-pagination .button { min-height: 44px; }
+.story-pagination .button:disabled { cursor: not-allowed; opacity: 0.45; }
 
 .story-grid {
   display: grid;
@@ -159,6 +174,9 @@
   .library-stat { width: 100%; }
   .library-controls, .scripture-controls { align-items: stretch; flex-direction: column; }
   .search-box { min-width: 0; border-right: 0; border-bottom: 1px solid var(--line); }
+  .testament-filter { padding-left: 0; border-left: 0; }
+  .story-pagination { flex-wrap: wrap; justify-content: space-between; }
+  .story-pagination > span { order: -1; width: 100%; text-align: center; }
   .save-filter { margin-left: 0; align-self: flex-start; }
   .story-grid { grid-template-columns: 1fr; }
 }

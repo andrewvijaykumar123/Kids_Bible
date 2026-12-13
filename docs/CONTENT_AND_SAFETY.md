@@ -93,6 +93,18 @@ The classifier in `src/lib/safety.ts` recognises self-harm, abuse, and immediate
 
 This is implemented for every companion follow-up: crisis language returns before any Workers AI call. Country-specific crisis resources still require a safeguarding owner.
 
+## Story calendar rules
+
+- The core annual calendar contains exactly 365 distinct stories, ordered from Genesis through Revelation.
+- February 29 receives a separate day-366 bonus story. December 31 remains day 365 in every year.
+- Each story has five age-shaped tellings. The 3–5 and 6–8 versions require caregiver co-reading; older versions add context, honest questions, and more independent application.
+- The story is selected from the reader's local date. Completing, saving, or replaying another story cannot change which story is scheduled for that date.
+- Every story includes a Scripture reference, reflection, prayer, practical response, and age-appropriate comprehension check.
+- Automated tests enforce unique slugs and summaries, complete five-age coverage, 365 date mappings, leap-day behavior, and distinct age tellings.
+- Structured seed records provide the story facts and application. The app renders the five age-shaped tellings deterministically, so the experience remains free, offline-capable, and stable.
+- Automated completeness is **not** editorial approval. The entire 366-story calendar remains subject to the named theological, child-development, and safeguarding workflow above before public launch.
+- New calendar entries must be added through the source-controlled seed files and must pass the full quality gate. A missing day or age variant blocks the build.
+
 ## Translation and cultural scope
 
 The first release is English-only. Launching additional languages requires native-language theological review, local idiom checks, font support, and culturally appropriate illustration review—not machine translation alone.

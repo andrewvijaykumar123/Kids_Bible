@@ -9,16 +9,18 @@ import { useProfile } from "@/components/profile-provider";
 import { RhythmSection } from "@/components/today-rhythm";
 import { getAgeBand } from "@/content/ages";
 import { SCRIPTURE_TRANSLATION } from "@/content/scriptures";
-import { STORIES } from "@/content/stories";
+import { CORE_STORY_DAYS } from "@/content/stories/catalog";
 import { buildDailyPlan, type DailyPlan } from "@/lib/daily";
-import { clamp } from "@/lib/utils";
+import { clamp, dayKey } from "@/lib/utils";
+
 
 export function TodayView() {
   const { profile, ready } = useProfile();
   const [remotePlan, setRemotePlan] = useState<{ key: string; plan: DailyPlan } | null>(null);
-  const planKey = profile ? `${profile.ageId}:${profile.completedStories.join(",")}` : "";
+  const today = useMemo(() => dayKey(), []);
+  const planKey = profile ? `${today}:${profile.ageId}` : "";
   const localPlan = useMemo(
-    () => (profile ? buildDailyPlan(profile.ageId, profile.completedStories) : null),
+    () => (profile ? buildDailyPlan(profile.ageId, [], new Date()) : null),
     [profile],
   );
   const plan = remotePlan?.key === planKey ? remotePlan.plan : localPlan;
@@ -41,9 +43,9 @@ export function TodayView() {
     const controller = new AbortController();
     const params = new URLSearchParams({
       age: profile.ageId,
-      completed: profile.completedStories.join(","),
+      date: today,
     });
-    const key = `${profile.ageId}:${profile.completedStories.join(",")}`;
+    const key = `${today}:${profile.ageId}`;
     fetch(`/api/today?${params.toString()}`, { signal: controller.signal })
       .then((response) => (response.ok ? response.json() : null))
       .then((remote: DailyPlan | null) => {
@@ -53,7 +55,7 @@ export function TodayView() {
         // The local plan keeps Today usable offline.
       });
     return () => controller.abort();
-  }, [profile]);
+  }, [profile, today]);
 
   if (!ready || !profile || !plan) {
     return (
@@ -66,7 +68,7 @@ export function TodayView() {
   const { greeting, dateLabel } = nowInfo;
   const age = getAgeBand(profile.ageId);
   const progress = clamp(
-    Math.round((profile.completedStories.length / STORIES.length) * 100),
+    Math.round((profile.completedStories.length / CORE_STORY_DAYS) * 100),
     0,
     100,
   );
@@ -76,7 +78,7 @@ export function TodayView() {
     <div className="today-page">
       <section className="today-heading">
         <div>
-          <span className="eyebrow"><Sparkles size={14} /> {dateLabel}</span>
+          <span className="eyebrow"><Sparkles size={14} /> {dateLabel} · Day {plan.day} of {plan.totalDays}{plan.leapDay ? " · Leap-day bonus" : ""}</span>
           <h1>{greeting}{profile.nickname ? `, ${profile.nickname}` : ""}.</h1>
           <p>Here is a small place to breathe, wonder, and walk with Jesus today.</p>
         </div>
@@ -84,13 +86,13 @@ export function TodayView() {
           <ProgressRing value={progress} />
           <div>
             <small>Your journey</small>
-            <strong>{profile.completedStories.length} of {STORIES.length} stories</strong>
+            <strong>{profile.completedStories.length} of {CORE_STORY_DAYS} stories</strong>
             <span>{profile.moments} meaningful moment{profile.moments === 1 ? "" : "s"}</span>
           </div>
         </div>
       </section>
 
-      {profile.completedStories.length === STORIES.length && (
+      {profile.completedStories.length >= CORE_STORY_DAYS && (
         <div className="celebration-strip">
           <Sparkles size={18} />
           You have explored every story. Revisit one, or follow today’s life question.

@@ -1,12 +1,14 @@
 import { describe, expect, it } from "vitest";
 import { AGE_IDS } from "@/content/ages";
+import { CORE_STORY_CATALOG, STORY_CATALOG } from "@/content/stories/catalog";
 import { buildCompanionReply } from "@/lib/companion";
 import { buildDailyPlan } from "@/lib/daily";
+import { dayKey } from "@/lib/utils";
 
-const fixedDay = new Date("2026-12-12T08:00:00.000Z");
+const fixedDay = new Date(2026, 11, 12, 8);
 
-describe("dynamic personalization", () => {
-  it("builds a deterministic daily plan", () => {
+describe("calendar personalization", () => {
+  it("builds a deterministic daily plan from the local date", () => {
     const first = buildDailyPlan("9-12", [], fixedDay);
     const second = buildDailyPlan("9-12", [], fixedDay);
     expect(first).toEqual(second);
@@ -14,17 +16,59 @@ describe("dynamic personalization", () => {
     expect(first.variant.title).toBeTruthy();
     expect(first.scripture.reference).toBeTruthy();
     expect(first.scenario.id).toBeTruthy();
+    expect(first.date).toBe("2026-12-12");
   });
 
-  it("changes language for each age path", () => {
-    const responses = AGE_IDS.map((age) => buildDailyPlan(age, [], fixedDay).variant.title);
-    expect(new Set(responses).size).toBeGreaterThan(3);
+  it("changes the actual story language for each age path", () => {
+    const responses = AGE_IDS.map((age) =>
+      buildDailyPlan(age, [], fixedDay).variant.pages.join(" "),
+    );
+    expect(new Set(responses).size).toBe(AGE_IDS.length);
   });
 
-  it("prioritises an unread story when one remains", () => {
-    const allButLast = ["the-good-shepherd", "david-and-the-giant", "jesus-calms-the-storm", "the-good-neighbour", "the-first-easter"];
-    const plan = buildDailyPlan("9-12", allButLast, fixedDay);
-    expect(plan.story.slug).toBe("the-world-god-made");
+  it("never lets completion history replace today's scheduled story", () => {
+    const scheduled = buildDailyPlan("9-12", [], fixedDay);
+    const completed = ["the-world-god-made", "david-and-goliath", scheduled.story.slug];
+    const afterCompletion = buildDailyPlan("9-12", completed, fixedDay);
+    expect(afterCompletion.story.slug).toBe(scheduled.story.slug);
+  });
+
+  it("provides 365 different scheduled stories in a normal year", () => {
+    const slugs = new Set<string>();
+    for (let offset = 0; offset < 365; offset += 1) {
+      const date = new Date(2027, 0, 1 + offset, 12);
+      const plan = buildDailyPlan("9-12", [], date);
+      expect(plan.date).toBe(dayKey(date));
+      expect(plan.day).toBe(offset + 1);
+      expect(plan.leapDay).toBe(false);
+      expect(plan.totalDays).toBe(365);
+      slugs.add(plan.story.slug);
+    }
+    expect(slugs.size).toBe(365);
+  });
+
+  it("adds a distinct leap-day bonus without shifting the rest of the year", () => {
+    const leap = buildDailyPlan("16-18", [], new Date(2028, 1, 29, 12));
+    const marchFirst = buildDailyPlan("16-18", [], new Date(2028, 2, 1, 12));
+    const decemberLast = buildDailyPlan("16-18", [], new Date(2028, 11, 31, 12));
+    expect(leap.leapDay).toBe(true);
+    expect(leap.day).toBe(366);
+    expect(leap.story.slug).toBe("this-is-the-day");
+    expect(marchFirst.leapDay).toBe(false);
+    expect(marchFirst.day).toBe(61);
+    expect(decemberLast.day).toBe(365);
+    expect(decemberLast.date).toBe("2028-12-31");
+  });
+
+  it("maps every catalog entry to a complete story", () => {
+    expect(CORE_STORY_CATALOG).toHaveLength(365);
+    expect(STORY_CATALOG).toHaveLength(366);
+    for (const entry of STORY_CATALOG) {
+      const date = entry.leapDay
+        ? new Date(2028, 1, 29, 12)
+        : new Date(2027, 0, entry.day, 12);
+      expect(buildDailyPlan("6-8", [], date).story.slug).toBe(entry.slug);
+    }
   });
 
   it("returns an age-shaped companion reply for every topic and age", () => {

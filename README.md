@@ -12,8 +12,8 @@ This repository contains a deployable MVP.
 
 - Five distinct age paths: 3–5, 6–8, 9–12, 13–15, and 16–18
 - Local-first onboarding with optional nickname and grown-up acknowledgement
-- Personalised “Today” experience with a daily story, promise, life topic, and practice
-- Six interactive Bible stories with age-specific language for every age band
+- A deterministic 365-day story calendar with a leap-day bonus and five age-shaped tellings for every story
+- Personalised “Today” experience with the scheduled daily story, promise, life topic, and practice
 - Complete 66-book Bible reader: 1,189 chapters, using the public-domain World English Bible for ages 13–18 and a simpler public-domain (US) Bible in Basic English reading for ages 3–12, with chapter navigation, read-aloud, bookmarks, plain-language glossary, book context, and a caregiver co-reading mode
 - Cloudflare Workers AI study helpers for Bible passages, contextual word meanings, story wonder questions, and an age-appropriate guided follow-up
 - Token-aware AI architecture with KV response caching, per-device/IP and global daily quota controls, reviewable citations, deterministic crisis bypass, and curated fallbacks
@@ -68,8 +68,8 @@ npm start
 | `/` | Static | Public product experience |
 | `/welcome` | Dynamic | Two-step age onboarding |
 | `/home` | Static shell + client profile | Personalised daily experience via `/api/today` |
-| `/stories` | Static shell | Age-filtered story library |
-| `/stories/[slug]` | Pre-generated | Six static story routes with interactive client journey |
+| `/stories` | Static shell | Paginated 365-day story library with theme, Testament, search, and saved filters |
+| `/stories/[slug]` | Pre-generated | 366 static story routes with age-specific reading, narration, prayer, and quiz journeys |
 | `/bible` | Static shell | Complete 66-book bookshelf with search, Testament filters, and saved places |
 | `/bible/[book]` | Pre-generated shell + on-demand text | Chapter reader with read-aloud, glossary, bookmarks, and caregiver mode |
 | `/bible-simple/[book]/[chapter]` | Dynamic data route | Cached BBE chapter for ages 3–12, with WEB fallback |
@@ -121,6 +121,7 @@ This is a functional, validated pilot foundation. The following require named hu
 - Evaluation of AI safety, citation validity, denominational neutrality, and age suitability before scaling beyond the current pilot
 - A licensed child-level translation (for example EasyEnglish or NIrV) if a true children’s translation, rather than BBE’s simplified English, is required
 - Expanded human-reviewed story and life-topic libraries
+- Named theological, child-development, and safeguarding review of the complete 365-day story calendar
 - Parent accounts, encrypted cloud sync, and multi-device recovery
 - Local crisis-resource numbers by country
 - Professional penetration testing, child-safety audit, legal review, and app-store packaging

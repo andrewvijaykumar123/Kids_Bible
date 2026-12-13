@@ -68,8 +68,8 @@ export function parseProfile(value: unknown): Profile | null {
     nickname: typeof candidate.nickname === "string" ? candidate.nickname.slice(0, 24) : "",
     onboardedAt:
       typeof candidate.onboardedAt === "string" ? candidate.onboardedAt : new Date().toISOString(),
-    completedStories: stringArray(candidate.completedStories).slice(0, 100),
-    savedStories: stringArray(candidate.savedStories).slice(0, 100),
+    completedStories: stringArray(candidate.completedStories).slice(0, 400),
+    savedStories: stringArray(candidate.savedStories).slice(0, 400),
     completedScenarios: stringArray(candidate.completedScenarios).slice(0, 100),
     moments:
       typeof candidate.moments === "number" && Number.isFinite(candidate.moments)

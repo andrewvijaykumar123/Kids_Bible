@@ -4,17 +4,37 @@ import { goodNeighbour } from "./good-neighbour";
 import { goodShepherd } from "./good-shepherd";
 import { storm } from "./jesus-calms-storm";
 import { easter } from "./the-first-easter";
+import { buildGeneratedStory } from "./generated";
+import { ALL_STORY_SEEDS } from "./seed-data";
 import type { Story } from "../types";
 
-export const STORIES: readonly Story[] = [
+const HANDWRITTEN_STORIES: readonly Story[] = [
+  creation,
   goodShepherd,
   davidAndGoliath,
   storm,
   goodNeighbour,
   easter,
-  creation,
 ];
 
+const HANDWRITTEN_BY_SLUG = new Map(
+  HANDWRITTEN_STORIES.map((story) => [story.slug, story]),
+);
+
+const GENERATED_BY_SLUG = new Map(
+  ALL_STORY_SEEDS.map((seed) => {
+    const handwritten = HANDWRITTEN_BY_SLUG.get(seed.slug);
+    return [
+      seed.slug,
+      handwritten ?? buildGeneratedStory(seed, ALL_STORY_SEEDS),
+    ] as const;
+  }),
+);
+
+export const STORIES: readonly Story[] = ALL_STORY_SEEDS.map(
+  (seed) => GENERATED_BY_SLUG.get(seed.slug)!,
+);
+
 export function getStory(slug: string): Story | undefined {
-  return STORIES.find((story) => story.slug === slug);
+  return GENERATED_BY_SLUG.get(slug);
 }

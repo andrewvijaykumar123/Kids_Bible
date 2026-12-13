@@ -93,7 +93,7 @@ export function ProfileProvider({ children }: { children: ReactNode }) {
           if (current.completedStories.includes(slug)) return current;
           return {
             ...current,
-            completedStories: [...current.completedStories, slug],
+            completedStories: [...current.completedStories, slug].slice(-400),
             moments: current.moments + 1,
           };
         }),
@@ -102,7 +102,7 @@ export function ProfileProvider({ children }: { children: ReactNode }) {
           ...current,
           savedStories: current.savedStories.includes(slug)
             ? current.savedStories.filter((item) => item !== slug)
-            : [...current.savedStories, slug],
+            : [...current.savedStories, slug].slice(-400),
         })),
       completeScenario: (id) =>
         commit((current) => {

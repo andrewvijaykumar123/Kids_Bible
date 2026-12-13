@@ -5,7 +5,7 @@
 The app is a Next.js App Router application deployed on Vercel. It is **not** a static export.
 
 - `/` and `/offline` are statically rendered.
-- `/stories/[slug]` uses `generateStaticParams` for the six structured stories and rejects unknown slugs.
+- `/stories/[slug]` uses `generateStaticParams` for the 366 structured story routes and rejects unknown slugs.
 - `/bible/[book]` is pre-generated for all 66 books; chapter text is fetched on demand from `/bible-data/<book>.json` and cached by the service worker. Ages 3–12 also fetch a cached BBE chapter from `/bible-simple/[book]/[chapter]`.
 - `/welcome` and `/companion` use server rendering to resolve search parameters.
 - `/home`, `/stories`, `/bible`, `/scripture`, and `/parent` are pre-rendered application shells whose local profile is hydrated on the client.
@@ -45,6 +45,8 @@ The persisted object is versioned and validated by `parseProfile`. Unknown field
 All content is typed in `src/content/types.ts`:
 
 - Each story requires a variant for every age band.
+- A lightweight catalog maps days 1–365 to distinct stories, plus day 366 as a leap-day bonus. Full variants are built only when a story route or the daily plan requests one.
+- The scheduled story is selected from the reader's local calendar date. Completion history never replaces the scheduled story.
 - Each life topic requires an age-specific draft response for every age band.
 - Each Scripture passage requires explanations for the three reading tiers.
 - The complete Bible metadata requires all 66 books, matching chapter counts, an introduction and older-reader context, and optional content notes.
@@ -95,7 +97,7 @@ See [AI.md](AI.md) for model selection, quota math, deployment, rotation, and pr
 - Deletes caches from older version prefixes during activation.
 - Requests immediate activation through a controlled `SKIP_WAITING` message.
 
-The cache version (`kids-bible-v7`) must be incremented when the cache contract or bundled Bible data changes. The service worker is served with `no-store` so clients can discover updates promptly.
+The cache version (`kids-bible-v8`) must be incremented when the cache contract or bundled Bible data changes. The service worker is served with `no-store` so clients can discover updates promptly.
 
 ## Security
 

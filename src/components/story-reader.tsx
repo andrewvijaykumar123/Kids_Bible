@@ -106,7 +106,7 @@ export function StoryReader({ story }: { story: Story }) {
                 <h1>{variant.title}</h1>
                 <p className="reader-scripture">{story.scripture} · WEB</p>
               </div>
-              <span className="reader-time"><Clock3 size={15} /> {story.minutes} min</span>
+              <span className="reader-time"><Clock3 size={15} /> {variant.minutes ?? story.minutes} min</span>
             </div>
 
             <div className="reader-text" key={page}>

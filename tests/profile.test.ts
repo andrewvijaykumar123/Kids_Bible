@@ -45,6 +45,16 @@ describe("local profile validation", () => {
     expect(invalid?.bibleBookmarks).toEqual(["revelation:22"]);
   });
 
+  it("keeps a full year of story progress without truncating at 100", () => {
+    const profile = makeProfile("13-15", "Ada");
+    profile.completedStories = Array.from({ length: 365 }, (_, index) => `story-${index + 1}`);
+    profile.savedStories = profile.completedStories.slice(0, 200);
+    const parsed = parseProfile(JSON.parse(JSON.stringify(profile)));
+    expect(parsed?.completedStories).toHaveLength(365);
+    expect(parsed?.savedStories).toHaveLength(200);
+    expect(parsed?.completedStories.at(-1)).toBe("story-365");
+  });
+
   it("clamps untrusted persisted values", () => {
     const profile = parseProfile({
       version: 1,

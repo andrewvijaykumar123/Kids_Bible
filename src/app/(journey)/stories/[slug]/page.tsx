@@ -1,12 +1,13 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { StoryReader } from "@/components/story-reader";
-import { STORIES, getStory } from "@/content/stories";
+import { getStory } from "@/content/stories";
+import { STORY_CATALOG, getCatalogStory } from "@/content/stories/catalog";
 
 export const dynamicParams = false;
 
 export function generateStaticParams() {
-  return STORIES.map((story) => ({ slug: story.slug }));
+  return STORY_CATALOG.map((story) => ({ slug: story.slug }));
 }
 
 export async function generateMetadata({
@@ -15,7 +16,7 @@ export async function generateMetadata({
   params: Promise<{ slug: string }>;
 }): Promise<Metadata> {
   const { slug } = await params;
-  const story = getStory(slug);
+  const story = getCatalogStory(slug);
   if (!story) return {};
   return {
     title: story.title,

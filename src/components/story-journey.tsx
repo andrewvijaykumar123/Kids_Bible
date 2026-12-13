@@ -18,8 +18,9 @@ export function StoryJourney({
   const { profile, completeStory } = useProfile();
   const [step, setStep] = useState<"reflect" | "quiz" | "done">("reflect");
   const [selected, setSelected] = useState<number | null>(null);
+  const quiz = variant.quiz ?? story.quiz;
   const answered = selected !== null;
-  const correct = selected === story.quiz.answer;
+  const correct = selected === quiz.answer;
 
   const finish = () => {
     completeStory(story.slug);
@@ -56,16 +57,16 @@ export function StoryJourney({
     return (
       <section className="journey-stage quiz-stage">
         <span className="stage-kicker"><Sparkles size={15} /> One thing to remember</span>
-        <h1>{story.quiz.question}</h1>
+        <h1>{quiz.question}</h1>
         <div className="quiz-options" role="group" aria-label="Story question">
-          {story.quiz.options.map((option, index) => (
+          {quiz.options.map((option, index) => (
             <button
               key={option}
               type="button"
               className={cn(
                 "quiz-option",
                 selected === index && "is-selected",
-                answered && index === story.quiz.answer && "is-correct",
+                answered && index === quiz.answer && "is-correct",
               )}
               onClick={() => setSelected(index)}
               aria-pressed={selected === index}
@@ -78,7 +79,7 @@ export function StoryJourney({
         {answered && (
           <div className={cn("quiz-feedback", correct ? "is-correct" : "is-kind")}>
             <strong>{correct ? "That’s it." : "Good wondering."}</strong>
-            <p>{story.quiz.explanation}</p>
+            <p>{quiz.explanation}</p>
           </div>
         )}
         <button className="button button-primary" type="button" onClick={finish} disabled={!answered}>

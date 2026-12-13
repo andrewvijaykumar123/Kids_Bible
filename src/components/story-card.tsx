@@ -1,31 +1,33 @@
 import { ArrowUpRight, Clock3 } from "lucide-react";
 import Link from "next/link";
-import type { AgeId, Story } from "@/content/types";
 import { StoryArtwork } from "@/components/story-artwork";
+import { catalogArt, catalogMinutes, catalogTitleForAge } from "@/content/stories/catalog";
+import type { StoryCatalogEntry } from "@/content/stories/catalog-types";
+import type { AgeId } from "@/content/types";
 
 export function StoryCard({
   story,
   ageId,
   completed = false,
 }: {
-  story: Story;
+  story: StoryCatalogEntry;
   ageId: AgeId;
   completed?: boolean;
 }) {
-  const variant = story.variants[ageId];
   return (
     <Link href={`/stories/${story.slug}`} className="story-card">
-      <StoryArtwork art={story.art} title={story.title} className="story-card-art" />
+      <StoryArtwork art={catalogArt(story)} title={story.title} className="story-card-art" />
       <div className="story-card-body">
         <div className="story-card-meta">
+          <span>Day {story.day}{story.leapDay ? " · bonus" : ""}</span>
           <span>{story.theme}</span>
           <span>
-            <Clock3 size={13} aria-hidden="true" /> {story.minutes} min
+            <Clock3 size={13} aria-hidden="true" /> {catalogMinutes(ageId)} min
           </span>
           {completed && <span className="story-done">Completed</span>}
         </div>
-        <h3>{variant.title}</h3>
-        <p>{story.subtitle}</p>
+        <h3>{catalogTitleForAge(story, ageId)}</h3>
+        <p>{story.summary}</p>
         <span className="story-card-link">
           Open story <ArrowUpRight size={16} aria-hidden="true" />
         </span>

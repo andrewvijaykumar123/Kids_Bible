@@ -2,10 +2,9 @@ import { ArrowRight, BookHeart, Check, Sparkles, Star } from "lucide-react";
 import Link from "next/link";
 import { Reveal } from "@/components/motion";
 import { StoryArtwork } from "@/components/story-artwork";
-import { STORIES } from "@/content/stories";
+import { catalogMinutes } from "@/content/stories/catalog";
 
 export function LandingHero() {
-  const shepherd = STORIES[0];
   return (
     <section className="hero">
       <div className="hero-copy">
@@ -56,7 +55,7 @@ export function LandingHero() {
           <strong>You are known by name.</strong>
           <p>“Yahweh is my shepherd; I shall lack nothing.”</p>
           <div className="hero-moment-footer">
-            <span>Psalm 23:1 · {shepherd.minutes} min story</span>
+            <span>Psalm 23:1 · {catalogMinutes("9-12")} min story</span>
             <span className="round-arrow"><ArrowRight size={15} /></span>
           </div>
         </div>

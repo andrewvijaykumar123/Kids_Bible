@@ -22,6 +22,10 @@ export interface StoryVariant {
   wonder: string;
   practice: string;
   prayer: string;
+  /** Optional age-specific reading estimate. Falls back to the story estimate. */
+  minutes?: number;
+  /** Optional age-specific comprehension check. Falls back to the story quiz. */
+  quiz?: StoryQuiz;
 }
 
 export interface StoryQuiz {
@@ -45,6 +49,7 @@ export interface Story {
   quiz: StoryQuiz;
   variants: Record<AgeId, StoryVariant>;
 }
+
 
 export interface ScenarioVariant {
   empathy: string;
