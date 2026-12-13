@@ -1,6 +1,7 @@
 import { ArrowRight } from "lucide-react";
 import Link from "next/link";
 import "@/styles/marketing.css";
+import "@/styles/story-art.css";
 import "@/styles/responsive.css";
 import { Brand } from "@/components/brand";
 import { ReadingProgress } from "@/components/motion";
