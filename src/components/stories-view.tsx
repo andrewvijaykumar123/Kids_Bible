@@ -98,7 +98,7 @@ export function StoriesView({ stories }: { stories: readonly StoryListItem[] }) 
             <input
               type="search"
               aria-label="Search stories"
-              placeholder="Search a story or feeling…"
+              placeholder="Search stories…"
               value={query}
               onChange={(event) => setQuery(event.target.value)}
             />
