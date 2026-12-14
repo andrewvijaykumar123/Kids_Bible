@@ -9,7 +9,7 @@ import { useProfile } from "@/components/profile-provider";
 import { RhythmSection } from "@/components/today-rhythm";
 import { getAgeBand } from "@/content/ages";
 import { SCRIPTURE_TRANSLATION } from "@/content/scriptures";
-import { STORIES } from "@/content/stories";
+import { CORE_STORY_DAYS } from "@/content/stories/catalog";
 import { buildDailyPlan, type DailyPlan } from "@/lib/daily";
 import { clamp } from "@/lib/utils";
 
@@ -66,7 +66,7 @@ export function TodayView() {
   const { greeting, dateLabel } = nowInfo;
   const age = getAgeBand(profile.ageId);
   const progress = clamp(
-    Math.round((profile.completedStories.length / STORIES.length) * 100),
+    Math.round((profile.completedStories.length / CORE_STORY_DAYS) * 100),
     0,
     100,
   );
@@ -76,7 +76,7 @@ export function TodayView() {
     <div className="today-page">
       <section className="today-heading">
         <div>
-          <span className="eyebrow"><Sparkles size={14} /> {dateLabel}</span>
+          <span className="eyebrow"><Sparkles size={14} /> {dateLabel} · Day {plan.day} of {plan.totalDays}{plan.leapDay ? " · Leap-day bonus" : ""}</span>
           <h1>{greeting}{profile.nickname ? `, ${profile.nickname}` : ""}.</h1>
           <p>Here is a small place to breathe, wonder, and walk with Jesus today.</p>
         </div>
@@ -84,13 +84,13 @@ export function TodayView() {
           <ProgressRing value={progress} />
           <div>
             <small>Your journey</small>
-            <strong>{profile.completedStories.length} of {STORIES.length} stories</strong>
+            <strong>{profile.completedStories.length} of {CORE_STORY_DAYS} stories</strong>
             <span>{profile.moments} meaningful moment{profile.moments === 1 ? "" : "s"}</span>
           </div>
         </div>
       </section>
 
-      {profile.completedStories.length === STORIES.length && (
+      {profile.completedStories.length >= CORE_STORY_DAYS && (
         <div className="celebration-strip">
           <Sparkles size={18} />
           You have explored every story. Revisit one, or follow today’s life question.

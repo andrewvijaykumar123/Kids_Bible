@@ -1,6 +1,7 @@
 import { ArrowRight } from "lucide-react";
 import Link from "next/link";
 import { Brand } from "@/components/brand";
+import { DonationSection } from "@/components/landing/donation";
 import { LandingHero } from "@/components/landing/hero";
 import { AgeSection, StoriesSection } from "@/components/landing/ages-stories";
 import {
@@ -31,6 +32,7 @@ export default function LandingPage() {
         <CompanionSection />
         <VerseSection />
         <TrustSection />
+        <DonationSection />
       </main>
 
       <footer className="site-footer">
@@ -39,6 +41,7 @@ export default function LandingPage() {
         <div>
           <Link href="/parent">Grown-ups</Link>
           <Link href="/scripture">Scripture</Link>
+          <Link href="#support">Support this work</Link>
           <Link href="/offline">Offline help</Link>
         </div>
         <small>© {new Date().getFullYear()} Kids Bible. Made with care for curious hearts.</small>

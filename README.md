@@ -15,7 +15,7 @@ This repository contains a deployable MVP.
 - Personalised “Today” experience with a daily story, promise, life topic, and practice
 - Adaptive Bible Quest with age-shaped questions, points, stars, and a private device leaderboard
 - Optional grown-up-managed Group Challenge for ages 9–18: invite-only leagues, aliases, server-issued questions, authoritative scoring, and verified leaderboards
-- Eleven illustrated Bible stories with distinct age-specific language, reading times, quizzes, reflections, and practices for every age band
+- A complete 365-day story calendar plus a leap-day bonus, with every story shaped differently for all five age paths, reading times, quizzes, reflections, and practices
 - Complete 66-book Bible reader: 1,189 chapters of the public-domain World English Bible, with chapter navigation, read-aloud, bookmarks, plain-language glossary, book context, and a caregiver co-reading mode
 - Cloudflare Workers AI study helpers for Bible passages, contextual word meanings, story wonder questions, and an older-teen guided follow-up
 - Token-aware AI architecture with KV response caching, per-device/IP and global daily quota controls, reviewable citations, deterministic crisis bypass, and curated fallbacks
@@ -24,6 +24,7 @@ This repository contains a deployable MVP.
 - A constrained companion interface with clear crisis/safeguarding escalation language
 - Scripture explorer with 12 public-domain passages and age-shaped explanations
 - Parent/carer gate, age and text-size controls, privacy explanation, local progress export, and erasure
+- Optional voluntary UPI support section with a QR code; giving never unlocks content or features
 - Responsive application shell with mobile bottom navigation and desktop rail
 - Installable PWA manifest, generated app icons, offline fallback, versioned service-worker caches, and sensitive-route exclusions
 - Vercel Functions for dynamic personalisation and companion responses with server-side schema validation

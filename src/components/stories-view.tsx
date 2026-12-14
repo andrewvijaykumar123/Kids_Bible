@@ -125,8 +125,8 @@ export function StoriesView({ stories }: { stories: readonly StoryListItem[] }) 
       <div className="library-note">
         <span><Sparkles size={17} /></span>
         <p>
-          New stories must pass age-specific drafting and theological review before publication.
-          This pilot collection uses the public-domain World English Bible.
+          A complete 365-day calendar plus a leap-day bonus, with every story shaped for all five
+          age paths. The library also keeps previously published bonus stories available.
         </p>
       </div>
     </div>

@@ -10,24 +10,49 @@ import { ruthAndNaomi } from "./ruth-and-naomi";
 import { zacchaeus } from "./zacchaeus";
 import { easter } from "./the-first-easter";
 import { lostSon } from "./the-lost-son";
+import { buildGeneratedStory } from "./generated";
+import { ALL_STORY_SEEDS } from "./seed-data";
 import type { AgeId, Story, StoryQuiz } from "../types";
 
-export const STORIES: readonly Story[] = [
+const HANDWRITTEN_STORIES: readonly Story[] = [
+  creation,
   goodShepherd,
   davidAndGoliath,
   storm,
   goodNeighbour,
   easter,
-  creation,
+  feedingFiveThousand,
   jesusWelcomesChildren,
   zacchaeus,
-  feedingFiveThousand,
   lostSon,
   ruthAndNaomi,
 ];
 
+const HANDWRITTEN_BY_SLUG = new Map(
+  HANDWRITTEN_STORIES.map((story) => [story.slug, story]),
+);
+
+const CALENDAR_STORIES: readonly Story[] = ALL_STORY_SEEDS.map((seed) => {
+  const handwritten = HANDWRITTEN_BY_SLUG.get(seed.slug);
+  return handwritten ?? buildGeneratedStory(seed, ALL_STORY_SEEDS);
+});
+
+/**
+ * The annual calendar supplies 366 distinct scheduled stories. A small set of
+ * previously published age-adapted stories remains available as bonus library
+ * entries so existing links and saved stories keep working.
+ */
+const CALENDAR_SLUGS = new Set(CALENDAR_STORIES.map((story) => story.slug));
+const BONUS_STORIES = HANDWRITTEN_STORIES.filter(
+  (story) => !CALENDAR_SLUGS.has(story.slug),
+);
+
+export const STORIES: readonly Story[] = [...CALENDAR_STORIES, ...BONUS_STORIES];
+
+const STORIES_BY_SLUG = new Map(STORIES.map((story) => [story.slug, story]));
+
 export function getStory(slug: string): Story | undefined {
-  return STORIES.find((story) => story.slug === slug);
+  return STORIES_BY_SLUG.get(slug);
 }
 
 /** Reading time for the selected age path, falling back to the story default. */
@@ -70,3 +95,5 @@ export const STORY_LIST: readonly StoryListItem[] = STORIES.map((story) => ({
     AGE_IDS.map((ageId) => [ageId, story.variants[ageId].title]),
   ) as Record<AgeId, string>,
 }));
+
+export { CORE_STORY_DAYS, getScheduledStory, STORY_CATALOG } from "./catalog";

@@ -70,6 +70,8 @@ The persisted object is versioned and validated by `parseProfile`. Unknown field
 
 All content is typed in `src/content/types.ts`:
 
+- The annual story catalog contains 365 distinct scheduled stories plus one leap-day bonus. Each date maps to a different story for every age path, using age-specific language and a separate quiz, reflection, practice, and prayer.
+- A small set of previously published age-adapted stories remains available as bonus library entries so existing links and saved stories keep working.
 - Each story requires a variant for every age band. Each variant carries its own title, pages, reflection, practice, prayer, reading time, and quiz; shared metadata keeps the canonical reference, theme, artwork, and summary.
 - Variants are written independently for each age path rather than shortened from a single master text. Older variants add context, tension, and interpretive honesty; younger variants use concrete language and one clear response.
 - Optional key terms and content notes appear inside the reader and are covered by the editorial review process.
@@ -153,7 +155,7 @@ Browser /quiz/group
 - Deletes caches from older version prefixes during activation.
 - Requests immediate activation through a controlled `SKIP_WAITING` message.
 
-The cache version (`kids-bible-v5`) must be incremented when the cache contract or bundled Bible data changes. The service worker is served with `no-store` so clients can discover updates promptly.
+The cache version (`kids-bible-v6`) must be incremented when the cache contract or bundled Bible data changes. The service worker is served with `no-store` so clients can discover updates promptly.
 
 ## Security
 
