@@ -93,14 +93,13 @@
 }
 
 .reading-choice:last-child {
-  flex: 2.2 1 20rem;
+  flex: 1 1 100%;
 }
 
-.reading-choice select {
+.reading-choices .reading-choice select {
   width: 100%;
+  font-size: 1rem;
   font-weight: 600;
-  font-size: 0.95rem;
-  padding-inline: 0.75rem 0.4rem;
   text-overflow: ellipsis;
 }
 
