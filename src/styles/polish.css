@@ -58,3 +58,16 @@
   line-height: 1.7;
   margin: 0;
 }
+
+/* Tradition choices have no years column, so the label gets the full row and the check sits right. */
+.age-option.tradition-option {
+  grid-template-columns: minmax(0, 1fr) 26px;
+  align-items: center;
+  text-align: left;
+}
+
+.age-option.tradition-option strong {
+  display: block;
+  white-space: normal;
+}
+

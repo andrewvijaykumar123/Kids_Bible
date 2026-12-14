@@ -148,7 +148,7 @@ export function WelcomeFlow({ initialAge }: { initialAge?: string }) {
                     type="button"
                     role="radio"
                     aria-checked={id === tradition}
-                    className={cn("age-option", id === tradition && "is-selected")}
+                    className={cn("age-option", "tradition-option", id === tradition && "is-selected")}
                     onClick={() => setTradition(id)}
                   >
                     <span>

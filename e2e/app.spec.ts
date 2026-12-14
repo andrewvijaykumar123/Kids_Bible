@@ -158,6 +158,19 @@ test.describe("public and child journeys", () => {
     await expectNoHorizontalOverflow(page);
   });
 
+  test("tradition choices keep their label clear of the check mark", async ({ page }) => {
+    await page.goto("/welcome");
+    await page.getByRole("button", { name: /Continue as/ }).click();
+    const options = page.locator(".tradition-option");
+    await expect(options).toHaveCount(4);
+    for (let index = 0; index < 4; index += 1) {
+      const label = await options.nth(index).locator("strong").boundingBox();
+      const check = await options.nth(index).locator(".age-option-check").boundingBox();
+      expect(label && check && label.x + label.width <= check.x + 1).toBe(true);
+      expect(label && label.height < 30).toBe(true);
+    }
+  });
+
   test("companion keeps trusted-adult guidance visible", async ({ page }) => {
     await seedProfile(page);
     await page.goto("/companion?topic=fear");
