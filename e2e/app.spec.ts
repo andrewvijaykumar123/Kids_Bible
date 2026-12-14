@@ -150,6 +150,40 @@ test.describe("public and child journeys", () => {
     await expectNoHorizontalOverflow(page);
   });
 
+  test("Reader keeps highlights, notes and settings across reloads", async ({ page }) => {
+    await seedProfile(page, { ageId: "16-18" });
+    await page.goto("/bible/john?chapter=3&verse=16");
+    const verse = page.locator("#verse-16");
+    await expect(verse).toContainText("God so loved");
+    await verse.locator(".verse-body").click({ position: { x: 4, y: 4 } });
+    const toolbar = page.getByRole("toolbar");
+    await expect(toolbar).toBeVisible();
+    await toolbar.getByRole("button", { name: "Highlight blue" }).click();
+    await expect(verse).toHaveClass(/hl-blue/u);
+    await toolbar.getByRole("button", { name: /Note/u }).click();
+    await page.getByLabel("Note text").fill("Remember this");
+    await page.getByRole("button", { name: "Save note" }).click();
+    await page.getByRole("button", { name: "Reading settings" }).click();
+    await page.getByRole("radio", { name: "Night" }).click();
+    await page.keyboard.press("Escape");
+    await page.reload();
+    await expect(page.locator("#verse-16")).toHaveClass(/hl-blue/u);
+    await expect(page.locator('.bible-reader[data-rtheme="night"]')).toBeVisible();
+    await expect(page.getByRole("button", { name: "Open note on verse 16" })).toBeVisible();
+    await page.goto("/my-bible");
+    await page.getByRole("tab", { name: /Notes/u }).click();
+    await expect(page.getByText("Remember this")).toBeVisible();
+  });
+
+  test("Dictionary finds a Bible word", async ({ page }) => {
+    await seedProfile(page, { ageId: "16-18" });
+    await page.goto("/bible/genesis?chapter=1");
+    await page.getByRole("button", { name: "Dictionary" }).click();
+    await page.getByLabel("Word to look up").fill("Abraham");
+    await page.getByRole("button", { name: "Look up" }).click();
+    await expect(page.getByText(/Easton/u)).toBeVisible();
+  });
+
   test("Catholic reader shows deuterocanonical books and the Douay-Rheims text", async ({ page }) => {
     await seedProfile(page, { ageId: "16-18", tradition: "catholic" });
     await page.goto("/bible/tobit?chapter=1");

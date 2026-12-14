@@ -4,15 +4,20 @@ import {
   ArrowLeft,
   ArrowRight,
   Bookmark,
+  BookOpenText,
   ChevronLeft,
   ChevronRight,
   Headphones,
+  Library,
   Pause,
   Play,
+  Search,
+  Settings2,
   Sparkles,
-  Square,
+  StickyNote,
   Users,
 } from "lucide-react";
+import dynamic from "next/dynamic";
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { motion, useDragControls } from "motion/react";
@@ -56,7 +61,26 @@ import {
   type BibleChapter,
 } from "@/lib/bible";
 import { cn } from "@/lib/utils";
-import { pickVoice } from "@/lib/speech";
+import { narrator } from "@/lib/narrator";
+import {
+  markChapterRead,
+  setHighlight,
+  toggleVerseBookmark,
+  updateSettings,
+  useReaderData,
+  verseKey,
+} from "@/lib/reader-store";
+import { NarratorBar, SelectionToolbar, SpokenVerse } from "@/components/reader-tools";
+import { emitMascot } from "@/lib/mascot-bus";
+import { playSfx } from "@/lib/sfx";
+
+const SettingsPanel = dynamic(() => import("@/components/reader-panels").then((m) => m.SettingsPanel));
+const NotePanel = dynamic(() => import("@/components/reader-panels").then((m) => m.NotePanel));
+const WordPanel = dynamic(() => import("@/components/reader-panels").then((m) => m.WordPanel));
+const MemoryPanel = dynamic(() => import("@/components/reader-panels").then((m) => m.MemoryPanel));
+const SearchPanel = dynamic(() => import("@/components/reader-panels").then((m) => m.SearchPanel));
+
+type Panel = "settings" | "note" | "word" | "memory" | "search" | null;
 
 function subscribeToNothing(): () => void {
   return () => {};
@@ -105,9 +129,16 @@ function BibleReaderBody({
   const [reloadToken, setReloadToken] = useState(0);
   const [glossaryEntry, setGlossaryEntry] = useState<GlossaryEntry | null>(null);
   const [glossaryVerse, setGlossaryVerse] = useState(1);
-  const [speaking, setSpeaking] = useState(false);
-  const [paused, setPaused] = useState(false);
-  const [activeVerse, setActiveVerse] = useState<number | null>(null);
+  const [selected, setSelected] = useState<number[]>([]);
+  const [panel, setPanel] = useState<Panel>(null);
+  const [repeating, setRepeating] = useState(false);
+  const [wordLookup, setWordLookup] = useState("");
+  const [compareChapter, setCompareChapter] = useState<{ key: string; data: BibleChapter } | null>(null);
+  const reader = useReaderData();
+  const settings = reader.settings;
+  const narration = useSyncExternalStore(narrator.subscribe, narrator.getState, narrator.getServerState);
+  const speaking = narration.status !== "idle";
+  const activeVerse = narration.verse;
   const [simpleChapter, setSimpleChapter] = useState<{
     bookSlug: string;
     chapter: number;
@@ -117,7 +148,6 @@ function BibleReaderBody({
     bookSlug: string;
     chapter: number;
   } | null>(null);
-  const speechRun = useRef(0);
   const [turn, setTurn] = useState<"next" | "prev" | null>(null);
   const dragControls = useDragControls();
   const voiceReady = useSyncExternalStore(
@@ -157,13 +187,8 @@ function BibleReaderBody({
     const onPopState = () => {
       const value = new URLSearchParams(window.location.search).get("chapter");
       setChapter(pickChapter(chapterNumbers, value));
-      speechRun.current += 1;
-      if (typeof window !== "undefined" && "speechSynthesis" in window) {
-        window.speechSynthesis.cancel();
-      }
-      setSpeaking(false);
-      setPaused(false);
-      setActiveVerse(null);
+      narrator.stop();
+      setSelected([]);
       setGlossaryEntry(null);
     };
     window.addEventListener("popstate", onPopState);
@@ -171,12 +196,7 @@ function BibleReaderBody({
   }, [chapterNumbers]);
 
   useEffect(() => {
-    return () => {
-      speechRun.current += 1;
-      if (typeof window !== "undefined" && "speechSynthesis" in window) {
-        window.speechSynthesis.cancel();
-      }
-    };
+    return () => narrator.stop();
   }, []);
 
   useEffect(() => {
@@ -283,96 +303,106 @@ function BibleReaderBody({
   };
 
   const stopSpeech = () => {
-    speechRun.current += 1;
-    if (voiceReady) window.speechSynthesis.cancel();
-    setSpeaking(false);
-    setPaused(false);
-    setActiveVerse(null);
+    narrator.stop();
+    setRepeating(false);
   };
 
-  const speakFrom = (startVerse: number) => {
+  const speakFrom = (startVerse: number, repeat = false) => {
     if (!voiceReady || !displayChapter) return;
-    const synth = window.speechSynthesis;
-    const wasBusy = synth.speaking || synth.pending;
-    speechRun.current += 1;
-    if (wasBusy) synth.cancel();
-    setActiveVerse(null);
-    setPaused(false);
-    const run = speechRun.current;
-    const verses = displayChapter.verses.filter((verse) => verse.number >= startVerse);
-    const last = verses[verses.length - 1];
-    if (!last) return;
-    const voice = pickVoice();
-
-    setSpeaking(true);
-
-    // Queue the whole chapter in this one tap. iOS Safari blocks utterances
-    // started from another utterance's `end` callback, so per-verse chaining
-    // stopped after verse one on phones. Queuing everything up front keeps
-    // read-aloud working across the full chapter.
-    const queue = () => {
-      if (run !== speechRun.current) return;
-      synth.resume();
-      for (const verse of verses) {
-        const utterance = new SpeechSynthesisUtterance(verse.text);
-        utterance.lang = "en-US";
-        if (voice) utterance.voice = voice;
-        utterance.rate = age.speechRate;
-        utterance.pitch = 1;
-        // The Web Speech API caps output at 1. Keeping every verse at 1 avoids
-        // quieter utterances on browsers that use a different default.
-        utterance.volume = 1;
-        utterance.onstart = () => {
-          if (run === speechRun.current) setActiveVerse(verse.number);
-        };
-        utterance.onend = () => {
-          if (run !== speechRun.current || verse !== last) return;
-          setSpeaking(false);
-          setPaused(false);
-          setActiveVerse(null);
-        };
-        utterance.onerror = (event) => {
-          if (run !== speechRun.current || event.error === "canceled" || event.error === "interrupted") return;
-          speechRun.current += 1;
-          synth.cancel();
-          setSpeaking(false);
-          setPaused(false);
-          setActiveVerse(null);
-        };
-        synth.speak(utterance);
-      }
-    };
-
-    // Chrome drops utterances queued in the same tick as cancel().
-    if (wasBusy) window.setTimeout(queue, 60);
-    else queue();
+    setRepeating(repeat);
+    const autoNext = settings.autoNext && !repeat;
+    narrator.play(displayChapter.verses, startVerse, {
+      rate: settings.rate,
+      voiceUri: settings.voiceUri,
+      repeat,
+      onFinish: () => {
+        emitMascot("cheer");
+        if (!autoNext) return;
+        const target = getAdjacentChapterFor(tradition, book, chapter, 1, bible);
+        if (!target) return;
+        window.sessionStorage.setItem("kids-bible:auto-listen", "1");
+        if (target.book.slug === book.slug) goToChapter(target.chapter);
+        else router.push(chapterHref(target.book, target.chapter));
+      },
+    });
+    emitMascot("read", 4000);
   };
 
   const toggleListening = () => {
     if (!speaking) {
-      speakFrom(activeVerse ?? 1);
+      speakFrom(selected[0] ?? activeVerse ?? 1);
       return;
     }
-    if (paused) {
-      window.speechSynthesis.resume();
-      setPaused(false);
-    } else {
-      window.speechSynthesis.pause();
-      setPaused(true);
+    if (narration.status === "paused") narrator.resume();
+    else narrator.pause();
+  };
+
+  const verseText = (number: number) => displayChapter?.verses.find((v) => v.number === number)?.text ?? "";
+  const selectedSorted = [...selected].sort((a, b) => a - b);
+  const firstSelected = selectedSorted[0];
+  const firstKey = firstSelected ? verseKey(book.slug, chapter, firstSelected) : "";
+  const selectionRef = (() => {
+    if (!firstSelected) return "";
+    const last = selectedSorted[selectedSorted.length - 1];
+    return last === firstSelected ? `${book.name} ${chapter}:${firstSelected}` : `${book.name} ${chapter}:${firstSelected}-${last}`;
+  })();
+  const selectionText = selectedSorted.map(verseText).join(" ");
+  const versionLabel = TRANSLATIONS[standardId].abbreviation;
+
+  const toggleSelect = (number: number) =>
+    setSelected((current) => (current.includes(number) ? current.filter((n) => n !== number) : [...current, number]));
+
+  const applyColor = (color: Parameters<typeof setHighlight>[1]) => {
+    for (const number of selected) setHighlight(verseKey(book.slug, chapter, number), color);
+    if (color) emitMascot("point", 1200);
+  };
+
+  const copySelection = async () => {
+    try {
+      await navigator.clipboard.writeText(`${selectionText} (${selectionRef}, ${versionLabel})`);
+    } catch {
+      // Clipboard can be blocked; nothing else to do.
     }
   };
 
-  const goToChapter = (value: number) => {
+  const shareCard = async () => {
+    const { shareVerseCard } = await import("@/components/reader-panels");
+    await shareVerseCard(selectionRef, selectionText, versionLabel);
+  };
+
+  const defineSelection = () => {
+    const picked = window.getSelection()?.toString().trim().split(/\s+/)[0] ?? "";
+    setWordLookup(picked.replace(/[^\p{L}'-]/gu, ""));
+    setPanel("word");
+  };
+
+  const openVerse = (verse: number) => {
+    window.setTimeout(() => {
+      const el = document.getElementById(`verse-${verse}`);
+      if (!el) return;
+      el.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "center" });
+      el.classList.add("is-found");
+      window.setTimeout(() => el.classList.remove("is-found"), 2200);
+    }, 60);
+  };
+
+  const goToChapter = (value: number, verse?: number) => {
     const target = pickChapter(chapterNumbers, value);
-    if (target === chapter) return;
+    if (target === chapter) {
+      if (verse) openVerse(verse);
+      return;
+    }
     stopSpeech();
     setChapter(target);
     setTurn(target > chapter ? "next" : "prev");
     setGlossaryEntry(null);
-    const url = `${pathname}?chapter=${target}`;
+    setSelected([]);
+    const url = `${pathname}?chapter=${target}${verse ? `&verse=${verse}` : ""}`;
     window.history.pushState({ chapter: target }, "", url);
     const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    window.scrollTo({ top: 0, behavior: reduceMotion ? "auto" : "smooth" });
+    if (verse) openVerse(verse);
+    else window.scrollTo({ top: 0, behavior: reduceMotion ? "auto" : "smooth" });
+    if (!reduceMotion) playSfx("page");
   };
 
   const goToAdjacent = (target: ReturnType<typeof getAdjacentChapterFor>) => {
@@ -392,8 +422,99 @@ function BibleReaderBody({
     target.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "start" });
   };
 
+  const compareId = settings.compare && settings.compare in TRANSLATIONS && settings.compare !== standardId
+    ? (settings.compare as TranslationId)
+    : null;
+  const compareKey = compareId ? `${compareId}:${book.slug}:${chapter}` : null;
+
+  useEffect(() => {
+    if (!compareId || !compareKey) return;
+    let active = true;
+    loadBibleChapter(book.slug, chapter, compareId)
+      .then((data) => { if (active) setCompareChapter({ key: compareKey, data }); })
+      .catch(() => { if (active) setCompareChapter(null); });
+    return () => { active = false; };
+  }, [compareId, compareKey, book.slug, chapter]);
+
+  const compareData = compareChapter?.key === compareKey ? compareChapter?.data : null;
+
+  const deepVerse = useRef(Number.parseInt(searchParams.get("verse") ?? "", 10) || 0);
+  const footerRef = useRef<HTMLElement | null>(null);
+
+  useEffect(() => {
+    if (!displayChapter) return;
+    if (deepVerse.current) {
+      openVerse(deepVerse.current);
+      deepVerse.current = 0;
+    }
+    if (window.sessionStorage.getItem("kids-bible:auto-listen")) {
+      window.sessionStorage.removeItem("kids-bible:auto-listen");
+      window.setTimeout(() => speakFrom(1), 0);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [displayChapter]);
+
+  useEffect(() => {
+    const el = footerRef.current;
+    if (!el || !displayChapter || !("IntersectionObserver" in window)) return;
+    const observer = new IntersectionObserver(([entry]) => {
+      if (!entry.isIntersecting) return;
+      markChapterRead(book.slug, chapter);
+      observer.disconnect();
+    });
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [displayChapter, book.slug, chapter]);
+
+  useEffect(() => {
+    if (!speaking || !("mediaSession" in navigator)) return;
+    const session = navigator.mediaSession;
+    session.metadata = new MediaMetadata({ title: reference, artist: "Kids Bible", album: book.name });
+    session.setActionHandler("play", () => narrator.resume());
+    session.setActionHandler("pause", () => narrator.pause());
+    session.setActionHandler("nexttrack", () => narrator.skip(1));
+    session.setActionHandler("previoustrack", () => narrator.skip(-1));
+    session.setActionHandler("stop", () => narrator.stop());
+    return () => {
+      for (const action of ["play", "pause", "nexttrack", "previoustrack", "stop"] as const) session.setActionHandler(action, null);
+    };
+  }, [speaking, reference, book.name]);
+
+  useEffect(() => {
+    const onKey = (event: KeyboardEvent) => {
+      const target = event.target as HTMLElement | null;
+      if (panel || event.ctrlKey || event.metaKey || event.altKey) return;
+      if (target && /^(INPUT|TEXTAREA|SELECT)$/.test(target.tagName)) return;
+      if (event.key === "Escape") { setSelected([]); return; }
+      if (event.key === " " && target?.tagName !== "BUTTON" && target?.tagName !== "A") {
+        event.preventDefault();
+        toggleListening();
+      } else if (event.key === "ArrowLeft") goToAdjacent(previous);
+      else if (event.key === "ArrowRight") goToAdjacent(next);
+      else if (selected.length) {
+        if (event.key === "h") applyColor("gold");
+        else if (event.key === "n") setPanel("note");
+        else if (event.key === "b") toggleVerseBookmark(firstKey);
+        else if (event.key === "d") defineSelection();
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  });
+
   return (
-    <div className="bible-reader" data-tier={age.readingTier}>
+    <div
+      className="bible-reader"
+      data-tier={age.readingTier}
+      data-rfont={settings.font}
+      data-rsize={settings.size}
+      data-rline={settings.line}
+      data-rwidth={settings.width}
+      data-rtheme={settings.theme}
+      data-rlayout={settings.layout}
+      data-focus={settings.focus || undefined}
+      data-numbers={settings.numbers ? undefined : "off"}
+    >
       <ReadingChoices />
       <ReadingProgress />
       <ChapterScrubber
@@ -422,6 +543,36 @@ function BibleReaderBody({
             </button>
           )}
           <button
+            className="icon-button"
+            type="button"
+            aria-label="Search this book"
+            title="Search this book"
+            onClick={() => setPanel("search")}
+          >
+            <Search size={18} />
+          </button>
+          <button
+            className="icon-button"
+            type="button"
+            aria-label="Dictionary"
+            title="Bible dictionary"
+            onClick={() => { setWordLookup(""); setPanel("word"); }}
+          >
+            <BookOpenText size={18} />
+          </button>
+          <Link className="icon-button" href="/my-bible" aria-label="My Bible: notes, highlights and plans" title="My Bible">
+            <Library size={18} />
+          </Link>
+          <button
+            className="icon-button"
+            type="button"
+            aria-label="Reading settings"
+            title="Reading settings"
+            onClick={() => setPanel("settings")}
+          >
+            <Settings2 size={18} />
+          </button>
+          <button
             className={cn("icon-button bookmark-button", saved && "is-saved")}
             type="button"
             aria-pressed={saved}
@@ -448,19 +599,9 @@ function BibleReaderBody({
           {voiceReady ? (
             <>
               <button className="button button-primary" type="button" onClick={toggleListening}>
-                {speaking ? paused ? <Play size={17} /> : <Pause size={17} /> : <Headphones size={17} />}
-                {speaking ? (paused ? "Resume" : "Pause") : "Listen"}
+                {speaking ? narration.status === "paused" ? <Play size={17} /> : <Pause size={17} /> : <Headphones size={17} />}
+                {speaking ? (narration.status === "paused" ? "Resume" : "Pause") : "Listen"}
               </button>
-              {speaking && (
-                <button
-                  className="icon-button bible-stop-button"
-                  type="button"
-                  onClick={stopSpeech}
-                  aria-label="Stop listening"
-                >
-                  <Square size={16} />
-                </button>
-              )}
             </>
           ) : (
             <span className="bible-voice-note">Listening is not available in this browser.</span>
@@ -585,9 +726,20 @@ function BibleReaderBody({
         ) : displayChapter ? (
           <>
             <div className="bible-text" aria-label={reference}>
-              {displayChapter.verses.map((verse) => (
+              {displayChapter.verses.map((verse) => {
+                const key = verseKey(book.slug, chapter, verse.number);
+                const mark = reader.highlights[key];
+                const note = reader.notes[key];
+                const compareVerse = compareData?.verses.find((v) => v.number === verse.number);
+                const isActive = activeVerse === verse.number;
+                return (
                 <motion.p
-                  className={cn("bible-verse", activeVerse === verse.number && "is-speaking")}
+                  className={cn(
+                    "bible-verse",
+                    isActive && "is-speaking",
+                    mark && `hl hl-${mark.c}`,
+                    selected.includes(verse.number) && "is-selected",
+                  )}
                   id={`verse-${verse.number}`}
                   key={`${chapter}:${verse.number}`}
                   initial={reduce ? false : { opacity: 0, y: 3 }}
@@ -602,15 +754,38 @@ function BibleReaderBody({
                   >
                     {verse.number}
                   </button>
-                  <span className="verse-body">
-                    <VerseText text={verse.text} onSelect={(entry) => openGlossary(entry, verse.number)} />
+                  <span
+                    className="verse-body"
+                    onClick={(event) => {
+                      if ((event.target as HTMLElement).closest("button")) return;
+                      if (window.getSelection()?.toString()) return;
+                      toggleSelect(verse.number);
+                    }}
+                  >
+                    {isActive && narration.status !== "idle" ? (
+                      <SpokenVerse text={verse.text} start={narration.wordStart} end={narration.wordEnd} />
+                    ) : (
+                      <VerseText text={verse.text} onSelect={(entry) => openGlossary(entry, verse.number)} />
+                    )}
+                    {reader.bookmarks[key] && <Bookmark className="verse-flag" size={13} fill="currentColor" aria-label="Bookmarked verse" />}
+                    {note && (
+                      <button
+                        className="verse-note-icon"
+                        type="button"
+                        aria-label={`Open note on verse ${verse.number}`}
+                        onClick={() => { setSelected([verse.number]); setPanel("note"); }}
+                      >
+                        <StickyNote size={14} />
+                      </button>
+                    )}
+                    {compareVerse && <span className="verse-compare" lang="en">{compareVerse.text}</span>}
                   </span>
                 </motion.p>
-              ))}
+                );
+              })}
             </div>
 
-            <footer className="bible-paper-footer">
-              <div className="bible-talk">
+            <footer className="bible-paper-footer" ref={footerRef}>              <div className="bible-talk">
                 <span className="eyebrow">
                   {isLittle ? "Wonder together" : age.readingTier === "young" ? "Talk about it" : "Reflect"}
                 </span>
@@ -702,6 +877,54 @@ function BibleReaderBody({
           ageId={profileAgeId}
           aiContext={{ bookSlug: book.slug, chapter, verse: glossaryVerse }}
           onClose={() => setGlossaryEntry(null)}
+        />
+      )}
+
+      <SelectionToolbar
+        count={selected.length}
+        color={reader.highlights[firstKey]?.c ?? null}
+        bookmarked={Boolean(reader.bookmarks[firstKey])}
+        hasNote={Boolean(reader.notes[firstKey])}
+        onColor={applyColor}
+        onNote={() => setPanel("note")}
+        onBookmark={() => toggleVerseBookmark(firstKey)}
+        onCopy={copySelection}
+        onShare={shareCard}
+        onListen={() => speakFrom(firstSelected)}
+        onDefine={defineSelection}
+        onMemorize={() => setPanel("memory")}
+        onClose={() => setSelected([])}
+      />
+
+      <NarratorBar
+        state={narration}
+        rate={settings.rate}
+        repeating={repeating}
+        label={reference}
+        onToggle={toggleListening}
+        onSkip={(direction) => narrator.skip(direction)}
+        onStop={stopSpeech}
+        onRate={(rate) => {
+          updateSettings({ rate });
+          if (activeVerse) narrator.play(displayChapter?.verses ?? [], activeVerse, { rate, voiceUri: settings.voiceUri });
+        }}
+        onRepeat={() => activeVerse && speakFrom(activeVerse, !repeating)}
+      />
+
+      {panel === "settings" && <SettingsPanel settings={settings} onClose={() => setPanel(null)} />}
+      {panel === "note" && firstKey && (
+        <NotePanel key={firstKey} keyId={firstKey} reference={selectionRef} initial={reader.notes[firstKey]?.text ?? ""} onClose={() => setPanel(null)} />
+      )}
+      {panel === "word" && <WordPanel initialWord={wordLookup} little={isLittle} onClose={() => setPanel(null)} />}
+      {panel === "memory" && firstKey && <MemoryPanel reference={selectionRef} text={selectionText} onClose={() => setPanel(null)} />}
+      {panel === "search" && (
+        <SearchPanel
+          slug={book.slug}
+          chapters={chapterNumbers}
+          translation={standardId}
+          bookName={book.name}
+          onOpen={(c, v) => goToChapter(c, v)}
+          onClose={() => setPanel(null)}
         />
       )}
 

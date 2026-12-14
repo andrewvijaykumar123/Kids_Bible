@@ -1,4 +1,4 @@
-﻿const VERSION = "kids-bible-v16";
+﻿const VERSION = "kids-bible-v17";
 const SHELL_CACHE = `${VERSION}-shell`;
 const PAGES_CACHE = `${VERSION}-pages`;
 const ASSETS_CACHE = `${VERSION}-assets`;
@@ -116,6 +116,7 @@ self.addEventListener("fetch", (event) => {
 
   if (
     url.pathname.startsWith("/bible-data/") ||
+    url.pathname.startsWith("/dictionary/") ||
     (url.pathname.startsWith("/bible/") && url.pathname.endsWith(".json"))
   ) {
     event.respondWith(staleWhileRevalidate(request, event));
