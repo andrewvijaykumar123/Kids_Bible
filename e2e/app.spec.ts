@@ -154,7 +154,7 @@ test.describe("public and child journeys", () => {
     await seedProfile(page, { ageId: "16-18", tradition: "catholic" });
     await page.goto("/bible/tobit?chapter=1");
     await expect(page.getByRole("heading", { level: 1, name: "Tobit" })).toBeVisible();
-    await expect(page.getByText(/Douay-Rheims/u).first()).toBeVisible();
+    await expect(page.locator(":not(option)", { hasText: /Douay-Rheims/u }).last()).toBeVisible();
     await expectNoHorizontalOverflow(page);
   });
 
@@ -169,6 +169,31 @@ test.describe("public and child journeys", () => {
       expect(label && check && label.x + label.width <= check.x + 1).toBe(true);
       expect(label && label.height < 30).toBe(true);
     }
+  });
+
+  test("a reader can switch denomination and Bible on the Bible page", async ({ page }) => {
+    await seedProfile(page, { ageId: "16-18" });
+    await page.goto("/bible");
+    await expect(async () => {
+      await page.locator(".reading-choice select").first().selectOption("catholic");
+      await expect(page.locator(".reading-choice select").nth(1)).toHaveValue("dra", { timeout: 1000 });
+    }).toPass();
+    await page.getByPlaceholder(/Search a book/u).fill("Tobit");
+    await expect(page.locator('a[href^="/bible/tobit"]').first()).toBeVisible();
+    await page.locator(".reading-choice select").nth(1).selectOption("web-c");
+    await page.goto("/bible/genesis?chapter=1");
+    await expect(page.locator(":not(option)", { hasText: /Catholic/u }).last()).toBeVisible();
+  });
+
+  test("guests can choose a denomination before creating a profile", async ({ page }) => {
+    await page.goto("/bible");
+    await expect(async () => {
+      await page.locator(".reading-choice select").first().selectOption("anglican");
+      await expect(page.locator(".reading-choice select").nth(1)).toHaveValue("kjv", { timeout: 1000 });
+      expect(await page.evaluate(() => window.localStorage.getItem("kids-bible:reading:v1"))).toContain("anglican");
+    }).toPass();
+    await page.reload();
+    await expect(page.locator(".reading-choice select").first()).toHaveValue("anglican");
   });
 
   test("companion keeps trusted-adult guidance visible", async ({ page }) => {

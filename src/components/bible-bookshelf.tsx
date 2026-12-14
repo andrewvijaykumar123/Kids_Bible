@@ -27,6 +27,7 @@ import {
 } from "@/content/bible/translations";
 import { prefetchBibleChapter } from "@/lib/bible";
 import { prayerFor } from "@/content/prayers";
+import { ReadingChoices, useReadingPrefs } from "@/components/reading-prefs";
 import { cn } from "@/lib/utils";
 
 type TestamentFilter = "old" | "new";
@@ -56,13 +57,13 @@ export function BibleBookshelf() {
     setPrayerDay(Math.floor(Date.now() / 86_400_000));
   }, []);
 
-  const tradition = profile?.tradition ?? "protestant";
-  const canon = useMemo(() => booksForTradition(tradition, "standard"), [tradition]);
+  const { tradition, bible } = useReadingPrefs();
+  const canon = useMemo(() => booksForTradition(tradition, "standard", bible), [tradition, bible]);
   const shelfBooks = useMemo(
     () => canon.map((item) => getBibleBook(item.slug)).filter((book): book is BibleBook => Boolean(book)),
     [canon],
   );
-  const standardAbbr = TRANSLATIONS[translationFor(tradition, "new", "standard")].abbreviation;
+  const standardAbbr = TRANSLATIONS[translationFor(tradition, "new", "standard", bible)].abbreviation;
   const simpleAbbr = TRANSLATIONS[translationFor(tradition, "new", "simple")].abbreviation;
   const canonChapters = canon.reduce((sum, item) => sum + item.chapters, 0);
   const prayer = prayerFor(tradition, prayerDay);
@@ -197,6 +198,8 @@ export function BibleBookshelf() {
           “{guidance.question}”
         </span>
       </motion.section>
+
+      <ReadingChoices />
 
       <section className="kb-prayer" aria-label={prayer.title}>
         <div>

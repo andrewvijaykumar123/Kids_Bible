@@ -145,8 +145,9 @@ export function getAdjacentChapterFor(
   book: BibleBook,
   chapter: number,
   direction: -1 | 1,
+  bible?: TranslationId | null,
 ): AdjacentChapter | null {
-  const list = booksForTradition(tradition, "standard");
+  const list = booksForTradition(tradition, "standard", bible);
   const index = list.findIndex((item) => item.slug === book.slug);
   if (index === -1) return getAdjacentChapter(book, chapter, direction);
 

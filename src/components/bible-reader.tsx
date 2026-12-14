@@ -39,7 +39,10 @@ import {
   TRANSLATIONS,
   bookChapterNumbers,
   resolveSources,
+  type TraditionId,
+  type TranslationId,
 } from "@/content/bible/translations";
+import { ReadingChoices, useReadingPrefs } from "@/components/reading-prefs";
 import {
   bookmarkKey,
   chapterHref,
@@ -61,14 +64,26 @@ function getVoiceReady(): boolean {
 }
 
 export function BibleReader({ book }: { book: BibleBook }) {
+  const { tradition, bible } = useReadingPrefs();
+  return <BibleReaderBody book={book} tradition={tradition} bible={bible} key={`${tradition}:${bible ?? "default"}`} />;
+}
+
+function BibleReaderBody({
+  book,
+  tradition,
+  bible,
+}: {
+  book: BibleBook;
+  tradition: TraditionId;
+  bible: TranslationId | null;
+}) {
   const searchParams = useSearchParams();
   const pathname = usePathname();
   const router = useRouter();
   const { profile, ready, setLastBibleReading, toggleBibleBookmark } = useProfile();
   const { reduce } = useMotionSettings();
 
-  const tradition = profile?.tradition ?? "protestant";
-  const sources = useMemo(() => resolveSources(tradition, book.slug), [tradition, book.slug]);
+  const sources = useMemo(() => resolveSources(tradition, book.slug, bible), [tradition, book.slug, bible]);
   const standardId = sources?.standard ?? "web";
   const simpleId = sources?.simple ?? standardId;
   const chapterNumbers = useMemo(
@@ -224,9 +239,9 @@ export function BibleReader({ book }: { book: BibleBook }) {
   }, [book, chapter]);
 
   useEffect(() => {
-    const adjacent = getAdjacentChapterFor(tradition, book, chapter, 1);
+    const adjacent = getAdjacentChapterFor(tradition, book, chapter, 1, bible);
     if (adjacent) prefetchBibleChapter(adjacent.book.slug, adjacent.chapter, standardId);
-  }, [book, chapter, tradition, standardId]);
+  }, [book, chapter, tradition, bible, standardId]);
 
   const glossaryEntries = useMemo(() => {
     if (!displayChapter) return [];
@@ -247,8 +262,8 @@ export function BibleReader({ book }: { book: BibleBook }) {
   const guide = SECTION_GUIDES[book.section][age.readingTier];
   const reference = formatBibleReference(book, chapter);
   const saved = profile?.bibleBookmarks.includes(bookmarkKey(book, chapter)) ?? false;
-  const previous = getAdjacentChapterFor(tradition, book, chapter, -1);
-  const next = getAdjacentChapterFor(tradition, book, chapter, 1);
+  const previous = getAdjacentChapterFor(tradition, book, chapter, -1, bible);
+  const next = getAdjacentChapterFor(tradition, book, chapter, 1, bible);
 
   const openGlossary = (entry: GlossaryEntry, verse?: number) => {
     if (verse) {
@@ -359,6 +374,7 @@ export function BibleReader({ book }: { book: BibleBook }) {
 
   return (
     <div className="bible-reader" data-tier={age.readingTier}>
+      <ReadingChoices />
       <ReadingProgress />
       <header className="reader-topbar">
         <Link className="back-link" href="/bible">

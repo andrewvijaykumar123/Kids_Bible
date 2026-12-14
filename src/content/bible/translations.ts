@@ -77,11 +77,38 @@ export const TRADITIONS: Record<TraditionId, Tradition> = {
 
 export type ReadingLevel = "simple" | "standard";
 
+/** Bibles a family of each denomination can choose between, default first. */
+export const TRADITION_BIBLES: Record<TraditionId, readonly TranslationId[]> = {
+  protestant: ["web", "kjv", "bbe"],
+  catholic: ["dra", "web-c"],
+  orthodox: ["brenton"],
+  anglican: ["kjv", "web"],
+};
+
+export function isTranslationId(value: unknown): value is TranslationId {
+  return typeof value === "string" && value in TRANSLATIONS;
+}
+
+/** A chosen Bible applies only if the denomination offers it and it covers the testament. */
+function chosenBible(
+  tradition: TraditionId,
+  testament: CanonTestament,
+  bible: TranslationId | null | undefined,
+): TranslationId | null {
+  if (!bible || !TRADITION_BIBLES[tradition].includes(bible)) return null;
+  return TRANSLATIONS[bible].books.some((book) => book.testament === testament) ? bible : null;
+}
+
 export function translationFor(
   tradition: TraditionId,
   testament: CanonTestament,
   level: ReadingLevel,
+  bible?: TranslationId | null,
 ): TranslationId {
+  if (level === "standard") {
+    const chosen = chosenBible(tradition, testament, bible);
+    if (chosen) return chosen;
+  }
   const entry = TRADITIONS[tradition];
   return (testament === "old" ? entry.oldTestament : entry.newTestament)[level];
 }
@@ -90,10 +117,12 @@ export function translationFor(
 export function booksForTradition(
   tradition: TraditionId,
   level: ReadingLevel,
+  bible?: TranslationId | null,
 ): (CanonBook & { translation: TranslationId })[] {
-  const old = translationFor(tradition, "old", level);
-  const added = translationFor(tradition, "new", level);
-  const oldBooks = TRANSLATIONS[old].books.filter((book) => book.testament === "old");
+  const old = translationFor(tradition, "old", level, bible);
+  const added = translationFor(tradition, "new", level, bible);
+  const keep = (book: CanonBook) => tradition !== "protestant" || book.section !== "Deuterocanon";
+  const oldBooks = TRANSLATIONS[old].books.filter((book) => book.testament === "old" && keep(book));
   const newBooks = TRANSLATIONS[added].books.filter((book) => book.testament === "new");
   return [
     ...oldBooks.map((book) => ({ ...book, translation: old })),
@@ -117,14 +146,18 @@ export interface ResolvedSources {
 }
 
 /** Picks the translations that supply `slug` for a tradition, falling back when its canon lacks the book. */
-export function resolveSources(tradition: TraditionId, slug: string): ResolvedSources | null {
+export function resolveSources(
+  tradition: TraditionId,
+  slug: string,
+  bible?: TranslationId | null,
+): ResolvedSources | null {
   const has = (id: TranslationId) => TRANSLATIONS[id].books.find((book) => book.slug === slug);
   const testament = Object.values(TRANSLATIONS)
     .map((translation) => translation.books.find((book) => book.slug === slug))
     .find(Boolean)?.testament;
   if (!testament) return null;
 
-  const preferredStandard = translationFor(tradition, testament, "standard");
+  const preferredStandard = translationFor(tradition, testament, "standard", bible);
   const preferredSimple = translationFor(tradition, testament, "simple");
   const standard = [preferredStandard, preferredSimple, ...FALLBACK_ORDER].find((id) => has(id));
   const book = standard ? has(standard) : undefined;

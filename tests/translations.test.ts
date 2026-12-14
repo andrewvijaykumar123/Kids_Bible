@@ -5,6 +5,8 @@ import { getBibleBook } from "@/content/bible/books";
 import { getAdjacentChapterFor, pickChapter } from "@/lib/bible";
 import {
   TRADITIONS,
+  TRADITION_BIBLES,
+  TRADITION_IDS,
   TRANSLATIONS,
   booksForTradition,
   chapterPath,
@@ -148,5 +150,31 @@ describe("psalm numbering", () => {
   it("converts between translations", () => {
     expect(convertPsalm(23, TRANSLATIONS.web.numbering, TRANSLATIONS.dra.numbering)).toBe(22);
     expect(convertPsalm(22, TRANSLATIONS.dra.numbering, TRANSLATIONS.web.numbering)).toBe(23);
+  });
+});
+
+describe("choosing a Bible within a denomination", () => {
+  it("uses the chosen Bible when the denomination offers it", () => {
+    expect(resolveSources("catholic", "genesis", "web-c")?.standard).toBe("web-c");
+    expect(resolveSources("catholic", "genesis", "dra")?.standard).toBe("dra");
+    expect(resolveSources("protestant", "matthew", "kjv")?.standard).toBe("kjv");
+  });
+
+  it("ignores a Bible the denomination does not offer", () => {
+    expect(resolveSources("catholic", "genesis", "kjv")?.standard).toBe("dra");
+    expect(resolveSources("orthodox", "matthew", "brenton")?.standard).toBe("web");
+  });
+
+  it("keeps Protestant shelves at 66 books even with the KJV Apocrypha edition", () => {
+    expect(booksForTradition("protestant", "standard", "kjv")).toHaveLength(66);
+    expect(booksForTradition("anglican", "standard")).toHaveLength(80);
+    expect(booksForTradition("catholic", "standard", "web-c")).toHaveLength(73);
+  });
+
+  it("offers at least one Bible for every denomination, all public domain", () => {
+    for (const id of TRADITION_IDS) {
+      expect(TRADITION_BIBLES[id].length).toBeGreaterThan(0);
+      for (const bible of TRADITION_BIBLES[id]) expect(TRANSLATIONS[bible].license).toBe("Public Domain");
+    }
   });
 });

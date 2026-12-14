@@ -1,4 +1,4 @@
-import type { TraditionId } from "@/content/bible/translations";
+import type { TraditionId, TranslationId } from "@/content/bible/translations";
 
 export const AGE_IDS = ["3-5", "6-8", "9-12", "13-15", "16-18"] as const;
 
@@ -100,6 +100,8 @@ export interface Profile {
   ageId: AgeId;
   /** Family tradition; profiles saved before this field existed read as protestant. */
   tradition: TraditionId;
+  /** Chosen Bible for that denomination; null means the denomination's default. */
+  bible: TranslationId | null;
   nickname: string;
   onboardedAt: string;
   completedStories: string[];

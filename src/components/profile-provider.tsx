@@ -8,7 +8,7 @@ import {
   useSyncExternalStore,
   type ReactNode,
 } from "react";
-import type { TraditionId } from "@/content/bible/translations";
+import type { TraditionId, TranslationId } from "@/content/bible/translations";
 import type { AgeId, Profile } from "@/content/types";
 import {
   STORAGE_EVENT,
@@ -29,6 +29,7 @@ interface ProfileContextValue {
   addMoment: () => void;
   setAge: (ageId: AgeId) => void;
   setTradition: (tradition: TraditionId) => void;
+  setBible: (bible: TranslationId | null) => void;
   setNickname: (nickname: string) => void;
   setTypeScale: (typeScale: Profile["typeScale"]) => void;
   setMotion: (motion: Profile["motion"]) => void;
@@ -119,7 +120,8 @@ export function ProfileProvider({ children }: { children: ReactNode }) {
         }),
       addMoment: () => commit((current) => ({ ...current, moments: current.moments + 1 })),
       setAge: (ageId) => commit((current) => ({ ...current, ageId })),
-      setTradition: (tradition) => commit((current) => ({ ...current, tradition })),
+      setTradition: (tradition) => commit((current) => ({ ...current, tradition, bible: null })),
+      setBible: (bible) => commit((current) => ({ ...current, bible })),
       setNickname: (nickname) =>
         commit((current) => ({ ...current, nickname: nickname.trim().slice(0, 24) })),
       setTypeScale: (typeScale) => commit((current) => ({ ...current, typeScale })),
