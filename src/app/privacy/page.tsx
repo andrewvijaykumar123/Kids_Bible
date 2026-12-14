@@ -1,0 +1,58 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+
+export const metadata: Metadata = {
+  title: "Privacy and safety",
+  description: "What Kids Bible stores, what it never collects, and where to find help.",
+  alternates: { canonical: "/privacy" },
+};
+
+export default function PrivacyPage() {
+  return (
+    <main className="welcome-shell" id="main-content">
+      <section className="welcome-panel" aria-labelledby="privacy-title">
+        <div className="welcome-step">
+          <h1 id="privacy-title">Privacy and safety</h1>
+          <p className="welcome-sub">
+            Kids Bible is a product of Cornerstone Tech Advisory LLP. This is a plain-language summary, not legal advice.
+          </p>
+
+          <h2>On this device</h2>
+          <p>
+            An age path, optional nickname, reading progress, bookmarks and settings stay in this browser. There are no
+            ads, trackers or public profiles.
+          </p>
+
+          <h2>Optional grown-up account</h2>
+          <p>
+            Only a parent or guardian can create one, using an email address and a link we send. If they choose to save
+            progress, we store the age path, nickname and progress, encrypted, plus a record of when consent was given.
+            A grown-up can export or delete everything from the grown-up space at any time.
+          </p>
+
+          <h2>AI study helps</h2>
+          <p>
+            Optional helps receive only an age band and the public Bible passage or story being read, and one short
+            follow-up question. No name, email or history is sent. Anything about harm or danger skips AI entirely and
+            points to a trusted adult.
+          </p>
+
+          <h2>If a child needs help now</h2>
+          <p>Tell a trusted grown-up. In India you can also reach:</p>
+          <ul>
+            <li>Emergency services: 112</li>
+            <li>Childline (children): 1098</li>
+            <li>Tele-MANAS (mental health support): 14416</li>
+          </ul>
+
+          <h2>Contact</h2>
+          <p>
+            Questions or requests to see or delete data:{" "}
+            <a href="mailto:wecare@cornerstonetech.co.in">wecare@cornerstonetech.co.in</a>.
+          </p>
+          <Link className="button button-soft" href="/">Back home</Link>
+        </div>
+      </section>
+    </main>
+  );
+}

@@ -135,6 +135,8 @@ export function SafetyExplainer() {
         <li><Check /><span><strong>No divine impersonation.</strong> The app never claims to be Jesus or to speak with new divine authority.</span></li>
       </ul>
       <p className="safety-limits">
+        If a child needs help now (India): emergency 112, Childline 1098, Tele-MANAS 14416.
+        <br />
         Kids Bible supports families; it does not replace a church community, professional care,
         or emergency services.
       </p>

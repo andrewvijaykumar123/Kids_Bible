@@ -26,6 +26,7 @@ import {
   translationFor,
 } from "@/content/bible/translations";
 import { prefetchBibleChapter } from "@/lib/bible";
+import { TRADITION_PRAYERS } from "@/content/prayers";
 import { cn } from "@/lib/utils";
 
 type TestamentFilter = "old" | "new";
@@ -57,6 +58,7 @@ export function BibleBookshelf() {
   const standardAbbr = TRANSLATIONS[translationFor(tradition, "new", "standard")].abbreviation;
   const simpleAbbr = TRANSLATIONS[translationFor(tradition, "new", "simple")].abbreviation;
   const canonChapters = canon.reduce((sum, item) => sum + item.chapters, 0);
+  const prayer = TRADITION_PRAYERS[tradition];
 
   const normalized = query.trim().toLowerCase();
   const matching = useMemo(
@@ -188,6 +190,14 @@ export function BibleBookshelf() {
           “{guidance.question}”
         </span>
       </motion.section>
+
+      <section className="bible-guidance" aria-label={prayer.title}>
+        <div>
+          <span className="eyebrow">{prayer.note}</span>
+          <h2>{prayer.title}</h2>
+          <p>{prayer.text}</p>
+        </div>
+      </section>
 
       {bookmarks.length > 0 && (
         <section className="bible-bookmarks" aria-labelledby="bible-bookmarks-title">

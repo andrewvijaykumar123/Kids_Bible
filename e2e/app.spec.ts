@@ -177,10 +177,28 @@ test.describe("public and child journeys", () => {
     await page.reload();
     await expect(page.getByLabel(/What is 8/)).toBeVisible();
   });
+
+  test("grown-up space still works when the account service is down", async ({ page }) => {
+    await page.route("**/api/v2/**", (route) => route.fulfill({ status: 503, body: "{}" }));
+    await seedProfile(page);
+    await page.goto("/parent");
+    await page.getByLabel(/What is 8/).fill("48");
+    await page.getByRole("button", { name: "Open controls" }).click();
+    await expect(page.getByRole("heading", { name: /Care, clarity/u })).toBeVisible();
+    await expect(page.getByRole("button", { name: "Email me a sign-in link" })).toBeDisabled();
+  });
+
+  test("privacy page lists help numbers and the Bible shelf shows a tradition prayer", async ({ page }) => {
+    await page.goto("/privacy");
+    await expect(page.getByText("Childline (children): 1098")).toBeVisible();
+    await seedProfile(page, { tradition: "orthodox" });
+    await page.goto("/bible");
+    await expect(page.getByText("Lord Jesus Christ, Son of God")).toBeVisible();
+  });
 });
 
 test.describe("accessibility", () => {
-  for (const route of ["/home", "/stories", "/bible/genesis?chapter=1", "/companion"]) {
+  for (const route of ["/home", "/stories", "/bible/genesis?chapter=1", "/companion", "/privacy"]) {
     test(`no serious accessibility violations on ${route}`, async ({ page }, testInfo) => {
       test.skip(testInfo.project.name !== "desktop-chromium", "Axe scan runs once per route");
       await seedProfile(page);

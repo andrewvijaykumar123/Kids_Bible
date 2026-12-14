@@ -22,6 +22,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
       priority: 0.6,
     })),
     { url: `${siteUrl}/scripture`, changeFrequency: "weekly", priority: 0.7 },
+    { url: `${siteUrl}/privacy`, changeFrequency: "yearly", priority: 0.3 },
     { url: `${siteUrl}/companion`, changeFrequency: "monthly", priority: 0.6 },
   ];
 }
