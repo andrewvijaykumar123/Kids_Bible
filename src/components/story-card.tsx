@@ -14,7 +14,16 @@ export function StoryCard({
 }) {
   return (
     <Link href={`/stories/${story.slug}`} className="story-card">
-      <StoryArtwork art={story.art} title={story.title} className="story-card-art" />
+      <div className="story-card-visual">
+        <StoryArtwork art={story.art} title={story.title} className="story-card-art" />
+        <h3 className="story-card-art-title">
+          {AGE_IDS.map((ageId: AgeId) => (
+            <span key={ageId} className="age-variant" data-age-variant={ageId}>
+              {story.variantTitles[ageId]}
+            </span>
+          ))}
+        </h3>
+      </div>
       <div className="story-card-body">
         <div className="story-card-meta">
           <span>{story.theme}</span>
@@ -28,13 +37,6 @@ export function StoryCard({
           </span>
           {completed && <span className="story-done">Completed</span>}
         </div>
-        <h3>
-          {AGE_IDS.map((ageId: AgeId) => (
-            <span key={ageId} className="age-variant" data-age-variant={ageId}>
-              {story.variantTitles[ageId]}
-            </span>
-          ))}
-        </h3>
         <p>{story.subtitle}</p>
         <span className="story-card-link">
           Open story <ArrowUpRight size={16} aria-hidden="true" />
