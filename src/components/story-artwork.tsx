@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, type PointerEvent } from "react";
+import { useEffect, useRef, type PointerEvent } from "react";
 import type { Story } from "@/content/types";
 import { cn } from "@/lib/utils";
 
@@ -10,14 +10,32 @@ export function StoryArtwork({
   className,
   priority = false,
   interactive = priority,
+  beat = 0,
 }: {
   art: Story["art"];
   title: string;
   className?: string;
   priority?: boolean;
   interactive?: boolean;
+  /** Story page index; moves the sun and lights so the scene changes as the story unfolds. */
+  beat?: number;
 }) {
   const artworkRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!interactive) return;
+    const node = artworkRef.current;
+    const onTilt = (event: DeviceOrientationEvent) => {
+      if (event.gamma === null || event.beta === null) return;
+      const x = Math.max(-1, Math.min(1, event.gamma / 30));
+      const y = Math.max(-1, Math.min(1, (event.beta - 45) / 30));
+      node?.style.setProperty("--scene-x", x.toFixed(3));
+      node?.style.setProperty("--scene-y", y.toFixed(3));
+    };
+    if (!window.matchMedia("(pointer: coarse)").matches) return;
+    window.addEventListener("deviceorientation", onTilt, { passive: true });
+    return () => window.removeEventListener("deviceorientation", onTilt);
+  }, [interactive]);
 
   const trackPointer = (event: PointerEvent<HTMLDivElement>) => {
     if (event.pointerType !== "mouse" || !artworkRef.current) return;
@@ -39,6 +57,7 @@ export function StoryArtwork({
       className={cn("story-artwork", `art-${art}`, className)}
       data-art={art}
       data-interactive={interactive ? "true" : undefined}
+      data-beat={beat % 4}
       onPointerMove={trackPointer}
       onPointerLeave={resetPointer}
     >
@@ -170,6 +189,14 @@ export function StoryArtwork({
             <path d="M171 365c14-59 0-106-28-150M170 365c33-46 62-66 97-82" className="art-tree-small" />
             <circle cx="131" cy="205" r="20" className="art-tree-small" />
             <circle cx="277" cy="274" r="16" className="art-tree-small" />
+          </g>
+        )}
+
+        {art === "storm" && (
+          <g className="art-rain">
+            {Array.from({ length: 14 }, (_, i) => (
+              <path key={i} d={`M${60 + i * 52} -20l-8 26`} style={{ animationDelay: `${(i % 5) * -0.28}s` }} />
+            ))}
           </g>
         )}
 

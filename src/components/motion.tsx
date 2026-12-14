@@ -11,8 +11,11 @@ import {
   type Variants,
 } from "motion/react";
 import { usePathname } from "next/navigation";
-import { useEffect, type ReactNode } from "react";
+import { useEffect, useSyncExternalStore, type ReactNode } from "react";
 import { useProfile } from "@/components/profile-provider";
+import { feedback, unlockAudio } from "@/lib/sfx";
+import { enableDpadNavigation } from "@/lib/spatial-nav";
+import { computeTier, readDeviceHints, type MotionTier } from "@/lib/tier";
 import { cn } from "@/lib/utils";
 
 const EASE = [0.22, 1, 0.36, 1] as const;
@@ -31,8 +34,22 @@ export function useMotionSettings() {
   };
 }
 
+const subscribeNothing = () => () => {};
+
+/** full = WebGL and particles, lite = CSS/SVG only, minimal = no motion. */
+export function useMotionTier(): MotionTier {
+  const { preference } = useMotionSettings();
+  const systemReduced = Boolean(useReducedMotion());
+  return useSyncExternalStore(
+    subscribeNothing,
+    () => computeTier({ preference, systemReduced, ...readDeviceHints() }),
+    () => "lite" as MotionTier,
+  );
+}
+
 export function MotionRoot({ children }: { children: ReactNode }) {
   const { reduce, preference } = useMotionSettings();
+  const tier = useMotionTier();
   const { profile } = useProfile();
   const tradition = profile?.tradition;
 
@@ -42,6 +59,33 @@ export function MotionRoot({ children }: { children: ReactNode }) {
       delete document.documentElement.dataset.motion;
     };
   }, [preference]);
+
+  useEffect(() => {
+    document.documentElement.dataset.tier = tier;
+    return () => {
+      delete document.documentElement.dataset.tier;
+    };
+  }, [tier]);
+
+  useEffect(() => {
+    const unlock = () => unlockAudio();
+    const tap = (event: PointerEvent) => {
+      const target = (event.target as Element | null)?.closest(
+        "button, a[href], [role='button'], .bottom-nav a",
+      );
+      if (target && !target.hasAttribute("disabled")) feedback("tap");
+    };
+    window.addEventListener("pointerdown", unlock, { once: true, passive: true });
+    window.addEventListener("keydown", unlock, { once: true, passive: true });
+    document.addEventListener("pointerdown", tap, { passive: true });
+    const stopDpad = enableDpadNavigation();
+    return () => {
+      window.removeEventListener("pointerdown", unlock);
+      window.removeEventListener("keydown", unlock);
+      document.removeEventListener("pointerdown", tap);
+      stopDpad();
+    };
+  }, []);
 
   useEffect(() => {
     if (!tradition) return;

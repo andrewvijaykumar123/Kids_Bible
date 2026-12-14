@@ -7,12 +7,16 @@ import {
   LibraryBig,
   ShieldCheck,
   Sparkles,
+  Volume2,
+  VolumeX,
 } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { motion } from "motion/react";
 import { useEffect, useState, type ReactNode } from "react";
 import { Brand } from "@/components/brand";
+import { Mascot } from "@/components/mascot";
+import { useSoundOn, setSoundOn } from "@/lib/sfx";
 import { OfflineBanner } from "@/components/offline-banner";
 import { SeedLauncher } from "@/components/seed-launcher";
 import { PageTransition, useMotionSettings } from "@/components/motion";
@@ -50,6 +54,7 @@ export function AppShell({ children }: { children: ReactNode }) {
   const pathname = usePathname();
   const { profile, ready } = useProfile();
   const { reduce } = useMotionSettings();
+  const soundOn = useSoundOn();
   const [scrolled, setScrolled] = useState(false);
   const guestAllowed = !profile && isPublicJourney(pathname);
 
@@ -86,6 +91,15 @@ export function AppShell({ children }: { children: ReactNode }) {
       <header className={cn("app-header", scrolled && "is-scrolled")}>
         <Brand />
         <div className="app-header-right">
+          <button
+            type="button"
+            className="icon-button sound-toggle"
+            aria-pressed={soundOn}
+            aria-label={soundOn ? "Mute sounds" : "Turn sounds on"}
+            onClick={() => setSoundOn(!soundOn)}
+          >
+            {soundOn ? <Volume2 size={18} aria-hidden="true" /> : <VolumeX size={18} aria-hidden="true" />}
+          </button>
           <Link className="age-chip" href={profile ? "/parent" : "/welcome"}>
             <Sparkles size={14} aria-hidden="true" />
             {profile ? age.years : "Choose a path"}
@@ -158,6 +172,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         })}
       </nav>
       <SeedLauncher />
+      <Mascot />
       <OfflineBanner />
     </div>
   );

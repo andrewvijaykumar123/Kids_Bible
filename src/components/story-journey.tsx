@@ -6,6 +6,8 @@ import { useState } from "react";
 import { AiStoryWonder } from "@/components/ai/ai-story-wonder";
 import { useProfile } from "@/components/profile-provider";
 import type { Story, StoryVariant } from "@/content/types";
+import { emitMascot } from "@/lib/mascot-bus";
+import { feedback } from "@/lib/sfx";
 import { cn } from "@/lib/utils";
 
 export function StoryJourney({
@@ -69,7 +71,12 @@ export function StoryJourney({
                 selected === index && "is-selected",
                 answered && index === quiz.answer && "is-correct",
               )}
-              onClick={() => setSelected(index)}
+              onClick={() => {
+                setSelected(index);
+                const right = index === quiz.answer;
+                feedback(right ? "chime" : "oops");
+                emitMascot(right ? "cheer" : "think");
+              }}
               aria-pressed={selected === index}
             >
               <span>{String.fromCharCode(65 + index)}</span>

@@ -15,6 +15,7 @@ import { getAgeBand } from "@/content/ages";
 import { SCRIPTURE_TRANSLATION } from "@/content/scriptures";
 import { CORE_STORY_DAYS } from "@/content/stories/catalog";
 import { buildDailyPlan } from "@/lib/daily";
+import { HeroBook } from "@/components/hero-book";
 import { storyTransitionName } from "@/lib/motion";
 import { clamp } from "@/lib/utils";
 
@@ -82,6 +83,7 @@ export function TodayView() {
   return (
     <div className="today-page" data-day-part={dayPart}>
       <motion.section className="today-heading" {...enter()}>
+        <HeroBook />
         <div>
           <span className="eyebrow"><Sparkles size={14} /> {dateLabel}, Day {plan.day} of {plan.totalDays}{plan.leapDay ? ", Leap-day bonus" : ""}</span>
           <AnimatedTitle text={`${greeting}${profile.nickname ? `, ${profile.nickname}` : ""}.`} />

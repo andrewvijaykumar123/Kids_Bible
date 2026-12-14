@@ -7,6 +7,8 @@ import { useEffect, useState, useSyncExternalStore, ViewTransition } from "react
 import { useMotionSettings, ReadingProgress } from "@/components/motion";
 import { AnimatedTitle } from "@/components/titles";
 import { pickVoice } from "@/lib/speech";
+import { emitMascot } from "@/lib/mascot-bus";
+import { duckSfx, feedback } from "@/lib/sfx";
 import { useProfile } from "@/components/profile-provider";
 import { StoryArtwork } from "@/components/story-artwork";
 import { StoryJourney } from "@/components/story-journey";
@@ -21,6 +23,18 @@ function subscribeToNothing(): () => void {
 
 function getVoiceReady(): boolean {
   return typeof window !== "undefined" && "speechSynthesis" in window;
+}
+
+function SpokenText({ text, at }: { text: string; at: number }) {
+  const rest = text.slice(at);
+  const word = rest.match(/^\S+/)?.[0] ?? "";
+  return (
+    <>
+      <span className="said-text">{text.slice(0, at)}</span>
+      <mark className="saying-word">{word}</mark>
+      {rest.slice(word.length)}
+    </>
+  );
 }
 
 export function StoryReader({ story }: { story: Story }) {
@@ -41,6 +55,7 @@ export function StoryReader({ story }: { story: Story }) {
   };
   const [phase, setPhase] = useState<"read" | "journey">("read");
   const [speaking, setSpeaking] = useState(false);
+  const [spoken, setSpoken] = useState(0);
   const voiceReady = useSyncExternalStore(subscribeToNothing, getVoiceReady, () => false);
   const [direction, setDirection] = useState<1 | -1>(1);
 
@@ -52,6 +67,16 @@ export function StoryReader({ story }: { story: Story }) {
       window.speechSynthesis.cancel();
     };
   }, [voiceReady]);
+
+  useEffect(() => {
+    if (!speaking) return;
+    duckSfx(true);
+    emitMascot("read");
+    return () => {
+      duckSfx(false);
+      emitMascot("idle");
+    };
+  }, [speaking]);
 
   useEffect(() => {
     if (!profile) return;
@@ -86,6 +111,8 @@ export function StoryReader({ story }: { story: Story }) {
     utterance.volume = 1;
     utterance.onend = () => setSpeaking(false);
     utterance.onerror = () => setSpeaking(false);
+    utterance.onboundary = (event) => setSpoken(event.charIndex);
+    setSpoken(0);
     setSpeaking(true);
     // Chrome drops an utterance queued in the same tick as cancel().
     if (wasBusy) window.setTimeout(() => synth.speak(utterance), 60);
@@ -98,6 +125,7 @@ export function StoryReader({ story }: { story: Story }) {
       setSpeaking(false);
     }
     setDirection(1);
+    feedback("page");
     if (page < variant.pages.length - 1) setPage((current) => current + 1);
     else setPhase("journey");
   };
@@ -108,6 +136,7 @@ export function StoryReader({ story }: { story: Story }) {
       setSpeaking(false);
     }
     setDirection(-1);
+    feedback("page");
     setPage((current) => Math.max(0, current - 1));
   };
 
@@ -151,7 +180,7 @@ export function StoryReader({ story }: { story: Story }) {
             share="morph"
             default="none"
           >
-            <StoryArtwork art={story.art} title={variant.title} className="reader-art" priority />
+            <StoryArtwork art={story.art} title={variant.title} className="reader-art" priority beat={page} />
           </ViewTransition>
           <article className="reader-card">
             <div className="reader-progress">
@@ -187,9 +216,20 @@ export function StoryReader({ story }: { story: Story }) {
               }
               animate={{ opacity: 1, x: 0, rotateY: 0 }}
               transition={{ duration: reduce ? 0 : 0.36, ease: EASE_OUT }}
-              style={{ transformPerspective: 1000 }}
+              style={{ transformPerspective: 1000, touchAction: "pan-y" }}
+              onPanEnd={(_, info) => {
+                if (Math.abs(info.offset.x) < 70 || Math.abs(info.offset.x) < Math.abs(info.offset.y) * 1.5) return;
+                if (info.offset.x < 0) advance();
+                else if (page > 0) goBack();
+              }}
             >
-              <p>{variant.pages[page]}</p>
+              <p>
+                {speaking ? (
+                  <SpokenText text={variant.pages[page]} at={spoken} />
+                ) : (
+                  variant.pages[page]
+                )}
+              </p>
             </motion.div>
 
             <div className="reader-actions">

@@ -21,7 +21,16 @@ const cssBytes = chunkFiles
       total + gzipSync(readFileSync(path.join(chunksDirectory, file))).length,
     0,
   );
-const javascript = chunkFiles.filter((file) => file.endsWith(".js"));
+const allJavascript = chunkFiles.filter((file) => file.endsWith(".js"));
+// The three.js chunk loads only on full-tier WebGL devices, so it has its own budget.
+const isWebGlChunk = (file) =>
+  readFileSync(path.join(chunksDirectory, file), "utf8").includes("WebGLRenderer");
+const webglChunks = allJavascript.filter(isWebGlChunk);
+const javascript = allJavascript.filter((file) => !webglChunks.includes(file));
+const webglBytes = webglChunks.reduce(
+  (total, file) => total + gzipSync(readFileSync(path.join(chunksDirectory, file))).length,
+  0,
+);
 const largestChunk = javascript.reduce(
   (largest, file) => Math.max(largest, readFileSync(path.join(chunksDirectory, file)).length),
   0,
@@ -37,6 +46,7 @@ const budgets = [
   ["all CSS (gzip)", cssBytes, 40 * 1024],
   ["largest JavaScript chunk (raw)", largestChunk, 240 * 1024],
   ["all JavaScript chunks (gzip)", totalJavascriptBytes, 420 * 1024],
+  ["lazy WebGL chunk (gzip)", webglBytes, 260 * 1024],
 ];
 
 let failed = false;

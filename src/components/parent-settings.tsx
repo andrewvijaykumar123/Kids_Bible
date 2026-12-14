@@ -4,11 +4,13 @@ import { Check, ShieldCheck, Sparkles } from "lucide-react";
 import { useState } from "react";
 import { useProfile } from "@/components/profile-provider";
 import { AGE_BANDS } from "@/content/ages";
+import { setSoundOn, useSoundOn } from "@/lib/sfx";
 import { TRADITIONS, TRADITION_IDS } from "@/content/bible/translations";
 import { cn } from "@/lib/utils";
 
 export function ExperienceSettings() {
   const { profile, setAge, setTradition, setNickname, setTypeScale, setMotion } = useProfile();
+  const soundOn = useSoundOn();
   const [nickname, setNicknameValue] = useState(profile?.nickname ?? "");
   const [savedMessage, setSavedMessage] = useState(false);
 
@@ -116,6 +118,20 @@ export function ExperienceSettings() {
       <p className="setting-help">
         Calmer reduces movement and follows the device&apos;s accessibility preference.
       </p>
+      <span className="field-label">Sounds and vibration</span>
+      <div className="segmented-control" aria-label="Sounds and vibration">
+        {([[true, "On"], [false, "Off"]] as const).map(([value, label]) => (
+          <button
+            key={label}
+            type="button"
+            className={cn(soundOn === value && "is-active")}
+            aria-pressed={soundOn === value}
+            onClick={() => setSoundOn(value)}
+          >
+            {label}
+          </button>
+        ))}
+      </div>
     </section>
   );
 }
