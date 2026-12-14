@@ -82,8 +82,7 @@ Install Chromium once for browser tests with `npm run test:e2e:install`.
 | `/stories/[slug]` | Pre-generated | 366 static story routes with age-specific reading, narration, prayer, and quiz journeys |
 | `/bible` | Pre-generated guest shell | Complete 66-book bookshelf with search, Testament filters, and saved places |
 | `/bible/[book]` | Pre-generated shell + chapter data | Chapter reader with read-aloud, glossary, bookmarks, and caregiver mode |
-| `/bible-chapters/[book]/[chapter].json` | Generated at build | Small per-chapter WEB payloads for the reader |
-| `/bible-simple/[book]/[chapter]` | Dynamic data route | Cached BBE chapter for ages 3–12, with WEB fallback |
+| `/bible/[translation]/[book]/[chapter].json` | Static, committed | Per-chapter payloads for WEB, BBE, WEB Catholic, Douay-Rheims, KJV with Apocrypha and Brenton (built by `scripts/bible/build.mjs`) |
 | `/companion` | Static shell + client profile | Structured age-specific life guidance |
 | `/scripture` | Pre-generated guest shell | Curated Scripture explorer |
 | `/parent` | Static shell, no-index | Gated family controls |
@@ -113,7 +112,7 @@ The production project is connected to this GitHub repository. Pushes to `main` 
 - No API stores request bodies, handles direct messages, or logs child input.
 - AI requests send only an age band, the selected public passage/story/topic, and one follow-up question for the current age band. No nickname, profile, IP address, or conversation history is sent to the model.
 - Cloudflare Workers AI documents zero data retention for standard inference and does not use inputs to train models. AI Gateway raw logging is not enabled.
-- `/api/` and `/parent` are excluded from service-worker caching. Opened `/bible-simple/` chapters are cached on the device.
+- `/api/` and `/parent` are excluded from service-worker caching. Opened `/bible/` chapter files are cached on the device.
 - Bible text is fetched as static public-domain chapter data; read books are cached on the device for offline use.
 - Public identity, advertising, behavioural analytics, and open-ended child chat are intentionally absent.
 - AI helpers fail closed to pre-written guided content when quota, safety, network, or output validation fails.

@@ -2,12 +2,13 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { BibleReader } from "@/components/bible-reader";
+import { EXTRA_BOOKS } from "@/content/bible/extra-books";
 import { BIBLE_BOOKS, getBibleBook } from "@/content/bible/books";
 
 export const dynamicParams = false;
 
 export function generateStaticParams() {
-  return BIBLE_BOOKS.map((book) => ({ book: book.slug }));
+  return [...BIBLE_BOOKS, ...EXTRA_BOOKS].map((book) => ({ book: book.slug }));
 }
 
 export async function generateMetadata({
@@ -20,7 +21,7 @@ export async function generateMetadata({
   if (!book) return {};
   return {
     title: book.name,
-    description: `Read ${book.name} in the World English Bible, with a simpler Bible in Basic English reading for ages 3–12, read-aloud, and age-appropriate helps.`,
+    description: `Read ${book.name} with age-appropriate Bible translations for your family's tradition, read-aloud, and age-appropriate helps.`,
     alternates: { canonical: `/bible/${book.slug}` },
   };
 }

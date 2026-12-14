@@ -15,20 +15,27 @@ import { Stagger, StaggerItem, useMotionSettings } from "@/components/motion";
 import { useProfile } from "@/components/profile-provider";
 import { getAgeBand } from "@/content/ages";
 import {
-  BIBLE_BOOKS,
   BIBLE_SECTIONS,
-  BIBLE_STATS,
+  getBibleBook,
   type BibleBook,
+  type BibleSection,
 } from "@/content/bible/books";
+import {
+  TRANSLATIONS,
+  booksForTradition,
+  translationFor,
+} from "@/content/bible/translations";
 import { prefetchBibleChapter } from "@/lib/bible";
 import { cn } from "@/lib/utils";
 
 type TestamentFilter = "old" | "new";
 
+const SHELF_SECTIONS: readonly BibleSection[] = [...BIBLE_SECTIONS, "Deuterocanon"];
+
 function bookmarkFor(value: string): { book: BibleBook; chapter: number } | null {
   const [slug, chapterText] = value.split(":");
   const chapter = Number.parseInt(chapterText ?? "", 10);
-  const book = BIBLE_BOOKS.find((item) => item.slug === slug);
+  const book = slug ? getBibleBook(slug) : undefined;
   if (!book || !Number.isFinite(chapter) || chapter < 1 || chapter > book.chapters) {
     return null;
   }
@@ -41,18 +48,28 @@ export function BibleBookshelf() {
   const [testament, setTestament] = useState<TestamentFilter>("old");
   const [query, setQuery] = useState("");
 
+  const tradition = profile?.tradition ?? "protestant";
+  const canon = useMemo(() => booksForTradition(tradition, "standard"), [tradition]);
+  const shelfBooks = useMemo(
+    () => canon.map((item) => getBibleBook(item.slug)).filter((book): book is BibleBook => Boolean(book)),
+    [canon],
+  );
+  const standardAbbr = TRANSLATIONS[translationFor(tradition, "new", "standard")].abbreviation;
+  const simpleAbbr = TRANSLATIONS[translationFor(tradition, "new", "simple")].abbreviation;
+  const canonChapters = canon.reduce((sum, item) => sum + item.chapters, 0);
+
   const normalized = query.trim().toLowerCase();
   const matching = useMemo(
     () =>
       normalized
-        ? BIBLE_BOOKS.filter(
+        ? shelfBooks.filter(
             (book) =>
               book.name.toLowerCase().includes(normalized) ||
               book.shortName.toLowerCase().includes(normalized) ||
               book.section.toLowerCase().includes(normalized),
           )
-        : BIBLE_BOOKS.filter((book) => book.testament === testament),
-    [normalized, testament],
+        : shelfBooks.filter((book) => book.testament === testament),
+    [normalized, testament, shelfBooks],
   );
 
   const age = getAgeBand(profile?.ageId ?? "9-12");
@@ -66,7 +83,7 @@ export function BibleBookshelf() {
     .filter((item): item is { book: BibleBook; chapter: number } => item !== null)
     .slice(-6)
     .reverse();
-  const grouped = BIBLE_SECTIONS.map((section) => ({
+  const grouped = SHELF_SECTIONS.map((section) => ({
     section,
     books: matching.filter((book) => book.section === section),
   })).filter((group) => group.books.length > 0);
@@ -88,7 +105,7 @@ export function BibleBookshelf() {
           }
         : {
             title: "Read widely. Read slowly.",
-            body: "This is the complete World English Bible for older readers, with a simpler Bible in Basic English reading for ages 3–12. Book notes give context, but they do not replace wise teachers or your own careful reading.",
+            body: "This is the complete text for your family's tradition, with a simpler reading for ages 3–12. Book notes give context, but they do not replace wise teachers or your own careful reading.",
             action: "Full text · Public domain",
             question: "What question are you bringing to Scripture today?",
           };
@@ -103,7 +120,7 @@ export function BibleBookshelf() {
       >
         <div className="bible-hero-copy">
           <span className="eyebrow">
-            <BookOpenText size={15} /> The whole library · {BIBLE_STATS.books} books
+            <BookOpenText size={15} /> The whole library · {canon.length} books
           </span>
           <h1>
             The whole story.
@@ -136,19 +153,19 @@ export function BibleBookshelf() {
 
         <aside className="bible-hero-card" aria-label="Bible translation and contents">
           <span className="bible-card-kicker">Complete Bible</span>
-          <strong>66</strong>
+          <strong>{canon.length}</strong>
           <span>books</span>
           <div className="bible-card-stats">
             <div>
-              <b>{BIBLE_STATS.chapters.toLocaleString("en-GB")}</b>
+              <b>{canonChapters.toLocaleString("en-GB")}</b>
               <span>chapters</span>
             </div>
             <div>
-              <b>WEB</b>
+              <b>{standardAbbr}</b>
               <span>public domain</span>
             </div>
           </div>
-          <p>WEB for 13–18 · BBE for 3–12</p>
+          <p>{standardAbbr} for 13–18 · {simpleAbbr} for 3–12</p>
         </aside>
       </motion.section>
 

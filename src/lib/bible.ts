@@ -3,6 +3,13 @@ import {
   getBibleBook,
   type BibleBook,
 } from "@/content/bible/books";
+import {
+  bookChapterNumbers,
+  booksForTradition,
+  chapterPath,
+  type TraditionId,
+  type TranslationId,
+} from "@/content/bible/translations";
 
 export interface BibleVerse {
   number: number;
@@ -30,16 +37,24 @@ export const BIBLE_TRANSLATION = {
 
 const chapterCache = new Map<string, Promise<BibleChapter>>();
 
-export function bibleChapterDataPath(slug: string, chapter: number): string {
-  return `/bible-chapters/${slug}/${chapter}.json`;
+export function bibleChapterDataPath(
+  slug: string,
+  chapter: number,
+  translation: TranslationId = "web",
+): string {
+  return chapterPath(translation, slug, chapter);
 }
 
-export function loadBibleChapter(slug: string, chapter: number): Promise<BibleChapter> {
-  const key = `${slug}:${chapter}`;
+export function loadBibleChapter(
+  slug: string,
+  chapter: number,
+  translation: TranslationId = "web",
+): Promise<BibleChapter> {
+  const key = `${translation}:${slug}:${chapter}`;
   const cached = chapterCache.get(key);
   if (cached) return cached;
 
-  const request = fetch(bibleChapterDataPath(slug, chapter), {
+  const request = fetch(bibleChapterDataPath(slug, chapter, translation), {
     headers: { Accept: "application/json" },
   }).then(async (response) => {
     if (!response.ok) {
@@ -61,8 +76,12 @@ export function loadBibleChapter(slug: string, chapter: number): Promise<BibleCh
   return request;
 }
 
-export function prefetchBibleChapter(slug: string, chapter: number): void {
-  void loadBibleChapter(slug, chapter).catch(() => {});
+export function prefetchBibleChapter(
+  slug: string,
+  chapter: number,
+  translation: TranslationId = "web",
+): void {
+  void loadBibleChapter(slug, chapter, translation).catch(() => {});
 }
 
 export function getChapter(
@@ -110,6 +129,41 @@ export function getAdjacentChapter(
   if (chapter > 1) return { book, chapter: chapter - 1 };
   const previousBook = BIBLE_BOOKS.find((item) => item.order === book.order - 1);
   return previousBook ? { book: previousBook, chapter: previousBook.chapters } : null;
+}
+
+/** Nearest valid chapter number in `numbers` (which may skip or not start at 1). */
+export function pickChapter(numbers: readonly number[], value: string | number | null | undefined): number {
+  const first = numbers[0] ?? 1;
+  const parsed = typeof value === "number" ? value : Number.parseInt(String(value ?? ""), 10);
+  if (!Number.isFinite(parsed)) return first;
+  return numbers.reduce((best, n) => (Math.abs(n - parsed) < Math.abs(best - parsed) ? n : best), first);
+}
+
+/** Previous/next chapter following the order and chapter numbering of a tradition's canon. */
+export function getAdjacentChapterFor(
+  tradition: TraditionId,
+  book: BibleBook,
+  chapter: number,
+  direction: -1 | 1,
+): AdjacentChapter | null {
+  const list = booksForTradition(tradition, "standard");
+  const index = list.findIndex((item) => item.slug === book.slug);
+  if (index === -1) return getAdjacentChapter(book, chapter, direction);
+
+  const numbers = bookChapterNumbers(list[index]);
+  const target = numbers.indexOf(chapter) + direction;
+  if (numbers.includes(chapter) && target >= 0 && target < numbers.length) {
+    return { book, chapter: numbers[target] };
+  }
+
+  const neighbour = list[index + direction];
+  const neighbourBook = neighbour ? getBibleBook(neighbour.slug) : undefined;
+  if (!neighbour || !neighbourBook) return null;
+  const neighbourNumbers = bookChapterNumbers(neighbour);
+  return {
+    book: neighbourBook,
+    chapter: direction === 1 ? neighbourNumbers[0] : neighbourNumbers[neighbourNumbers.length - 1],
+  };
 }
 
 export function chapterHref(book: BibleBook, chapter: number): string {

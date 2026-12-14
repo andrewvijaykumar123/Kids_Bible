@@ -22,9 +22,6 @@
 /.next/
 /out/
 
-# generated at build time
-/public/bible-chapters/
-
 # production
 /build
 
@@ -56,3 +53,7 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# worker dependencies
+cloudflare/*/node_modules/
+cloudflare/*/.wrangler/

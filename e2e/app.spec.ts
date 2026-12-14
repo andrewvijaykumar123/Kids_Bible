@@ -150,6 +150,14 @@ test.describe("public and child journeys", () => {
     await expectNoHorizontalOverflow(page);
   });
 
+  test("Catholic reader shows deuterocanonical books and the Douay-Rheims text", async ({ page }) => {
+    await seedProfile(page, { ageId: "16-18", tradition: "catholic" });
+    await page.goto("/bible/tobit?chapter=1");
+    await expect(page.getByRole("heading", { level: 1, name: "Tobit" })).toBeVisible();
+    await expect(page.getByText(/Douay-Rheims/u).first()).toBeVisible();
+    await expectNoHorizontalOverflow(page);
+  });
+
   test("companion keeps trusted-adult guidance visible", async ({ page }) => {
     await seedProfile(page);
     await page.goto("/companion?topic=fear");

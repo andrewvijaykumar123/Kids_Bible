@@ -58,7 +58,7 @@ const nextConfig: NextConfig = {
         ],
       },
       {
-        source: "/bible-chapters/:path*",
+        source: "/bible/:translation(web|bbe|web-c|dra|kjv|brenton)/:path*",
         headers: [
           { key: "Cache-Control", value: "public, max-age=3600, stale-while-revalidate=86400" },
         ],

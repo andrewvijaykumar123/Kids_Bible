@@ -5,6 +5,7 @@ export const PROFILE_KEY = "kids-bible:profile:v1";
 export interface TestProfile {
   version: 1;
   ageId: "3-5" | "6-8" | "9-12" | "13-15" | "16-18";
+  tradition?: "protestant" | "catholic" | "orthodox" | "anglican";
   nickname: string;
   onboardedAt: string;
   completedStories: string[];
