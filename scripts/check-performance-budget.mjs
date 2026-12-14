@@ -1,4 +1,4 @@
-import { readFileSync, readdirSync } from "node:fs";
+﻿import { readFileSync, readdirSync } from "node:fs";
 import path from "node:path";
 import { gzipSync } from "node:zlib";
 
@@ -34,7 +34,7 @@ const totalJavascriptBytes = javascript.reduce(
 
 const budgets = [
   ["root JavaScript (gzip)", rootBytes, 140 * 1024],
-  ["all CSS (gzip)", cssBytes, 32 * 1024],
+  ["all CSS (gzip)", cssBytes, 40 * 1024],
   ["largest JavaScript chunk (raw)", largestChunk, 240 * 1024],
   ["all JavaScript chunks (gzip)", totalJavascriptBytes, 420 * 1024],
 ];

@@ -1,4 +1,4 @@
-/* Living Storybook: motion tokens, themes, living buttons, animated titles. */
+﻿/* Living Storybook: motion tokens, themes, living buttons, animated titles. */
 :root {
   --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
@@ -106,3 +106,23 @@ html[data-motion="reduced"] .at-word, html[data-motion="off"] .at-word { opacity
   *, *::before, *::after { animation: none !important; transition-duration: 0.01ms !important; }
   .at-word { opacity: 1; transform: none; filter: none; }
 }
+
+/* Device polish: tablet nav fix, remote/TV focus, 4K scale, scroll-driven card entrances. */
+@media (min-width: 600px) and (max-width: 1023px) {
+  .app-frame > .bottom-nav { left: 50%; right: auto; width: min(540px, calc(100% - 2rem)); transform: translateX(-50%); }
+  .seed-root { bottom: calc(104px + env(safe-area-inset-bottom)); }
+}
+a:focus-visible, button:focus-visible, select:focus-visible, input:focus-visible, summary:focus-visible, [tabindex]:focus-visible {
+  outline: 3px solid var(--gold); outline-offset: 3px; box-shadow: 0 0 0 7px var(--theme-glow);
+}
+@media (min-width: 1200px) and (hover: none), (min-width: 1200px) and (pointer: none) {
+  a:focus-visible, button:focus-visible, select:focus-visible, input:focus-visible { outline-width: 5px; outline-offset: 5px; }
+  .story-card:focus-within { transform: translateY(-8px) scale(1.02); box-shadow: var(--depth-3); }
+  .seed-button { width: 72px; height: 72px; }
+}
+@media (min-width: 2200px) { html { font-size: 26px; } }
+@supports (animation-timeline: view()) {
+  .story-card, .promise-card, .today-story, .continue-card { animation: card-rise linear backwards; animation-timeline: view(); animation-range: entry 0% entry 60%; }
+}
+@keyframes card-rise { from { opacity: 0.85; transform: translate3d(0, 34px, 0) scale(0.97); } to { opacity: 1; transform: none; } }
+@media (hover: hover) { .story-card:hover { transform: translateY(-6px); } }
