@@ -8,6 +8,7 @@
   "observability": { "enabled": true },
   "triggers": { "crons": ["17 3 * * *"] },
   "vars": {
+    "TURSO_DATABASE_URL": "libsql://kids-bible-quiz-andrewvijaykumar123outlook.aws-ap-south-1.turso.io",
     "APP_ORIGIN": "https://kids-bible-eight.vercel.app",
     "FROM_EMAIL": "Kids Bible <noreply@cornerstonetech.co.in>",
     "ZEPTOMAIL_API_URL": "https://api.zeptomail.in/v1.1/email"
