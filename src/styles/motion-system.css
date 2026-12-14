@@ -1,0 +1,106 @@
+/* Living Storybook: motion tokens, themes, living buttons, animated titles. */
+:root {
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --depth-1: 0 2px 6px rgba(23, 51, 60, 0.08);
+  --depth-2: 0 10px 26px rgba(23, 51, 60, 0.12);
+  --depth-3: 0 26px 60px rgba(23, 51, 60, 0.2);
+  --theme-glow: rgba(239, 189, 98, 0.35);
+}
+
+/* Denomination themes only re-tint accents, so contrast on text is unchanged. */
+html[data-tradition="catholic"] { --gold: #d99a3d; --gold-soft: #f1d49b; --violet: #9a7fbf; --coral: #d6705d; --theme-glow: rgba(154, 127, 191, 0.35); }
+html[data-tradition="orthodox"] { --gold: #e0b04a; --gold-soft: #f3dc9c; --sky: #6f9fc9; --coral: #c9604f; --theme-glow: rgba(224, 176, 74, 0.4); }
+html[data-tradition="anglican"] { --gold: #c9b05a; --gold-soft: #ebdca6; --sage: #6f9a78; --sky: #7fb0a8; --theme-glow: rgba(111, 154, 120, 0.35); }
+
+/* Living buttons: pointer-tracked sheen, springy press, idle breathing ring. */
+.button { position: relative; isolation: isolate; transition: transform 0.22s var(--ease-spring), box-shadow 0.25s var(--ease-out); }
+.button::after {
+  content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; z-index: 1;
+  background: radial-gradient(circle 80px at var(--px, 50%) var(--py, 50%), rgba(255, 255, 255, 0.4), transparent 70%);
+  opacity: 0; transition: opacity 0.25s;
+}
+.button:hover:not(:disabled)::after { opacity: 1; }
+.button:active:not(:disabled) { transform: scale(0.96); }
+.button-primary::before {
+  content: ""; position: absolute; inset: -2px; border-radius: inherit; pointer-events: none; z-index: -1;
+  border: 2px solid var(--gold); opacity: 0; animation: breathe-ring 3.6s ease-out 1.2s infinite;
+}
+.button-primary:hover::before, .button-primary:focus-visible::before { animation: none; }
+@keyframes breathe-ring { 0% { transform: scale(1); opacity: 0.55; } 70%, 100% { transform: scale(1.14, 1.35); opacity: 0; } }
+
+/* Animated titles: words rise in one at a time (pure CSS, SSR safe). */
+.at-word { display: inline-block; opacity: 0; transform: translateY(0.55em) rotate(3deg); filter: blur(4px); animation: at-in 0.7s var(--ease-out) forwards; animation-delay: calc(var(--i) * 70ms + 60ms); }
+.at-space { display: inline-block; width: 0.28em; }
+@keyframes at-in { to { opacity: 1; transform: none; filter: none; } }
+
+/* Skeleton shimmer for route loading states. */
+.route-skeleton { display: grid; gap: 14px; padding: 28px 0; }
+.route-skeleton span { display: block; height: 18px; border-radius: 10px; background: linear-gradient(90deg, var(--cream-deep) 0%, var(--paper) 50%, var(--cream-deep) 100%); background-size: 220% 100%; animation: shimmer 1.4s linear infinite; }
+.route-skeleton span:first-child { height: 44px; width: 60%; }
+.route-skeleton span:nth-child(3n) { width: 82%; }
+@keyframes shimmer { to { background-position: -220% 0; } }
+
+/* Scroll-driven depth: transform and opacity only, supported browsers only. */
+@supports (animation-timeline: scroll()) {
+  .app-frame::before {
+    content: ""; position: fixed; inset: -20vh -10vw; z-index: -1; pointer-events: none;
+    background: radial-gradient(40vmax 40vmax at 15% 20%, var(--theme-glow), transparent 70%), radial-gradient(35vmax 35vmax at 85% 70%, rgba(141, 188, 199, 0.25), transparent 70%);
+    animation: scene-drift linear both; animation-timeline: scroll(root);
+  }
+  .today-heading, .bible-reader-hero { animation: hero-recede linear both; animation-timeline: scroll(root); animation-range: 0 55vh; }
+  .bible-verse { animation: verse-light linear both; animation-timeline: view(); animation-range: entry 0% cover 40%; }
+}
+@keyframes scene-drift { to { transform: translate3d(-4vw, -16vh, 0) scale(1.08); } }
+@keyframes hero-recede { to { transform: translate3d(0, -28px, 0) scale(0.985); opacity: 0.8; } }
+@keyframes verse-light { from { opacity: 0.78; transform: translate3d(0, 6px, 0); } to { opacity: 1; transform: none; } }
+.app-frame { isolation: isolate; }
+
+/* Page turn when moving between chapters. */
+.bible-paper[data-turn] { transform-origin: left center; animation: page-turn 0.62s var(--ease-out) backwards; }
+.bible-paper[data-turn="prev"] { transform-origin: right center; --turn: 12deg; }
+.bible-paper[data-turn="next"] { --turn: -12deg; }
+@keyframes page-turn { from { opacity: 0; transform: perspective(1400px) rotateY(var(--turn)) translate3d(var(--shift, 24px), 0, 0); } }
+.bible-paper[data-turn="prev"] { --shift: -24px; }
+
+/* Seed launcher and search palette. */
+.seed-root { position: fixed; right: 16px; bottom: calc(84px + env(safe-area-inset-bottom)); z-index: 60; width: 0; height: 0; }
+@media (min-width: 900px) { .seed-root { right: 28px; bottom: 28px; } }
+.seed-button { position: absolute; z-index: 2; right: 0; bottom: 0; width: 56px; height: 56px; border-radius: 50%; border: 0; cursor: pointer; display: grid; place-items: center; color: var(--ink-deep); background: radial-gradient(circle at 30% 25%, var(--gold-soft), var(--gold)); box-shadow: var(--depth-3), 0 0 0 4px var(--theme-glow); touch-action: none; user-select: none; transition: transform 0.3s var(--ease-spring); }
+.seed-button[aria-expanded="true"] { transform: rotate(135deg) scale(1.05); }
+.seed-petal { position: absolute; z-index: 1; right: 2px; bottom: 2px; width: 52px; height: 52px; border-radius: 50%; display: grid; place-items: center; background: var(--paper); color: var(--ink); box-shadow: var(--depth-2); border: 1px solid var(--line); text-decoration: none; }
+.seed-petal.is-hot, .seed-petal:focus-visible { background: var(--ink); color: var(--cream); outline: 3px solid var(--gold); outline-offset: 2px; }
+.seed-petal small { position: absolute; top: calc(100% + 3px); font-size: 0.66rem; font-weight: 800; color: var(--ink); background: var(--paper); border-radius: 999px; padding: 1px 7px; white-space: nowrap; box-shadow: var(--depth-1); }
+.seed-scrim { position: fixed; inset: 0; z-index: 0; background: rgba(16, 38, 46, 0.35); backdrop-filter: blur(3px); }
+
+.search-scrim { position: fixed; inset: 0; z-index: 90; background: rgba(16, 38, 46, 0.5); backdrop-filter: blur(6px); display: grid; align-items: start; justify-items: center; padding: 12vh 16px 16px; }
+.search-box { width: min(620px, 100%); background: var(--paper); border-radius: var(--radius); box-shadow: var(--depth-3); overflow: hidden; }
+.search-box input { width: 100%; border: 0; padding: 18px 20px; font: inherit; font-size: 1.1rem; background: transparent; color: var(--ink); border-bottom: 1px solid var(--line); outline: none; }
+.search-box ul { list-style: none; margin: 0; padding: 6px; max-height: 50vh; overflow: auto; }
+.search-box li a { display: flex; justify-content: space-between; gap: 12px; padding: 12px 14px; border-radius: 12px; color: var(--ink); text-decoration: none; }
+.search-box li a[aria-selected="true"], .search-box li a:hover { background: var(--cream); }
+.search-box li small { color: var(--ink-soft); font-weight: 700; }
+.search-empty { padding: 18px 20px; color: var(--ink-soft); }
+
+/* Continue hero. */
+.continue-card { display: flex; align-items: center; gap: 16px; padding: 16px 20px; margin: 4px 0 18px; border-radius: var(--radius); background: linear-gradient(120deg, var(--ink), var(--ink-deep)); color: var(--cream); text-decoration: none; box-shadow: var(--depth-2); transition: transform 0.3s var(--ease-spring); }
+.continue-card:hover { transform: translateY(-3px); }
+.continue-card small { opacity: 0.8; display: block; }
+.continue-card strong { font-family: var(--font-display); font-size: 1.25rem; }
+.continue-card .continue-go { margin-left: auto; }
+
+/* Chapter scrubber. */
+.scrubber { position: fixed; right: 0; top: 24vh; height: 50vh; width: 26px; z-index: 30; touch-action: none; cursor: ns-resize; }
+.scrubber::before { content: ""; position: absolute; right: 7px; top: 0; bottom: 0; width: 4px; border-radius: 4px; background: var(--line); }
+.scrubber-thumb { position: absolute; right: 3px; width: 12px; height: 28px; margin-top: -14px; border-radius: 8px; background: var(--gold); box-shadow: var(--depth-2); }
+.scrubber-bubble { position: absolute; right: 34px; margin-top: -18px; padding: 6px 12px; border-radius: 999px; background: var(--ink); color: var(--cream); font-weight: 800; white-space: nowrap; box-shadow: var(--depth-2); }
+
+.offline-banner { position: fixed; left: 50%; top: 10px; transform: translateX(-50%); z-index: 95; background: var(--ink); color: var(--cream); padding: 8px 16px; border-radius: 999px; font-weight: 700; box-shadow: var(--depth-2); }
+
+/* Reduced and disabled motion. */
+html[data-motion="reduced"] *, html[data-motion="off"] *, html[data-motion="reduced"] *::before, html[data-motion="off"] *::before, html[data-motion="reduced"] *::after, html[data-motion="off"] *::after { animation: none !important; transition-duration: 0.01ms !important; }
+html[data-motion="reduced"] .at-word, html[data-motion="off"] .at-word { opacity: 1; transform: none; filter: none; }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition-duration: 0.01ms !important; }
+  .at-word { opacity: 1; transform: none; filter: none; }
+}

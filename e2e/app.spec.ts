@@ -258,3 +258,41 @@ test.describe("accessibility", () => {
     });
   }
 });
+
+test.describe("redesign navigation", () => {
+  test("search palette jumps straight to a passage", async ({ page }) => {
+    await seedProfile(page);
+    await page.goto("/home");
+    await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+    await expect(async () => {
+      await page.keyboard.press("Control+k");
+      await expect(page.getByRole("dialog", { name: "Search" })).toBeVisible({ timeout: 1000 });
+    }).toPass();
+    await page.getByRole("combobox").fill("John 3:16");
+    await page.keyboard.press("Enter");
+    await expect(page).toHaveURL(/\/bible\/john\?chapter=3/);
+  });
+
+  test("launcher fans out and opens a section in one tap", async ({ page }) => {
+    await seedProfile(page);
+    await page.goto("/home");
+    const seed = page.getByRole("button", { name: "Quick launcher" });
+    await expect(async () => {
+      await seed.click();
+      await expect(page.getByRole("button", { name: "Stories" })).toBeVisible({ timeout: 1000 });
+    }).toPass();
+    await page.getByRole("button", { name: "Stories" }).click();
+    await expect(page).toHaveURL(/\/stories$/);
+  });
+
+  test("reader chapter scrubber is keyboard operable", async ({ page }) => {
+    await page.goto("/bible/genesis?chapter=1");
+    const slider = page.getByRole("slider", { name: /chapter/i });
+    await expect(slider).toBeVisible();
+    await expect(async () => {
+      await slider.focus();
+      await page.keyboard.press("ArrowDown");
+      await expect(page).toHaveURL(/chapter=2/, { timeout: 1000 });
+    }).toPass();
+  });
+});

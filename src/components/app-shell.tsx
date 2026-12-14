@@ -13,6 +13,8 @@ import { usePathname } from "next/navigation";
 import { motion } from "motion/react";
 import { useEffect, useState, type ReactNode } from "react";
 import { Brand } from "@/components/brand";
+import { OfflineBanner } from "@/components/offline-banner";
+import { SeedLauncher } from "@/components/seed-launcher";
 import { PageTransition, useMotionSettings } from "@/components/motion";
 import { ProductSignature } from "@/components/product-signature";
 import { useProfile } from "@/components/profile-provider";
@@ -155,6 +157,8 @@ export function AppShell({ children }: { children: ReactNode }) {
           );
         })}
       </nav>
+      <SeedLauncher />
+      <OfflineBanner />
     </div>
   );
 }

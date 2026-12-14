@@ -15,7 +15,7 @@ import {
 } from "lucide-react";
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { motion } from "motion/react";
+import { motion, useDragControls } from "motion/react";
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { ChapterGlossary, GlossaryPanel } from "@/components/bible-glossary";
 import { BibleAiStudy } from "@/components/ai/bible-ai-study";
@@ -23,6 +23,8 @@ import { useAiEnabled } from "@/components/ai/use-ai-enabled";
 import { VerseText } from "@/components/bible-verse-text";
 import { useMotionSettings, ReadingProgress } from "@/components/motion";
 import { useProfile } from "@/components/profile-provider";
+import { AnimatedTitle } from "@/components/titles";
+import { ChapterScrubber } from "@/components/chapter-scrubber";
 import { getAgeBand } from "@/content/ages";
 import { AI_HELPERS_ENABLED } from "@/lib/ai/flags";
 import {
@@ -115,6 +117,8 @@ function BibleReaderBody({
     chapter: number;
   } | null>(null);
   const speechRun = useRef(0);
+  const [turn, setTurn] = useState<"next" | "prev" | null>(null);
+  const dragControls = useDragControls();
   const voiceReady = useSyncExternalStore(
     subscribeToNothing,
     getVoiceReady,
@@ -348,6 +352,7 @@ function BibleReaderBody({
     if (target === chapter) return;
     stopSpeech();
     setChapter(target);
+    setTurn(target > chapter ? "next" : "prev");
     setGlossaryEntry(null);
     const url = `${pathname}?chapter=${target}`;
     window.history.pushState({ chapter: target }, "", url);
@@ -376,6 +381,12 @@ function BibleReaderBody({
     <div className="bible-reader" data-tier={age.readingTier}>
       <ReadingChoices />
       <ReadingProgress />
+      <ChapterScrubber
+        numbers={chapterNumbers}
+        current={chapter}
+        label={book.shortName}
+        onSelect={goToChapter}
+      />
       <header className="reader-topbar">
         <Link className="back-link" href="/bible">
           <ArrowLeft size={17} /> All books
@@ -412,7 +423,7 @@ function BibleReaderBody({
           <span className="eyebrow">
             {book.section}, {TESTAMENT_LABELS[book.testament]}
           </span>
-          <h1>{book.name}</h1>
+          <AnimatedTitle text={book.name} key={book.slug} />
           <p className="bible-reader-ref">
             {reference}, {chapterData?.verses.length ?? "…"} verses
             {isLittle ? ", Read with a grownup" : ""}
@@ -501,7 +512,26 @@ function BibleReaderBody({
         )}
       </div>
 
-      <article className="bible-paper" aria-busy={loading} key={chapter}>
+      <motion.article
+        className="bible-paper"
+        aria-busy={loading}
+        key={chapter}
+        data-turn={turn ?? undefined}
+        drag="x"
+        dragControls={dragControls}
+        dragListener={false}
+        dragDirectionLock
+        dragSnapToOrigin
+        dragElastic={0.2}
+        style={{ touchAction: "pan-y" }}
+        onPointerDown={(event) => {
+          if (event.pointerType === "touch") dragControls.start(event);
+        }}
+        onDragEnd={(_, info) => {
+          if (info.offset.x < -90 || info.velocity.x < -600) goToAdjacent(next);
+          else if (info.offset.x > 90 || info.velocity.x > 600) goToAdjacent(previous);
+        }}
+      >
         <header className="bible-paper-heading">
           <div>
             <span>{book.name}</span>
@@ -637,7 +667,7 @@ function BibleReaderBody({
             <p>Choose another chapter from the list above.</p>
           </div>
         )}
-      </article>
+      </motion.article>
 
       {chapterData && profile && (
         <BibleAiStudy

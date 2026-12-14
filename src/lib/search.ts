@@ -1,0 +1,60 @@
+import { BIBLE_BOOKS, searchBibleBooks } from "@/content/bible/books";
+import { STORY_CATALOG } from "@/content/stories/catalog";
+import { chapterHref } from "@/lib/bible";
+
+export interface SearchHit {
+  id: string;
+  label: string;
+  hint: string;
+  href: string;
+}
+
+const PAGES: readonly SearchHit[] = [
+  { id: "p-home", label: "Today", hint: "Page", href: "/home" },
+  { id: "p-stories", label: "Stories", hint: "Page", href: "/stories" },
+  { id: "p-talk", label: "Talk", hint: "Page", href: "/companion" },
+  { id: "p-bible", label: "Bible", hint: "Page", href: "/bible" },
+  { id: "p-grownups", label: "Grownups", hint: "Page", href: "/parent" },
+];
+
+const REFERENCE = /^(.+?)\s+(\d{1,3})(?::(\d{1,3}))?$/u;
+
+/** One box for "John 3:16", book names, story titles and pages. */
+export function searchAll(query: string, limit = 8): SearchHit[] {
+  const q = query.trim();
+  if (!q) return [];
+  const lower = q.toLowerCase();
+  const hits: SearchHit[] = [];
+
+  const ref = REFERENCE.exec(q);
+  if (ref) {
+    const name = ref[1].toLowerCase();
+    const book =
+      BIBLE_BOOKS.find((item) => item.name.toLowerCase() === name || item.shortName.toLowerCase() === name) ??
+      searchBibleBooks(name)[0];
+    const chapter = Number(ref[2]);
+    if (book && chapter >= 1 && chapter <= book.chapters) {
+      hits.push({
+        id: `r-${book.slug}-${chapter}`,
+        label: `${book.name} ${chapter}${ref[3] ? `:${ref[3]}` : ""}`,
+        hint: "Go to passage",
+        href: `${chapterHref(book, chapter)}${ref[3] ? `#verse-${ref[3]}` : ""}`,
+      });
+    }
+  }
+
+  for (const page of PAGES) if (page.label.toLowerCase().includes(lower)) hits.push(page);
+
+  for (const book of searchBibleBooks(q).slice(0, 4)) {
+    hits.push({ id: `b-${book.slug}`, label: book.name, hint: "Bible book", href: `/bible/${book.slug}` });
+  }
+
+  for (const story of STORY_CATALOG) {
+    if (hits.length >= limit * 2) break;
+    if (story.title.toLowerCase().includes(lower) || story.theme.toLowerCase().includes(lower)) {
+      hits.push({ id: `s-${story.slug}`, label: story.title, hint: "Story", href: `/stories/${story.slug}` });
+    }
+  }
+
+  return hits.slice(0, limit);
+}

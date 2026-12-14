@@ -33,6 +33,8 @@ export function useMotionSettings() {
 
 export function MotionRoot({ children }: { children: ReactNode }) {
   const { reduce, preference } = useMotionSettings();
+  const { profile } = useProfile();
+  const tradition = profile?.tradition;
 
   useEffect(() => {
     document.documentElement.dataset.motion = preference;
@@ -40,6 +42,26 @@ export function MotionRoot({ children }: { children: ReactNode }) {
       delete document.documentElement.dataset.motion;
     };
   }, [preference]);
+
+  useEffect(() => {
+    if (!tradition) return;
+    document.documentElement.dataset.tradition = tradition;
+    return () => {
+      delete document.documentElement.dataset.tradition;
+    };
+  }, [tradition]);
+
+  useEffect(() => {
+    const track = (event: PointerEvent) => {
+      const button = (event.target as Element | null)?.closest<HTMLElement>(".button");
+      if (!button) return;
+      const box = button.getBoundingClientRect();
+      button.style.setProperty("--px", `${event.clientX - box.left}px`);
+      button.style.setProperty("--py", `${event.clientY - box.top}px`);
+    };
+    document.addEventListener("pointermove", track, { passive: true });
+    return () => document.removeEventListener("pointermove", track);
+  }, []);
 
   return (
     <MotionConfig reducedMotion={reduce ? "always" : "user"}>

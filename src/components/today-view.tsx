@@ -5,6 +5,8 @@ import Link from "next/link";
 import { motion } from "motion/react";
 import { useMemo, ViewTransition } from "react";
 import { useMotionSettings } from "@/components/motion";
+import { AnimatedTitle } from "@/components/titles";
+import { ContinueCard } from "@/components/continue-card";
 import { ProgressRing } from "@/components/progress-ring";
 import { StoryArtwork } from "@/components/story-artwork";
 import { useProfile } from "@/components/profile-provider";
@@ -82,7 +84,7 @@ export function TodayView() {
       <motion.section className="today-heading" {...enter()}>
         <div>
           <span className="eyebrow"><Sparkles size={14} /> {dateLabel}, Day {plan.day} of {plan.totalDays}{plan.leapDay ? ", Leap-day bonus" : ""}</span>
-          <h1>{greeting}{profile.nickname ? `, ${profile.nickname}` : ""}.</h1>
+          <AnimatedTitle text={`${greeting}${profile.nickname ? `, ${profile.nickname}` : ""}.`} />
           <p>Here is a small place to breathe, wonder, and walk with Jesus today.</p>
         </div>
         <div className="today-path">
@@ -94,6 +96,8 @@ export function TodayView() {
           </div>
         </div>
       </motion.section>
+
+      <ContinueCard />
 
       {profile.completedStories.length >= CORE_STORY_DAYS && (
         <motion.div className="celebration-strip" {...enter(0.08)}>
