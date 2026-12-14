@@ -127,12 +127,12 @@
 
 .hero-stage {
   position: relative;
-  min-height: 620px;
+  min-height: 640px;
 }
 
 .hero-art {
   position: absolute;
-  inset: 12px 0 120px 20px;
+  inset: 12px 0 170px 20px;
   overflow: hidden;
   border: 9px solid rgba(255, 253, 248, 0.72);
   border-radius: 46% 46% 34% 34% / 38% 38% 24% 24%;
