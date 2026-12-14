@@ -1019,8 +1019,8 @@ body {
     transform: translateX(-50%);
   }
   .hero { min-height: auto; }
-  .hero-stage { min-height: 390px; }
-  .hero-art { inset: 0 0 20px 40px; }
+  .hero-stage { min-height: 470px; }
+  .hero-art { inset: 0 0 110px 40px; }
   .reader-art { aspect-ratio: 2.8; }
   .reader-card { margin-top: -1rem; }
   .bible-chapter-strip { top: calc(env(safe-area-inset-top) + 0.25rem); }
