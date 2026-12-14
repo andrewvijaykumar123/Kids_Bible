@@ -68,7 +68,7 @@ BASE=https://your-deployment.vercel.app
 curl -fsS "$BASE/api/health"
 curl -fsSI "$BASE/sw.js"
 curl -fsS "$BASE/manifest.webmanifest"
-curl -fsSI "$BASE/bible-chapters/genesis/1.json"
+curl -fsSI "$BASE/bible/web/genesis/1.json"
 curl -fsS "$BASE/bible/genesis?chapter=1" | head
 curl -fsS "$BASE/api/ai/status"
 curl -fsS -X POST "$BASE/api/ai/assist" \
@@ -79,7 +79,7 @@ curl -fsS -X POST "$BASE/api/ai/assist" \
 Confirm:
 
 - `/api/health` returns `status: ok`.
-- `/bible-chapters/genesis/1.json` returns the first chapter with a cacheable `Cache-Control` header.
+- `/bible/web/genesis/1.json` returns the first chapter with a cacheable `Cache-Control` header.
 - `/sw.js` includes `Cache-Control: no-cache, no-store, must-revalidate`.
 - `/bible` lists 66 books, and `/bible/genesis?chapter=1` renders Genesis 1.
 - `/api/ai/status` returns booleans only and does not expose a service token or Worker URL.

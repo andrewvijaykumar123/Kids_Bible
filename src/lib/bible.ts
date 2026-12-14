@@ -3,6 +3,7 @@ import {
   getBibleBook,
   type BibleBook,
 } from "@/content/bible/books";
+import { chapterPath, type TranslationId } from "@/content/bible/translations";
 
 export interface BibleVerse {
   number: number;
@@ -30,16 +31,24 @@ export const BIBLE_TRANSLATION = {
 
 const chapterCache = new Map<string, Promise<BibleChapter>>();
 
-export function bibleChapterDataPath(slug: string, chapter: number): string {
-  return `/bible-chapters/${slug}/${chapter}.json`;
+export function bibleChapterDataPath(
+  slug: string,
+  chapter: number,
+  translation: TranslationId = "web",
+): string {
+  return chapterPath(translation, slug, chapter);
 }
 
-export function loadBibleChapter(slug: string, chapter: number): Promise<BibleChapter> {
-  const key = `${slug}:${chapter}`;
+export function loadBibleChapter(
+  slug: string,
+  chapter: number,
+  translation: TranslationId = "web",
+): Promise<BibleChapter> {
+  const key = `${translation}:${slug}:${chapter}`;
   const cached = chapterCache.get(key);
   if (cached) return cached;
 
-  const request = fetch(bibleChapterDataPath(slug, chapter), {
+  const request = fetch(bibleChapterDataPath(slug, chapter, translation), {
     headers: { Accept: "application/json" },
   }).then(async (response) => {
     if (!response.ok) {

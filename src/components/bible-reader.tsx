@@ -156,22 +156,19 @@ export function BibleReader({ book }: { book: BibleBook }) {
     if (!simpleReading) return;
 
     let active = true;
-    const controller = new AbortController();
 
-    loadSimpleBibleChapter(book.slug, chapter, controller.signal)
+    loadSimpleBibleChapter(book.slug, chapter)
       .then((data) => {
         if (!active) return;
         setSimpleChapter({ bookSlug: book.slug, chapter, data });
       })
-      .catch((reason: unknown) => {
+      .catch(() => {
         if (!active) return;
-        if (reason instanceof DOMException && reason.name === "AbortError") return;
         setSimpleError({ bookSlug: book.slug, chapter });
       });
 
     return () => {
       active = false;
-      controller.abort();
     };
   }, [book.slug, chapter, simpleReading, reloadToken]);
 

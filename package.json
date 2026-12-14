@@ -8,8 +8,6 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "predev": "node scripts/split-bible-chapters.mjs",
-    "prebuild": "node scripts/split-bible-chapters.mjs",
     "perf:budget": "node scripts/check-performance-budget.mjs",
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",

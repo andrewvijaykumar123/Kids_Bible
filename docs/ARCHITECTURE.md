@@ -8,7 +8,7 @@ The app is a Next.js App Router application deployed on Vercel. It is **not** a 
 
 - `/` and `/offline` are statically rendered.
 - `/stories/[slug]` uses `generateStaticParams` for the 366 structured story routes and rejects unknown slugs. Its public reading experience is server-rendered with the default age path and personalises after the local profile hydrates.
-- `/bible/[book]` is pre-generated for all 66 books. The client fetches only `/bible-chapters/<book>/<chapter>.json`, generated from the full WEB source at build time. Ages 3–12 also fetch a cached BBE chapter from `/bible-simple/[book]/[chapter]`.
+- `/bible/[book]` is pre-generated for all 66 books. The client fetches only `/bible/<translation>/<book>/<chapter>.json`, committed static files built from public-domain eBible.org sources by `scripts/bible/build.mjs`. Ages 3–12 read the BBE files; no third-party service is called while reading.
 - `/welcome` uses server rendering to resolve search parameters. `/companion` is a client shell because it depends on the local profile.
 - `/home`, `/stories`, `/bible`, `/scripture`, and `/parent` are pre-rendered application shells. Public story, Bible, and Scripture routes render useful guest content before the local profile hydrates; home, companion, and parent remain gated.
 - `/api/health` and `/api/ai/assist` are dynamic Node.js Vercel Functions.
@@ -98,7 +98,7 @@ See [AI.md](AI.md) for model selection, quota math, deployment, rotation, and pr
 
 - Pre-caches the marketing shell, offline page, Bible bookshelf, manifest, and icons.
 - Uses network-first navigation with an 8-second timeout and cached/offline fallback.
-- Uses cache-first for hashed Next.js assets, scripts, styles, images, fonts, and opened `/bible-data/` and `/bible-simple/` chapters.
+- Uses cache-first for hashed Next.js assets, scripts, styles, images, fonts, and opened `/bible-data/` and `/bible/` chapter files.
 - Never intercepts `/api/`, `/parent`, or the service worker itself.
 - Deletes caches from older version prefixes during activation.
 - Requests immediate activation through a controlled `SKIP_WAITING` message.

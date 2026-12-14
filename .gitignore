@@ -22,9 +22,6 @@
 /.next/
 /out/
 
-# generated at build time
-/public/bible-chapters/
-
 # production
 /build
 
