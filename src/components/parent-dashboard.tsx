@@ -6,6 +6,7 @@ import { useMotionSettings } from "@/components/motion";
 import { useProfile } from "@/components/profile-provider";
 import { ConversationGuides, DataCard } from "@/components/parent-guides";
 import { ExperienceSettings, SafetyExplainer } from "@/components/parent-settings";
+import { ParentAccount } from "@/components/parent-account";
 import { STORIES } from "@/content/stories";
 
 export function ParentDashboard() {
@@ -50,6 +51,7 @@ export function ParentDashboard() {
 
       <div className="parent-grid">
         <ExperienceSettings />
+        <ParentAccount />
         <SafetyExplainer />
       </div>
 

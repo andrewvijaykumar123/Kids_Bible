@@ -1,0 +1,41 @@
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { accountApi } from "@/lib/account-api";
+
+const reply = (status: number, body: unknown) =>
+  vi.fn().mockResolvedValue(new Response(JSON.stringify(body), { status }));
+
+afterEach(() => vi.unstubAllGlobals());
+
+describe("account API client", () => {
+  it("returns data on success and sends JSON for writes", async () => {
+    const fetchMock = reply(200, { version: 3 });
+    vi.stubGlobal("fetch", fetchMock);
+
+    const result = await accountApi.push(2, { ageId: "9-12" });
+    expect(result).toEqual({ ok: true, data: { version: 3 } });
+    const [url, init] = fetchMock.mock.calls[0] as [string, RequestInit];
+    expect(url).toBe("/api/v2/sync");
+    expect(init.method).toBe("PUT");
+    expect(JSON.parse(String(init.body))).toEqual({ expectedVersion: 2, data: { ageId: "9-12" } });
+  });
+
+  it("surfaces the server's error message and status", async () => {
+    vi.stubGlobal("fetch", reply(409, { error: "Another device saved first." }));
+    expect(await accountApi.push(0, {})).toEqual({ ok: false, status: 409, error: "Another device saved first." });
+  });
+
+  it("degrades to a friendly message when the network fails", async () => {
+    vi.stubGlobal("fetch", vi.fn().mockRejectedValue(new TypeError("offline")));
+    const result = await accountApi.session();
+    expect(result.ok).toBe(false);
+    if (!result.ok) expect(result.status).toBe(0);
+  });
+
+  it("always sends consent with a sign-in request", async () => {
+    const fetchMock = reply(202, { message: "ok" });
+    vi.stubGlobal("fetch", fetchMock);
+    await accountApi.requestLink("parent@example.com");
+    const init = fetchMock.mock.calls[0][1] as RequestInit;
+    expect(JSON.parse(String(init.body))).toEqual({ email: "parent@example.com", consent: true });
+  });
+});

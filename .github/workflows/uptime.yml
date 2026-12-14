@@ -1,0 +1,23 @@
+name: Uptime
+
+on:
+  schedule:
+    - cron: "*/30 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: App health
+        run: curl -fsS --retry 3 --retry-delay 5 https://kids-bible-eight.vercel.app/api/health
+
+      - name: Sign-in API health
+        run: curl -fsS --retry 3 --retry-delay 5 https://kids-bible-api.andrewvijaykumar123.workers.dev/health
+
+      - name: Bible text is served
+        run: curl -fsS --retry 3 --retry-delay 5 -o /dev/null https://kids-bible-eight.vercel.app/bible/web/genesis/1.json
