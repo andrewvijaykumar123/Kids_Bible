@@ -13,7 +13,7 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  width: min(100%, 1100px);
+  width: min(100%, 68.75rem);
   margin: 0 auto;
   padding: 1.1rem 0;
 }
@@ -21,8 +21,8 @@
 .welcome-grid {
   display: grid;
   grid-template-columns: 0.9fr 1.1fr;
-  width: min(100%, 1100px);
-  min-height: 690px;
+  width: min(100%, 68.75rem);
+  min-height: 43.125rem;
   margin: 1rem auto 0;
   overflow: hidden;
   border: 1px solid var(--line);
@@ -36,6 +36,7 @@
   display: flex;
   flex-direction: column;
   justify-content: space-between;
+  min-width: 0;
   min-height: 100%;
   padding: clamp(1.8rem, 4vw, 3.2rem);
   overflow: hidden;
@@ -44,8 +45,9 @@
 
 .welcome-aside h1 {
   margin-bottom: 1rem;
-  font-size: clamp(2.8rem, 5vw, 4.4rem);
+  font-size: clamp(2.8rem, 3.2vw, 3.4rem);
   line-height: 0.98;
+  overflow-wrap: anywhere;
 }
 
 .welcome-aside > div > p:not(.welcome-years) {
@@ -141,7 +143,7 @@
 
 .stepper span.is-active { background: var(--coral); }
 
-.welcome-step { max-width: 490px; }
+.welcome-step { max-width: 30.625rem; }
 .welcome-step h2 { margin-bottom: 0.85rem; font-size: clamp(2rem, 4vw, 2.8rem); }
 .welcome-sub { margin-bottom: 1.6rem; color: var(--ink-soft); font-size: 0.9rem; }
 

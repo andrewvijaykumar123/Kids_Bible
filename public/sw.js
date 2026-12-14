@@ -1,4 +1,4 @@
-const VERSION = "kids-bible-v10";
+const VERSION = "kids-bible-v11";
 const SHELL_CACHE = `${VERSION}-shell`;
 const PAGES_CACHE = `${VERSION}-pages`;
 const ASSETS_CACHE = `${VERSION}-assets`;
