@@ -161,7 +161,7 @@
   .library-heading, .scripture-heading { align-items: flex-start; flex-direction: column; gap: 1.2rem; }
   .library-stat { width: 100%; }
   .library-controls, .scripture-controls { align-items: stretch; flex-direction: column; }
-  .search-box { min-width: 0; border-right: 0; border-bottom: 1px solid var(--line); }
+  .search-box { flex: 0 0 auto; min-width: 0; border-right: 0; border-bottom: 1px solid var(--line); }
   .save-filter { margin-left: 0; align-self: flex-start; }
   .story-grid { grid-template-columns: 1fr; }
 }

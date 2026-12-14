@@ -114,7 +114,7 @@
   html[data-type-scale="large"] { font-size: 22px; }
 
   .app-frame {
-    padding-left: calc(max(1.4rem, 5vw) + 245px);
+    padding-left: calc(max(1.4rem, 5vw) + 15.5rem);
   }
   .app-main {
     width: auto;
@@ -165,7 +165,7 @@
   html[data-type-scale="large"] { font-size: 24px; }
 
   .app-frame {
-    padding-left: calc(max(1.4rem, 5vw) + 245px);
+    padding-left: calc(max(1.4rem, 5vw) + 15.5rem);
   }
 
   .app-main {
@@ -218,7 +218,7 @@
   html[data-type-scale="large"] { font-size: 26px; }
 
   .app-frame {
-    padding-left: max(1.4rem, calc((100vw - 2065px) / 2 + 245px));
+    padding-left: max(1.4rem, calc((100vw - 2065px) / 2 + 15.5rem));
   }
   .app-main {
     width: 1840px;
