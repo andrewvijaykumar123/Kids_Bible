@@ -1,8 +1,10 @@
 import { describe, expect, it } from "vitest";
 import { sceneSignature, sceneSpecFor } from "../src/components/scene/spec";
 import { getStory } from "../src/content/stories";
-import { LIBRARY_CATALOG, STORY_CATALOG, bibleOrderKey, kindFor } from "../src/content/stories/catalog";
+import { LIBRARY_CATALOG, STORY_CATALOG, bibleOrderKey, getCatalogStory, kindFor } from "../src/content/stories/catalog";
 import { listFullStorySlugs, readFullStoryFile } from "../src/content/stories/full-loader";
+import { MERGED_DAY_REPLACEMENTS, MERGED_STORY_SLUGS } from "../src/content/stories/merged";
+import { ERAS, eraOf } from "../src/components/story-map";
 import { AGE_IDS } from "../src/content/types";
 
 describe("story library", () => {
@@ -36,6 +38,31 @@ describe("story library", () => {
   });
 });
 
+describe("merged duplicates", () => {
+  it("forwards old slugs to the kept story and keeps the plan at 365 days", () => {
+    for (const [old, kept] of Object.entries(MERGED_STORY_SLUGS)) {
+      expect(LIBRARY_CATALOG.some((s) => s.slug === old), `${old} removed`).toBe(false);
+      expect(getStory(old)?.slug).toBe(kept);
+      expect(getCatalogStory(old)?.slug).toBe(kept);
+      const replacement = MERGED_DAY_REPLACEMENTS[old];
+      expect(STORY_CATALOG.find((s) => s.slug === replacement)?.day).toBeGreaterThan(0);
+    }
+    expect(STORY_CATALOG.filter((s) => s.day > 0)).toHaveLength(366);
+  });
+});
+
+describe("story map", () => {
+  it("places every non-deuterocanonical story in exactly one era", () => {
+    for (const entry of LIBRARY_CATALOG) {
+      const era = eraOf(entry);
+      if (entry.deutero) continue;
+      expect(ERAS.some((e) => e.id === era), entry.scripture).toBe(true);
+    }
+    expect(eraOf({ scripture: "Matthew 5:1 to 16" })).toBe("jesus");
+    expect(eraOf({ scripture: "Genesis 6:9 to 22" })).toBe("beginnings");
+  });
+});
+
 describe("scene specs", () => {
   it("are deterministic and give most stories a distinct scene", () => {
     const signatures = LIBRARY_CATALOG.map((entry) => sceneSignature(sceneSpecFor(entry)));
@@ -62,7 +89,7 @@ describe("full story files", () => {
   const slugs = listFullStorySlugs();
 
   it("exist for the first batch", () => {
-    expect(slugs.length).toBeGreaterThanOrEqual(6);
+    expect(slugs.length).toBeGreaterThanOrEqual(14);
   });
 
   for (const slug of slugs) {

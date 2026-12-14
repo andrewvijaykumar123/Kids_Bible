@@ -6,7 +6,8 @@ import { AnimatePresence, motion } from "motion/react";
 import { useEffect, useState, useSyncExternalStore, ViewTransition } from "react";
 import { useMotionSettings, ReadingProgress } from "@/components/motion";
 import { AnimatedTitle } from "@/components/titles";
-import { pickVoice } from "@/lib/speech";
+import { narrator } from "@/lib/narrator";
+import { useReaderData } from "@/lib/reader-store";
 import { emitMascot } from "@/lib/mascot-bus";
 import { duckSfx, feedback } from "@/lib/sfx";
 import { useProfile } from "@/components/profile-provider";
@@ -27,14 +28,12 @@ function getVoiceReady(): boolean {
   return typeof window !== "undefined" && "speechSynthesis" in window;
 }
 
-function SpokenText({ text, at }: { text: string; at: number }) {
-  const rest = text.slice(at);
-  const word = rest.match(/^\S+/)?.[0] ?? "";
+function SpokenText({ text, at, end }: { text: string; at: number; end: number }) {
   return (
     <>
       <span className="said-text">{text.slice(0, at)}</span>
-      <mark className="saying-word">{word}</mark>
-      {rest.slice(word.length)}
+      <mark className="saying-word">{text.slice(at, end)}</mark>
+      {text.slice(end)}
     </>
   );
 }
@@ -56,8 +55,9 @@ export function StoryReader({ story, scene }: { story: Story; scene?: SceneSpec 
     );
   };
   const [phase, setPhase] = useState<"read" | "journey">("read");
-  const [speaking, setSpeaking] = useState(false);
-  const [spoken, setSpoken] = useState(0);
+  const narration = useSyncExternalStore(narrator.subscribe, narrator.getState, narrator.getServerState);
+  const { settings } = useReaderData();
+  const speaking = narration.status !== "idle";
   const voiceReady = useSyncExternalStore(subscribeToNothing, getVoiceReady, () => false);
   const [direction, setDirection] = useState<1 | -1>(1);
 
@@ -65,9 +65,7 @@ export function StoryReader({ story, scene }: { story: Story; scene?: SceneSpec 
     // Nudge mobile browsers to populate their voice list before the first tap.
     if (!voiceReady) return;
     window.speechSynthesis.getVoices();
-    return () => {
-      window.speechSynthesis.cancel();
-    };
+    return () => narrator.stop();
   }, [voiceReady]);
 
   useEffect(() => {
@@ -95,37 +93,22 @@ export function StoryReader({ story, scene }: { story: Story; scene?: SceneSpec 
 
   const narrate = () => {
     if (!voiceReady) return;
-    if (speaking) {
-      window.speechSynthesis.cancel();
-      setSpeaking(false);
+    if (narration.status === "playing") {
+      narrator.pause();
       return;
     }
-    const synth = window.speechSynthesis;
-    const wasBusy = synth.speaking || synth.pending;
-    if (wasBusy) synth.cancel();
-    const utterance = new SpeechSynthesisUtterance(variant.pages[page]);
-    utterance.lang = "en-US";
-    const voice = pickVoice();
-    if (voice) utterance.voice = voice;
-    utterance.rate = age.speechRate;
-    utterance.pitch = 1;
-    // Keep every page at the API's maximum; iOS still follows the device volume.
-    utterance.volume = 1;
-    utterance.onend = () => setSpeaking(false);
-    utterance.onerror = () => setSpeaking(false);
-    utterance.onboundary = (event) => setSpoken(event.charIndex);
-    setSpoken(0);
-    setSpeaking(true);
-    // Chrome drops an utterance queued in the same tick as cancel().
-    if (wasBusy) window.setTimeout(() => synth.speak(utterance), 60);
-    else synth.speak(utterance);
+    if (narration.status === "paused") {
+      narrator.resume();
+      return;
+    }
+    narrator.play([{ number: 1, text: variant.pages[page] }], 1, {
+      rate: Math.min(settings.rate, age.speechRate + 0.15),
+      voiceUri: settings.voiceUri,
+    });
   };
 
   const advance = () => {
-    if (typeof window !== "undefined" && "speechSynthesis" in window) {
-      window.speechSynthesis.cancel();
-      setSpeaking(false);
-    }
+    narrator.stop();
     setDirection(1);
     feedback("page");
     if (page < variant.pages.length - 1) setPage((current) => current + 1);
@@ -133,10 +116,7 @@ export function StoryReader({ story, scene }: { story: Story; scene?: SceneSpec 
   };
 
   const goBack = () => {
-    if (typeof window !== "undefined" && "speechSynthesis" in window) {
-      window.speechSynthesis.cancel();
-      setSpeaking(false);
-    }
+    narrator.stop();
     setDirection(-1);
     feedback("page");
     setPage((current) => Math.max(0, current - 1));
@@ -231,7 +211,7 @@ export function StoryReader({ story, scene }: { story: Story; scene?: SceneSpec 
             >
               <p>
                 {speaking ? (
-                  <SpokenText text={variant.pages[page]} at={spoken} />
+                  <SpokenText text={variant.pages[page]} at={narration.wordStart} end={narration.wordEnd} />
                 ) : (
                   variant.pages[page]
                 )}
@@ -241,8 +221,8 @@ export function StoryReader({ story, scene }: { story: Story; scene?: SceneSpec 
             <div className="reader-actions">
               {voiceReady && (
                 <button className="button button-soft" type="button" onClick={narrate}>
-                  {speaking ? <Pause size={17} /> : <Play size={17} />}
-                  {speaking ? "Pause reading" : "Listen"}
+                  {narration.status === "playing" ? <Pause size={17} /> : <Play size={17} />}
+                  {narration.status === "playing" ? "Pause reading" : narration.status === "paused" ? "Resume" : "Listen"}
                 </button>
               )}
               {page > 0 && (

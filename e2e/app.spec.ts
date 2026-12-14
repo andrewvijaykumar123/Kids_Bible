@@ -153,7 +153,7 @@ test.describe("public and child journeys", () => {
   test("Library lists every Bible story with animated scene cards", async ({ page }) => {
     await seedProfile(page, { ageId: "9-12" });
     await page.goto("/stories");
-    await expect(page.getByText(/of 5\d\d stories explored/u)).toBeVisible();
+    await expect(page.getByText(/of [45]\d\d stories explored/u)).toBeVisible();
     await expect(page.locator(".story-card .scene").first()).toBeVisible();
     await expect(async () => {
       await page.getByLabel("Book").selectOption("Numbers");
@@ -167,6 +167,10 @@ test.describe("public and child journeys", () => {
 
   test("A full story has a scene and several parts", async ({ page }) => {
     await seedProfile(page, { ageId: "9-12" });
+    await page.goto("/stories/the-holy-coal");
+    await expect(page).toHaveURL(/\/stories\/isaiahs-call$/u);
+    await page.goto("/stories");
+    await expect(page.getByRole("button", { name: /Early Church/u })).toBeVisible();
     await page.goto("/stories/the-lions-den");
     await expect(page.locator(".reader-art.scene")).toBeVisible();
     await expect(page.getByText("Part 1 of 5")).toBeVisible();

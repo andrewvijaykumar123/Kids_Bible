@@ -6,6 +6,7 @@ import { storm } from "./jesus-calms-storm";
 import { easter } from "./the-first-easter";
 import { buildGeneratedStory } from "./generated";
 import { ALL_STORY_SEEDS, EXTRA_STORY_SEEDS } from "./seed-data";
+import { MERGED_STORY_SLUGS } from "./merged";
 import type { Story } from "../types";
 
 const HANDWRITTEN_STORIES: readonly Story[] = [
@@ -38,5 +39,5 @@ export const STORIES: readonly Story[] = ALL_STORY_SEEDS.map(
 );
 
 export function getStory(slug: string): Story | undefined {
-  return GENERATED_BY_SLUG.get(slug);
+  return GENERATED_BY_SLUG.get(MERGED_STORY_SLUGS[slug] ?? slug);
 }

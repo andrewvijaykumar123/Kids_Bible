@@ -194,6 +194,67 @@ const OVERRIDES: Record<string, Partial<SceneSpec>> = {
   "john-sees-jesus": { sky: "gold", land: "sea", props: ["lamp", "throne", "star"], fx: ["rays"] },
 };
 
+type Tuned = [Sky, Land, PropId[], Fx[]?];
+
+/** More hand-tuned scenes, written as [sky, land, props, effects]. */
+const TUNED: Record<string, Tuned> = {
+  "the-garden-of-eden": ["dawn", "garden", ["tree", "serpent", "dove"], ["sparkles"]],
+  "the-first-temptation": ["dusk", "garden", ["serpent", "tree"]],
+  "cain-and-abel": ["day", "field", ["altar", "wheat", "sheep"]],
+  "the-call-of-abram": ["night", "desert", ["star", "camel", "tent"], ["sparkles"]],
+  "the-stars-and-the-covenant": ["night", "desert", ["star", "tent"], ["sparkles"]],
+  "three-visitors-at-mamre": ["day", "desert", ["tent", "tree", "bread"]],
+  "rebekah-at-the-well": ["dusk", "desert", ["well", "camel", "jar"]],
+  "jacob-wrestles": ["night", "river", ["star", "stone"], ["sparkles"]],
+  "josephs-dreams": ["night", "field", ["wheat", "star"], ["sparkles"]],
+  "joseph-is-sold": ["day", "desert", ["camel", "coin"]],
+  "pharaohs-dreams": ["night", "palace", ["wheat", "bull", "crown"]],
+  "the-birth-of-moses": ["dawn", "river", ["boat", "tree"]],
+  "the-plagues": ["storm", "city", ["serpent", "fire", "staff"], ["rain", "flash"]],
+  "the-passover": ["night", "village", ["sheep", "bread", "lamp"]],
+  "water-from-the-rock": ["desert", "wilderness", ["well", "staff", "stone"]],
+  "the-tabernacle": ["gold", "wilderness", ["tent", "cloud", "altar"], ["rays"]],
+  "rahab-and-the-spies": ["dusk", "city", ["wall", "lamp"]],
+  "deborah-leads-israel": ["day", "mountain", ["sword", "tree", "chariot"]],
+  "gideons-small-army": ["night", "field", ["lamp", "sword", "star"]],
+  "ruth-chooses-loyalty": ["dawn", "field", ["wheat", "heart"]],
+  "hannah-prays": ["dusk", "temple", ["heart", "lamp"]],
+  "samuel-hears-god": ["night", "temple", ["lamp", "star"], ["sparkles"]],
+  "david-is-anointed": ["day", "field", ["jar", "harp", "sheep"]],
+  "jonathan-and-david": ["dusk", "field", ["heart", "sling"]],
+  "david-spares-saul": ["night", "wilderness", ["sword", "tent"]],
+  "solomon-asks-for-wisdom": ["gold", "palace", ["throne", "crown", "scroll"], ["sparkles"]],
+  "the-temple-is-built": ["gold", "temple", ["altar", "cloud"], ["rays"]],
+  "the-queen-of-sheba": ["day", "palace", ["camel", "crown", "coin"]],
+  "elijah-and-the-ravens": ["dawn", "wilderness", ["raven", "well", "bread"]],
+  "the-still-small-voice": ["dusk", "mountain", ["fire", "cloud"], ["wind"]],
+  "elishas-oil": ["day", "village", ["jar", "heart"]],
+  "naaman-is-healed": ["day", "river", ["chariot", "heart"], ["sparkles"]],
+  "chariots-of-fire": ["dawn", "mountain", ["chariot", "fire"], ["embers"]],
+  "esther-goes-to-the-king": ["gold", "palace", ["crown", "heart", "throne"]],
+  "jobs-loss": ["storm", "field", ["stone", "sheep"], ["rain"]],
+  "isaiahs-call": ["gold", "temple", ["throne", "fire", "cloud"], ["embers", "rays"]],
+  "daniel-and-his-friends": ["day", "palace", ["scroll", "bread", "crown"]],
+  "the-writing-on-the-wall": ["night", "palace", ["scroll", "cup", "lamp"], ["sparkles"]],
+  "marys-visit-from-gabriel": ["night", "village", ["lamp", "dove", "star"], ["sparkles"]],
+  "the-shepherds-hear-good-news": ["night", "field", ["sheep", "star", "staff"], ["sparkles"]],
+  "the-flight-to-egypt": ["night", "desert", ["donkey", "star", "camel"]],
+  "the-temptation-of-jesus": ["desert", "wilderness", ["bread", "stone", "serpent"]],
+  "the-first-disciples": ["dawn", "sea", ["net", "boat", "fish"]],
+  "the-catch-of-fish": ["dawn", "sea", ["net", "fish", "boat"], ["sparkles"]],
+  "the-samaritan-woman": ["day", "village", ["well", "jar", "heart"]],
+  "the-last-supper": ["night", "village", ["bread", "cup", "lamp"]],
+  "gethsemane": ["night", "garden", ["tree", "star", "stone"]],
+  "jesus-washes-the-feet": ["dusk", "village", ["jar", "heart", "lamp"]],
+  "the-road-to-emmaus": ["dusk", "field", ["bread", "star", "scroll"]],
+  "breakfast-on-the-beach": ["dawn", "sea", ["fire", "fish", "bread"], ["embers"]],
+  "the-ascension": ["gold", "mountain", ["cloud", "dove"], ["rays"]],
+  "the-triumphal-entry": ["day", "city", ["donkey", "tree", "crown"]],
+  "stephen-the-faithful-witness": ["day", "city", ["stone", "scroll", "star"]],
+  "the-ethiopian-reads": ["day", "desert", ["chariot", "scroll", "well"]],
+  "paul-at-mars-hill": ["day", "city", ["altar", "scroll", "star"]],
+};
+
 export function sceneSpecFor(input: SceneInput): SceneSpec {
   const text = `${input.title} ${input.summary} ${input.scripture}`.toLowerCase();
   const titleText = `${input.title}`.toLowerCase();
@@ -213,7 +274,8 @@ export function sceneSpecFor(input: SceneInput): SceneSpec {
   const fx = all(text, FX_RULES, 2);
 
   const base: SceneSpec = { sky, land, hue: (h % 37) - 18, figs, props, fx };
-  const override = OVERRIDES[input.slug];
+  const tuned = TUNED[input.slug];
+  const override = OVERRIDES[input.slug] ?? (tuned && { sky: tuned[0], land: tuned[1], props: tuned[2], ...(tuned[3] && { fx: tuned[3] }) });
   return override ? { ...base, ...override } : base;
 }
 

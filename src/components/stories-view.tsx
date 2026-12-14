@@ -12,6 +12,7 @@ import { LIBRARY_CATALOG, bibleOrderKey, bookOf, catalogTestament, catalogTitleF
 import { useReadingPrefs } from "@/components/reading-prefs";
 import { sceneSpecFor } from "@/components/scene/spec";
 import { Scene } from "@/components/scene/scene";
+import { StoryMap, eraOf } from "@/components/story-map";
 import { cn } from "@/lib/utils";
 
 const PAGE_SIZE = 24;
@@ -35,6 +36,7 @@ export function StoriesView() {
   const [testament, setTestament] = useState<(typeof TESTAMENTS)[number]>("All");
   const [kind, setKind] = useState<(typeof KINDS)[number]["id"]>("all");
   const [book, setBook] = useState("All");
+  const [era, setEra] = useState("all");
   const [order, setOrder] = useState<"bible" | "plan">("bible");
   const [savedOnly, setSavedOnly] = useState(false);
   const [page, setPage] = useState(0);
@@ -66,15 +68,16 @@ export function StoriesView() {
         testament === "All" || catalogTestament(story) === testament;
       const matchesKind = kind === "all" || story.kind === kind;
       const matchesBook = book === "All" || bookOf(story.scripture) === book;
+      const matchesEra = era === "all" || eraOf(story) === era;
       const matchesSaved =
         !savedOnly || (profile?.savedStories.includes(story.slug) ?? false);
-      return matchesQuery && matchesTheme && matchesTestament && matchesKind && matchesBook && matchesSaved;
+      return matchesQuery && matchesTheme && matchesTestament && matchesKind && matchesBook && matchesEra && matchesSaved;
     });
     if (order === "plan") {
       return [...list].sort((a, b) => (a.day || 999) - (b.day || 999) || bibleOrderKey(a.scripture) - bibleOrderKey(b.scripture));
     }
     return list;
-  }, [ageId, book, kind, library, order, profile, query, savedOnly, testament, theme]);
+  }, [ageId, book, era, kind, library, order, profile, query, savedOnly, testament, theme]);
 
   const age = getAgeBand(ageId);
   const pageCount = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
@@ -142,6 +145,15 @@ export function StoriesView() {
           </Link>
         </motion.div>
       )}
+
+      <StoryMap
+        stories={library}
+        active={era}
+        onSelect={(id) => {
+          setEra(id);
+          setPage(0);
+        }}
+      />
 
       <section className="library-controls" aria-label="Filter stories">
         <div className="library-controls-top">
@@ -301,6 +313,7 @@ export function StoriesView() {
               setTestament("All");
               setKind("all");
               setBook("All");
+              setEra("all");
               setSavedOnly(false);
               setPage(0);
             }}

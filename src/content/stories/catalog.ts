@@ -6,6 +6,7 @@ import { CORE_STORY_DAYS } from "./catalog-types";
 import { artFor, testamentFor } from "./generated";
 import { ALL_STORY_SEEDS, EXTRA_STORY_SEEDS, LEAP_DAY_STORY_SEED, STORY_SEEDS } from "./seed-data";
 import { deuterocanonicalSeeds } from "./seeds/deutero";
+import { MERGED_STORY_SLUGS } from "./merged";
 import type { StorySeed } from "./seed-types";
 
 const POEM_BOOKS = new Set(["Psalms", "Proverbs", "Ecclesiastes", "Song of Solomon"]);
@@ -83,7 +84,7 @@ const AGE_STORY_OFFSETS: Record<AgeId, number> = {
 const LEAP_BONUS_AGE: AgeId = "16-18";
 
 export function getCatalogStory(slug: string): StoryCatalogEntry | undefined {
-  return CATALOG_BY_SLUG.get(slug);
+  return CATALOG_BY_SLUG.get(MERGED_STORY_SLUGS[slug] ?? slug);
 }
 
 export function catalogTitleForAge(entry: Pick<StoryCatalogEntry, "title">, ageId: AgeId): string {

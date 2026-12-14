@@ -1,4 +1,5 @@
 import type { NextConfig } from "next";
+import { MERGED_STORY_SLUGS } from "./src/content/stories/merged";
 
 const isProduction = process.env.NODE_ENV === "production";
 
@@ -41,6 +42,13 @@ const nextConfig: NextConfig = {
   env: { NEXT_PUBLIC_BUILD: (process.env.VERCEL_GIT_COMMIT_SHA ?? "dev").slice(0, 7) },
   poweredByHeader: false,
   compress: true,
+  async redirects() {
+    return Object.entries(MERGED_STORY_SLUGS).map(([from, to]) => ({
+      source: `/stories/${from}`,
+      destination: `/stories/${to}`,
+      permanent: true,
+    }));
+  },
   async headers() {
     return [
       { source: "/:path*", headers: securityHeaders },
