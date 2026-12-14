@@ -1,18 +1,17 @@
 import { ArrowUpRight, Clock3 } from "lucide-react";
 import Link from "next/link";
-import type { AgeId, Story } from "@/content/types";
+import type { AgeId } from "@/content/types";
+import type { StoryListItem } from "@/content/stories";
+import { AGE_IDS } from "@/content/ages";
 import { StoryArtwork } from "@/components/story-artwork";
 
 export function StoryCard({
   story,
-  ageId,
   completed = false,
 }: {
-  story: Story;
-  ageId: AgeId;
+  story: StoryListItem;
   completed?: boolean;
 }) {
-  const variant = story.variants[ageId];
   return (
     <Link href={`/stories/${story.slug}`} className="story-card">
       <StoryArtwork art={story.art} title={story.title} className="story-card-art" />
@@ -20,11 +19,22 @@ export function StoryCard({
         <div className="story-card-meta">
           <span>{story.theme}</span>
           <span>
-            <Clock3 size={13} aria-hidden="true" /> {story.minutes} min
+            <Clock3 size={13} aria-hidden="true" />
+            {AGE_IDS.map((ageId: AgeId) => (
+              <span key={ageId} className="age-variant" data-age-variant={ageId}>
+                {story.minutes[ageId]} min
+              </span>
+            ))}
           </span>
           {completed && <span className="story-done">Completed</span>}
         </div>
-        <h3>{variant.title}</h3>
+        <h3>
+          {AGE_IDS.map((ageId: AgeId) => (
+            <span key={ageId} className="age-variant" data-age-variant={ageId}>
+              {story.variantTitles[ageId]}
+            </span>
+          ))}
+        </h3>
         <p>{story.subtitle}</p>
         <span className="story-card-link">
           Open story <ArrowUpRight size={16} aria-hidden="true" />

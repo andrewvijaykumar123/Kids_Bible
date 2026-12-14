@@ -5,44 +5,47 @@ import Link from "next/link";
 import { useMemo, useState } from "react";
 import { StoryCard } from "@/components/story-card";
 import { useProfile } from "@/components/profile-provider";
-import { getAgeBand } from "@/content/ages";
-import { STORIES } from "@/content/stories";
+import { AGE_IDS, getAgeBand } from "@/content/ages";
+import type { StoryListItem } from "@/content/stories";
 import { cn } from "@/lib/utils";
 
-export function StoriesView() {
-  const { profile, ready } = useProfile();
+export function StoriesView({ stories }: { stories: readonly StoryListItem[] }) {
+  const { profile } = useProfile();
   const [query, setQuery] = useState("");
   const [theme, setTheme] = useState("All");
   const [savedOnly, setSavedOnly] = useState(false);
 
-  const themes = useMemo(() => ["All", ...Array.from(new Set(STORIES.map((story) => story.theme)))], []);
+  const themes = useMemo(() => ["All", ...Array.from(new Set(stories.map((story) => story.theme)))], [stories]);
   const filtered = useMemo(() => {
-    if (!profile) return [];
     const normalized = query.trim().toLowerCase();
-    return STORIES.filter((story) => {
-      const variant = story.variants[profile.ageId];
+    const saved = profile?.savedStories ?? [];
+    return stories.filter((story) => {
       const matchesQuery =
         !normalized ||
-        `${story.title} ${story.subtitle} ${variant.title} ${story.theme} ${story.scripture}`
+        `${story.title} ${story.subtitle} ${Object.values(story.variantTitles).join(" ")} ${story.theme} ${story.scripture}`
           .toLowerCase()
           .includes(normalized);
       const matchesTheme = theme === "All" || story.theme === theme;
-      const matchesSaved = !savedOnly || profile.savedStories.includes(story.slug);
+      const matchesSaved = !savedOnly || saved.includes(story.slug);
       return matchesQuery && matchesTheme && matchesSaved;
     });
-  }, [profile, query, savedOnly, theme]);
-
-  if (!ready || !profile) {
-    return <div className="content-loading" role="status"><span className="loading-orbit" /> Gathering stories…</div>;
-  }
-
-  const age = getAgeBand(profile.ageId);
+  }, [profile, query, savedOnly, stories, theme]);
 
   return (
     <div className="library-page">
       <section className="library-heading">
         <div>
-          <span className="eyebrow"><Sparkles size={14} /> {age.name} · {age.years}</span>
+          <span className="eyebrow">
+            <Sparkles size={14} aria-hidden="true" />
+            {AGE_IDS.map((ageId) => {
+              const band = getAgeBand(ageId);
+              return (
+                <span key={ageId} className="age-variant" data-age-variant={ageId}>
+                  {band.name} · {band.years}
+                </span>
+              );
+            })}
+          </span>
           <h1>Stories that grow<br /><em>with you.</em></h1>
           <p>
             Every story is shaped for your age path. Read, listen, wonder, and choose one small
@@ -50,8 +53,8 @@ export function StoriesView() {
           </p>
         </div>
         <div className="library-stat">
-          <strong>{profile.completedStories.length}</strong>
-          <span>of {STORIES.length} stories explored</span>
+          <strong>{profile?.completedStories.length ?? 0}</strong>
+          <span>of {stories.length} stories explored</span>
           <Link href="/welcome">Change age path</Link>
         </div>
       </section>
@@ -96,8 +99,7 @@ export function StoriesView() {
             <StoryCard
               key={story.slug}
               story={story}
-              ageId={profile.ageId}
-              completed={profile.completedStories.includes(story.slug)}
+              completed={profile?.completedStories.includes(story.slug) ?? false}
             />
           ))}
         </div>

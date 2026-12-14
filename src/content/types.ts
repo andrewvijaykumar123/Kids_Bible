@@ -16,19 +16,30 @@ export interface AgeBand {
   speechRate: number;
 }
 
+export interface StoryQuiz {
+  question: string;
+  options: string[];
+  answer: number;
+  explanation: string;
+}
+
+export interface StoryKeyTerm {
+  term: string;
+  meaning: string;
+}
+
 export interface StoryVariant {
   title: string;
   pages: string[];
   wonder: string;
   practice: string;
   prayer: string;
-}
-
-export interface StoryQuiz {
-  question: string;
-  options: string[];
-  answer: number;
-  explanation: string;
+  /** Reading time for this age path, in minutes. Falls back to the story value. */
+  minutes?: number;
+  /** Quiz written for this age path. Falls back to the story quiz. */
+  quiz?: StoryQuiz;
+  keyTerms?: StoryKeyTerm[];
+  contentNote?: string;
 }
 
 export interface Story {

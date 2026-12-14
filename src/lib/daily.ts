@@ -1,7 +1,7 @@
 import { getAgeBand } from "@/content/ages";
 import { SCRIPTURES } from "@/content/scriptures";
 import { SCENARIOS } from "@/content/scenarios";
-import { STORIES, getStory } from "@/content/stories";
+import { STORIES, getStory, getStoryMinutes } from "@/content/stories";
 import type { AgeId, Scripture, Story, StoryVariant } from "@/content/types";
 import { dayKey, stableIndex } from "@/lib/utils";
 
@@ -42,7 +42,7 @@ export function buildDailyPlan(
       subtitle: story.subtitle,
       scripture: story.scripture,
       theme: story.theme,
-      minutes: story.minutes,
+      minutes: getStoryMinutes(story, ageId),
       art: story.art,
       accent: story.accent,
     },

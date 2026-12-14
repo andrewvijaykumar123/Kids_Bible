@@ -4,11 +4,14 @@ import {
   createContext,
   useCallback,
   useContext,
+  useEffect,
   useMemo,
+  useRef,
   useSyncExternalStore,
   type ReactNode,
 } from "react";
 import type { AgeId, Profile } from "@/content/types";
+import { applyProfileAttributes } from "@/lib/profile-bootstrap";
 import {
   STORAGE_EVENT,
   clearProfile,
@@ -72,6 +75,18 @@ function subscribeHydration(): () => void {
 export function ProfileProvider({ children }: { children: ReactNode }) {
   const profile = useSyncExternalStore(subscribe, getSnapshot, () => null);
   const ready = useSyncExternalStore(subscribeHydration, () => true, () => false);
+  const hydrated = useRef(false);
+
+  useEffect(() => {
+    // The first commit can still hold the server snapshot (null) after hydration.
+    // The bootstrap already mirrored LocalStorage for that paint, so only later
+    // profile changes need to re-apply the attributes.
+    if (!hydrated.current) {
+      hydrated.current = true;
+      return;
+    }
+    applyProfileAttributes(profile);
+  }, [profile]);
 
   const commit = useCallback((updater: (current: Profile) => Profile) => {
     const current = readProfile();
@@ -86,6 +101,9 @@ export function ProfileProvider({ children }: { children: ReactNode }) {
       begin: (ageId, nickname) => {
         const next = makeProfile(ageId, nickname);
         writeProfile(next);
+        // Applied immediately so the new path is selected before the next route
+        // renders, not one paint later.
+        applyProfileAttributes(next);
         return next;
       },
       completeStory: (slug) =>
@@ -132,6 +150,7 @@ export function ProfileProvider({ children }: { children: ReactNode }) {
         })),
       reset: () => {
         clearProfile();
+        applyProfileAttributes(null);
       },
     }),
     [commit, profile, ready],

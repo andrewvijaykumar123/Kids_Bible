@@ -13,7 +13,7 @@ This repository contains a deployable MVP.
 - Five distinct age paths: 3–5, 6–8, 9–12, 13–15, and 16–18
 - Local-first onboarding with optional nickname and grown-up acknowledgement
 - Personalised “Today” experience with a daily story, promise, life topic, and practice
-- Six interactive Bible stories with age-specific language for every age band
+- Eleven illustrated Bible stories with distinct age-specific language, reading times, quizzes, reflections, and practices for every age band
 - Complete 66-book Bible reader: 1,189 chapters of the public-domain World English Bible, with chapter navigation, read-aloud, bookmarks, plain-language glossary, book context, and a caregiver co-reading mode
 - Cloudflare Workers AI study helpers for Bible passages, contextual word meanings, story wonder questions, and an older-teen guided follow-up
 - Token-aware AI architecture with KV response caching, per-device/IP and global daily quota controls, reviewable citations, deterministic crisis bypass, and curated fallbacks
@@ -34,7 +34,7 @@ This repository contains a deployable MVP.
 - Cloudflare Workers AI with a service-authenticated Worker, AI Gateway-compatible routing, KV cache, and Durable Object quota accounting
 - Motion for interface transitions with reduced-motion support
 - LocalStorage profile persistence and the Web Speech API for narration
-- Manual service worker with network-first navigation and static-asset caching
+- Manual service worker with stale-while-revalidate page caching and static-asset caching
 - Vitest for content, personalisation, safety, and profile validation tests
 - Vercel for dynamic rendering and deployment
 
@@ -69,7 +69,7 @@ npm start
 | `/welcome` | Dynamic | Two-step age onboarding |
 | `/home` | Static shell + client profile | Personalised daily experience via `/api/today` |
 | `/stories` | Static shell | Age-filtered story library |
-| `/stories/[slug]` | Pre-generated | Six static story routes with interactive client journey |
+| `/stories/[slug]` | Pre-generated | Eleven static story routes with interactive client journey |
 | `/bible` | Static shell | Complete 66-book bookshelf with search, Testament filters, and saved places |
 | `/bible/[book]` | Pre-generated shell + on-demand text | Chapter reader with read-aloud, glossary, bookmarks, and caregiver mode |
 | `/companion` | Dynamic shell | Structured age-specific life guidance |

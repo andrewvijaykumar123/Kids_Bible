@@ -5,13 +5,33 @@
 The app is a Next.js App Router application deployed on Vercel. It is **not** a static export.
 
 - `/` and `/offline` are statically rendered.
-- `/stories/[slug]` uses `generateStaticParams` for the six structured stories and rejects unknown slugs.
+- `/stories/[slug]` uses `generateStaticParams` for the eleven structured stories and rejects unknown slugs.
 - `/bible/[book]` is pre-generated for all 66 books; chapter text is fetched on demand from `/bible-data/<book>.json` and cached by the service worker.
 - `/welcome` and `/companion` use server rendering to resolve search parameters.
-- `/home`, `/stories`, `/bible`, `/scripture`, and `/parent` are pre-rendered application shells whose local profile is hydrated on the client.
+- `/home`, `/stories`, `/bible`, `/scripture`, and `/parent` are pre-rendered application shells. The profile stays on the device; age-specific copy is rendered for every band in the static HTML and the stored band is selected with CSS before the first paint (see “Rendering personalised content” below).
 - `/api/today`, `/api/companion`, and `/api/health` are dynamic Node.js Vercel Functions.
 - `/` and `/parent` are converted to static shells where possible; the absence of server-side child data is a privacy advantage.
 - `vercel.json` pins the framework and reproduces the install/build commands.
+
+### Rendering personalised content
+
+Sending child data to the server would undo the privacy model, and waiting for
+hydration left every page blank until the whole client bundle had loaded. Instead:
+
+1. `src/app/layout.tsx` inlines a tiny bootstrap from `src/lib/profile-bootstrap.ts`
+   at the top of `<body>`. It reads the stored profile and sets `data-age` and
+   `data-profile` on `<html>` before the first paint.
+2. Server components render every age variant once (`.age-variant` blocks). CSS in
+   `src/styles/base.css` shows only the block matching `html[data-age]`, and falls
+   back to the default band when no path is stored.
+3. The gate and the app shell are both rendered; `html[data-profile="1"]` chooses
+   one, so returning readers never see “Opening your space…”.
+4. After hydration, `ProfileProvider` keeps those attributes in sync, so changing
+   the age path or resetting the profile re-selects the right variant immediately.
+
+The result is readable story content in the first paint with no wrong-variant
+flash, no hydration mismatch, and no profile data on the wire. `tests/rendering.test.ts`
+guards that every age band keeps a bootstrap value and a matching CSS rule.
 
 Personalisation currently travels through `/api/today?age=…&completed=…`, which returns a deterministic, validation-friendly plan. The client computes the same plan locally, so an API or network failure does not block reading. This is intentional graceful degradation.
 
@@ -38,13 +58,20 @@ No API route writes a child profile. No current route accepts unrestricted free 
 
 `ProfileProvider` uses `useSyncExternalStore` over LocalStorage rather than setting state in a mount effect. This avoids hydration cascades and keeps cross-tab synchronisation predictable.
 
+The pre-paint bootstrap in `src/lib/profile-bootstrap.ts` reads the same key once
+before the first paint and mirrors `ageId`/presence onto `<html>` as `data-age` and
+`data-profile`; `ProfileProvider` reapplies the attributes after every profile
+change. No profile value is ever sent to the server.
+
 The persisted object is versioned and validated by `parseProfile`. Unknown fields are discarded, strings are bounded, and malformed values fall back safely.
 
 ## Content model
 
 All content is typed in `src/content/types.ts`:
 
-- Each story requires a variant for every age band.
+- Each story requires a variant for every age band. Each variant carries its own title, pages, reflection, practice, prayer, reading time, and quiz; shared metadata keeps the canonical reference, theme, artwork, and summary.
+- Variants are written independently for each age path rather than shortened from a single master text. Older variants add context, tension, and interpretive honesty; younger variants use concrete language and one clear response.
+- Optional key terms and content notes appear inside the reader and are covered by the editorial review process.
 - Each life topic requires an age-specific draft response for every age band.
 - Each Scripture passage requires explanations for the three reading tiers.
 - The complete Bible metadata requires all 66 books, matching chapter counts, an introduction and older-reader context, and optional content notes.
@@ -89,13 +116,13 @@ See [AI.md](AI.md) for model selection, quota math, deployment, rotation, and pr
 `public/sw.js` is a deliberately small service worker:
 
 - Pre-caches the marketing shell, offline page, Bible bookshelf, manifest, and icons.
-- Uses network-first navigation with a 4.5-second timeout and cached/offline fallback.
+- Serves navigations from the pages cache immediately and refreshes that copy in the background (stale-while-revalidate), with the offline page as the cold/offline fallback. HTML is profile-agnostic, so the cached copy is re-personalised by the pre-paint bootstrap on every load.
 - Uses cache-first for hashed Next.js assets, scripts, styles, images, fonts, and opened `/bible-data/` books.
 - Never intercepts `/api/`, `/parent`, or the service worker itself.
 - Deletes caches from older version prefixes during activation.
 - Requests immediate activation through a controlled `SKIP_WAITING` message.
 
-The cache version (`kids-bible-v3`) must be incremented when the cache contract or bundled Bible data changes. The service worker is served with `no-store` so clients can discover updates promptly.
+The cache version (`kids-bible-v4`) must be incremented when the cache contract or bundled Bible data changes. The service worker is served with `no-store` so clients can discover updates promptly.
 
 ## Security
 

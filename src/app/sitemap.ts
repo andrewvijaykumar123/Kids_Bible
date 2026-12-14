@@ -1,5 +1,6 @@
 import type { MetadataRoute } from "next";
 import { BIBLE_BOOKS } from "@/content/bible/books";
+import { STORIES } from "@/content/stories";
 import { getSiteUrl } from "@/lib/site";
 
 const siteUrl = getSiteUrl();
@@ -15,6 +16,11 @@ export default function sitemap(): MetadataRoute.Sitemap {
       priority: 0.7,
     })),
     { url: `${siteUrl}/stories`, changeFrequency: "weekly", priority: 0.8 },
+    ...STORIES.map((story) => ({
+      url: `${siteUrl}/stories/${story.slug}`,
+      changeFrequency: "monthly" as const,
+      priority: 0.6,
+    })),
     { url: `${siteUrl}/scripture`, changeFrequency: "weekly", priority: 0.7 },
     { url: `${siteUrl}/companion`, changeFrequency: "monthly", priority: 0.6 },
   ];

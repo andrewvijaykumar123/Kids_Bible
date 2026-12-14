@@ -1,4 +1,4 @@
-const VERSION = "kids-bible-v3";
+const VERSION = "kids-bible-v4";
 const SHELL_CACHE = `${VERSION}-shell`;
 const PAGES_CACHE = `${VERSION}-pages`;
 const ASSETS_CACHE = `${VERSION}-assets`;
@@ -54,16 +54,40 @@ async function fetchWithTimeout(request) {
   }
 }
 
-async function networkFirstPage(request) {
-  const cache = await caches.open(PAGES_CACHE);
-  try {
-    const response = await fetchWithTimeout(request);
-    if (response.ok) await cache.put(request, response.clone());
+/**
+ * Pages are served from the cache the moment they are available and refreshed in
+ * the background. The previous network-first strategy made a cached page wait up
+ * to 4.5 seconds on a flaky connection, which made story pages feel slow.
+ *
+ * Both promises are created synchronously so the caller can register them with
+ * respondWith()/waitUntil() during event dispatch.
+ */
+function pageRequest(request) {
+  const cachePromise = caches.open(PAGES_CACHE);
+
+  const network = fetchWithTimeout(request).then(async (response) => {
+    if (response.ok) {
+      const cache = await cachePromise;
+      await cache.put(request, response.clone());
+    }
     return response;
-  } catch {
+  });
+
+  const response = (async () => {
+    const cache = await cachePromise;
     const cached = await cache.match(request);
-    return cached || (await caches.match(request)) || (await caches.match("/offline"));
-  }
+    if (cached) return cached;
+    try {
+      return await network;
+    } catch {
+      return (await caches.match("/offline")) || Response.error();
+    }
+  })();
+
+  // Keeps the worker alive so the refreshed copy is stored even when the cache won.
+  const refresh = network.then(() => undefined).catch(() => undefined);
+
+  return { response, refresh };
 }
 
 async function cacheFirstAsset(request) {
@@ -90,7 +114,9 @@ self.addEventListener("fetch", (event) => {
   }
 
   if (request.mode === "navigate") {
-    event.respondWith(networkFirstPage(request));
+    const { response, refresh } = pageRequest(request);
+    event.respondWith(response);
+    event.waitUntil(refresh);
     return;
   }
 

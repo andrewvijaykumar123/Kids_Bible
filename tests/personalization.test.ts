@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { AGE_IDS } from "@/content/ages";
+import { STORIES } from "@/content/stories";
 import { buildCompanionReply } from "@/lib/companion";
 import { buildDailyPlan } from "@/lib/daily";
 
@@ -22,7 +23,9 @@ describe("dynamic personalization", () => {
   });
 
   it("prioritises an unread story when one remains", () => {
-    const allButLast = ["the-good-shepherd", "david-and-the-giant", "jesus-calms-the-storm", "the-good-neighbour", "the-first-easter"];
+    const allButLast = STORIES.map((story) => story.slug).filter(
+      (slug) => slug !== "the-world-god-made",
+    );
     const plan = buildDailyPlan("9-12", allButLast, fixedDay);
     expect(plan.story.slug).toBe("the-world-god-made");
   });

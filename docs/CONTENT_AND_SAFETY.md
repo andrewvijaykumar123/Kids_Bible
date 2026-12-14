@@ -16,6 +16,23 @@ The app points children toward Jesus. It must never present an AI persona as Jes
 
 Reading tier is currently derived from age. A future accessibility setting should allow reading level independent of age.
 
+### Age-language standards
+
+These are editorial starting targets, not readability formulas. Every variant needs child-development and theological review.
+
+| Age | Target | Language and story shape | Reflection and response | Avoid |
+|---|---|---|---|---|
+| 3–5 | 2 pages, ~100–160 words, 2–3 min co-read | 6–12 word sentences, concrete actions and feelings, repetition, gentle dialogue | One “I wonder…” question and one safe action | Abstract doctrine, frightening detail, shame, complex motives |
+| 6–8 | 2–3 pages, ~180–300 words, 4–5 min read-along | 10–16 word sentences, clear sequence, cause and effect, words explained in context | Recall plus simple inference; home, school, or friendship action | Dense background, irony, moral pressure |
+| 9–12 | 2–4 pages, ~350–550 words, 6–8 min | Cultural setting, motives, consequences, one or two defined terms | Open question, comparison of choices, realistic responsibility | Heroes and villains flattened, easy answers to suffering |
+| 13–15 | 3–4 pages, ~550–800 words, 8–10 min | Honest tension around identity, relationships, doubt, power, and belonging; text distinguished from interpretation | Journaling or discussion, trusted-adult path where needed | Minimising pain, promising outcomes, shaming doubt |
+| 16–18 | 3–5 pages, ~750–1,100 words, 9–12 min | Historical and literary context, theological nuance, ethics, justice, vocation, named interpretive differences | Sustained practice, passage comparison, discussion with a mature adult | Presenting disputed readings as settled, replacing church or professionals |
+
+Each age variant must be written independently. Do not produce younger versions by deleting sentences from the oldest text. Each variant carries its own reading time, quiz, reflection, practice, and prayer. Optional key terms and content notes must be reviewed with the rest of the variant.
+
+Do not invent dialogue and present it as Bible quotation. Do not imply that suffering is always caused by personal sin, that faith guarantees safety or success, or that children must remain in unsafe situations in order to be faithful.
+
+
 The complete Bible reader does **not** rewrite Scripture into a child-level paraphrase. The WEB text is shown in full. Age adaptation is delivered through read-aloud, typography, plain-language book introductions, a glossary, discussion prompts, content notes, and a caregiver co-reading mode for ages 3–8. Any future simplified translation must be separately licensed and reviewed.
 
 ## Editorial workflow

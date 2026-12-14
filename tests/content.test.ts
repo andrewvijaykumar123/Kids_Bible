@@ -2,7 +2,21 @@ import { describe, expect, it } from "vitest";
 import { AGE_BANDS, AGE_IDS } from "@/content/ages";
 import { SCENARIOS } from "@/content/scenarios";
 import { SCRIPTURES } from "@/content/scriptures";
-import { STORIES } from "@/content/stories";
+import { STORIES, getStoryMinutes, getStoryQuiz } from "@/content/stories";
+
+const AGE_ADAPTED_STORIES = [
+  "jesus-welcomes-children",
+  "zacchaeus",
+  "feeding-five-thousand",
+  "the-lost-son",
+  "ruth-and-naomi",
+];
+
+function expectValidQuiz(quiz: { options: string[]; answer: number }) {
+  expect(quiz.options.length).toBeGreaterThanOrEqual(2);
+  expect(quiz.answer).toBeGreaterThanOrEqual(0);
+  expect(quiz.answer).toBeLessThan(quiz.options.length);
+}
 
 describe("age-adaptive content contract", () => {
   it("defines every required age band once", () => {
@@ -22,10 +36,24 @@ describe("age-adaptive content contract", () => {
         expect(variant.wonder.length).toBeGreaterThan(15);
         expect(variant.practice.length).toBeGreaterThan(15);
         expect(variant.prayer.length).toBeGreaterThan(10);
+        expect(getStoryMinutes(story, age), `${story.slug}/${age} minutes`).toBeGreaterThan(0);
+        expectValidQuiz(getStoryQuiz(story, age));
       }
-      expect(story.quiz.options.length).toBeGreaterThanOrEqual(2);
-      expect(story.quiz.answer).toBeGreaterThanOrEqual(0);
-      expect(story.quiz.answer).toBeLessThan(story.quiz.options.length);
+      expectValidQuiz(story.quiz);
+    }
+  });
+
+  it("writes per-age quizzes, reading times, and title language for new stories", () => {
+    for (const slug of AGE_ADAPTED_STORIES) {
+      const story = STORIES.find((item) => item.slug === slug);
+      expect(story, `${slug} is missing`).toBeDefined();
+      if (!story) continue;
+      const titles = AGE_IDS.map((age) => story.variants[age].title);
+      expect(new Set(titles).size, `${slug} repeats one title`).toBe(AGE_IDS.length);
+      for (const age of AGE_IDS) {
+        expect(story.variants[age].quiz, `${slug}/${age} needs its own quiz`).toBeDefined();
+        expect(story.variants[age].minutes, `${slug}/${age} needs its own minutes`).toBeDefined();
+      }
     }
   });
 

@@ -1,6 +1,26 @@
 @import "./welcome.css";
 @import "./app-overlays.css";
 
+/*
+  The gate and the app shell are both server-rendered. The pre-paint bootstrap
+  sets html[data-profile="1"] when a profile exists, so the shell paints
+  immediately instead of showing a loading screen until hydration.
+*/
+.app-frame { display: none; }
+html[data-profile="1"] .app-frame { display: block; }
+html[data-profile="1"] .profile-gate { display: none; }
+
+.page-fade { animation: page-fade-in 350ms cubic-bezier(0.22, 1, 0.36, 1) both; }
+
+@keyframes page-fade-in {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .page-fade { animation: none; }
+}
+
 .app-frame {
   min-height: 100vh;
   min-height: 100dvh;

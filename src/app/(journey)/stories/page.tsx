@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { StoriesView } from "@/components/stories-view";
+import { STORY_LIST } from "@/content/stories";
 
 export const metadata: Metadata = {
   title: "Story library",
@@ -7,5 +8,5 @@ export const metadata: Metadata = {
 };
 
 export default function StoriesPage() {
-  return <StoriesView />;
+  return <StoriesView stories={STORY_LIST} />;
 }

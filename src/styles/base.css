@@ -33,6 +33,28 @@ html {
 
 html[data-type-scale="large"] { font-size: 18px; }
 
+/*
+  Age variants. The profile bootstrap marks the stored age path on <html> before
+  the first paint, so every personalised block can be rendered on the server and
+  the matching variant shown with CSS — no hydration wait, no profile data sent
+  to the server. `--age-variant-display` lets block-level variants opt in.
+*/
+.age-variant { display: none; }
+
+html[data-age="3-5"] .age-variant[data-age-variant="3-5"],
+html[data-age="6-8"] .age-variant[data-age-variant="6-8"],
+html[data-age="9-12"] .age-variant[data-age-variant="9-12"],
+html[data-age="13-15"] .age-variant[data-age-variant="13-15"],
+html[data-age="16-18"] .age-variant[data-age-variant="16-18"] {
+  display: var(--age-variant-display, inline);
+}
+
+/* No stored path yet (or JavaScript is off): fall back to the default band. */
+html:not([data-age]) .age-variant[data-age-variant="9-12"] {
+  display: var(--age-variant-display, inline);
+}
+
+
 body {
   margin: 0;
   min-height: 100vh;

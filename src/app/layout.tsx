@@ -6,6 +6,7 @@ import "./globals.css";
 import { InstallPrompt } from "@/components/install-prompt";
 import { ProfileProvider } from "@/components/profile-provider";
 import { ServiceWorkerRegistration } from "@/components/service-worker-registration";
+import { profileBootstrapScript } from "@/lib/profile-bootstrap";
 import { getSiteUrl } from "@/lib/site";
 
 const siteUrl = getSiteUrl();
@@ -56,6 +57,9 @@ export default function RootLayout({ children }: Readonly<{ children: ReactNode 
   return (
     <html lang="en" suppressHydrationWarning>
       <body>
+        {/* Marks the stored age path before first paint so server-rendered age
+            variants can be selected with CSS instead of waiting for hydration. */}
+        <script dangerouslySetInnerHTML={{ __html: profileBootstrapScript() }} />
         <a className="skip-link" href="#main-content">
           Skip to content
         </a>
