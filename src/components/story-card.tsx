@@ -1,11 +1,14 @@
 import { ArrowUpRight, Clock3 } from "lucide-react";
 import Link from "next/link";
 import { ViewTransition } from "react";
-import { StoryArtwork } from "@/components/story-artwork";
-import { catalogArt, catalogMinutes, catalogTitleForAge } from "@/content/stories/catalog";
+import { Scene } from "@/components/scene/scene";
+import { sceneSpecFor } from "@/components/scene/spec";
+import { catalogMinutes, catalogTitleForAge } from "@/content/stories/catalog";
 import type { StoryCatalogEntry } from "@/content/stories/catalog-types";
 import type { AgeId } from "@/content/types";
 import { storyTransitionName } from "@/lib/motion";
+
+const KIND_LABEL = { story: "", teaching: "Teaching", poem: "Poem", prophecy: "Prophecy" } as const;
 
 export function StoryCard({
   story,
@@ -23,12 +26,13 @@ export function StoryCard({
       transitionTypes={["story-open"]}
     >
       <ViewTransition name={storyTransitionName(story.slug)} share="morph" default="none">
-        <StoryArtwork art={catalogArt(story)} title={story.title} className="story-card-art" />
+        <Scene spec={sceneSpecFor(story)} title={story.title} className="story-card-art" glimpse />
       </ViewTransition>
       <div className="story-card-body">
         <div className="story-card-meta">
-          <span>Day {story.day}{story.leapDay ? ", bonus" : ""}</span>
+          <span>{story.day ? `Day ${story.day}${story.leapDay ? ", bonus" : ""}` : story.scripture}</span>
           <span>{story.theme}</span>
+          {story.kind !== "story" && <span className="story-kind">{KIND_LABEL[story.kind]}</span>}
           <span>
             <Clock3 size={13} aria-hidden="true" /> {catalogMinutes(ageId)} min
           </span>

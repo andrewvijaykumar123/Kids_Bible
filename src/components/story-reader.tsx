@@ -11,6 +11,8 @@ import { emitMascot } from "@/lib/mascot-bus";
 import { duckSfx, feedback } from "@/lib/sfx";
 import { useProfile } from "@/components/profile-provider";
 import { StoryArtwork } from "@/components/story-artwork";
+import { Scene } from "@/components/scene/scene";
+import type { SceneSpec } from "@/components/scene/spec";
 import { StoryJourney } from "@/components/story-journey";
 import { getAgeBand } from "@/content/ages";
 import type { Story } from "@/content/types";
@@ -37,7 +39,7 @@ function SpokenText({ text, at }: { text: string; at: number }) {
   );
 }
 
-export function StoryReader({ story }: { story: Story }) {
+export function StoryReader({ story, scene }: { story: Story; scene?: SceneSpec }) {
   const { profile, toggleSavedStory, setLastStory } = useProfile();
   const { reduce } = useMotionSettings();
   const activeAgeId = profile?.ageId ?? "9-12";
@@ -180,7 +182,11 @@ export function StoryReader({ story }: { story: Story }) {
             share="morph"
             default="none"
           >
-            <StoryArtwork art={story.art} title={variant.title} className="reader-art" priority beat={page} />
+            {scene ? (
+              <Scene spec={scene} title={variant.title} className="reader-art scene-live" beat={page} />
+            ) : (
+              <StoryArtwork art={story.art} title={variant.title} className="reader-art" priority beat={page} />
+            )}
           </ViewTransition>
           <article className="reader-card">
             <div className="reader-progress">

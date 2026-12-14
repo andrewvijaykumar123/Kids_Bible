@@ -1,5 +1,5 @@
 import { BIBLE_BOOKS, searchBibleBooks } from "@/content/bible/books";
-import { STORY_CATALOG } from "@/content/stories/catalog";
+import { LIBRARY_CATALOG } from "@/content/stories/catalog";
 import { chapterHref } from "@/lib/bible";
 
 export interface SearchHit {
@@ -49,7 +49,7 @@ export function searchAll(query: string, limit = 8): SearchHit[] {
     hits.push({ id: `b-${book.slug}`, label: book.name, hint: "Bible book", href: `/bible/${book.slug}` });
   }
 
-  for (const story of STORY_CATALOG) {
+  for (const story of LIBRARY_CATALOG) {
     if (hits.length >= limit * 2) break;
     if (story.title.toLowerCase().includes(lower) || story.theme.toLowerCase().includes(lower)) {
       hits.push({ id: `s-${story.slug}`, label: story.title, hint: "Story", href: `/stories/${story.slug}` });

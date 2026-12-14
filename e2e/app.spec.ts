@@ -150,6 +150,31 @@ test.describe("public and child journeys", () => {
     await expectNoHorizontalOverflow(page);
   });
 
+  test("Library lists every Bible story with animated scene cards", async ({ page }) => {
+    await seedProfile(page, { ageId: "9-12" });
+    await page.goto("/stories");
+    await expect(page.getByText(/of 5\d\d stories explored/u)).toBeVisible();
+    await expect(page.locator(".story-card .scene").first()).toBeVisible();
+    await expect(async () => {
+      await page.getByLabel("Book").selectOption("Numbers");
+      await expect(page.getByRole("heading", { name: "Balaam's Donkey" })).toBeVisible({ timeout: 1000 });
+    }).toPass();
+    await page.getByLabel("Book").selectOption("All");
+    await page.getByLabel("Type").selectOption("poem");
+    await expect(page.getByRole("heading", { name: "Psalm 139: Known by God" })).toBeVisible();
+    await expectNoHorizontalOverflow(page);
+  });
+
+  test("A full story has a scene and several parts", async ({ page }) => {
+    await seedProfile(page, { ageId: "9-12" });
+    await page.goto("/stories/the-lions-den");
+    await expect(page.locator(".reader-art.scene")).toBeVisible();
+    await expect(page.getByText("Part 1 of 5")).toBeVisible();
+    await page.goto("/stories/balaams-donkey");
+    await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+    await expectNoHorizontalOverflow(page);
+  });
+
   test("Reader keeps highlights, notes and settings across reloads", async ({ page }) => {
     await seedProfile(page, { ageId: "16-18" });
     await page.goto("/bible/john?chapter=3&verse=16");

@@ -1,13 +1,15 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { sceneSpecFor } from "@/components/scene/spec";
 import { StoryReader } from "@/components/story-reader";
 import { getStory } from "@/content/stories";
-import { STORY_CATALOG, getCatalogStory } from "@/content/stories/catalog";
+import { LIBRARY_CATALOG, getCatalogStory } from "@/content/stories/catalog";
+import { withFullText } from "@/content/stories/full-loader";
 
 export const dynamicParams = false;
 
 export function generateStaticParams() {
-  return STORY_CATALOG.map((story) => ({ slug: story.slug }));
+  return LIBRARY_CATALOG.map((story) => ({ slug: story.slug }));
 }
 
 export async function generateMetadata({
@@ -27,6 +29,7 @@ export async function generateMetadata({
 export default async function StoryPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
   const story = getStory(slug);
-  if (!story) notFound();
-  return <StoryReader story={story} />;
+  const entry = getCatalogStory(slug);
+  if (!story || !entry) notFound();
+  return <StoryReader story={withFullText(story)} scene={sceneSpecFor(entry)} />;
 }

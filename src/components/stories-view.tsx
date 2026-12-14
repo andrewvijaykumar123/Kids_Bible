@@ -5,34 +5,56 @@ import Link from "next/link";
 import { motion } from "motion/react";
 import { useMemo, useState } from "react";
 import { Stagger, StaggerItem, useMotionSettings } from "@/components/motion";
-import { StoryArtwork } from "@/components/story-artwork";
 import { StoryCard } from "@/components/story-card";
 import { useProfile } from "@/components/profile-provider";
 import { getAgeBand } from "@/content/ages";
-import { CORE_STORY_CATALOG, CORE_STORY_DAYS, catalogArt, catalogTestament, catalogTitleForAge } from "@/content/stories/catalog";
+import { LIBRARY_CATALOG, bibleOrderKey, bookOf, catalogTestament, catalogTitleForAge } from "@/content/stories/catalog";
+import { useReadingPrefs } from "@/components/reading-prefs";
+import { sceneSpecFor } from "@/components/scene/spec";
+import { Scene } from "@/components/scene/scene";
 import { cn } from "@/lib/utils";
 
 const PAGE_SIZE = 24;
 const TESTAMENTS = ["All", "Old Testament", "New Testament"] as const;
+const KINDS = [
+  { id: "all", label: "Everything" },
+  { id: "story", label: "Stories" },
+  { id: "teaching", label: "Teaching" },
+  { id: "poem", label: "Poems" },
+  { id: "prophecy", label: "Prophecy" },
+] as const;
+const SHOWS_DEUTERO = new Set(["catholic", "orthodox"]);
 
 
 export function StoriesView() {
   const { profile } = useProfile();
+  const { tradition } = useReadingPrefs();
   const { reduce } = useMotionSettings();
   const [query, setQuery] = useState("");
   const [theme, setTheme] = useState("All");
   const [testament, setTestament] = useState<(typeof TESTAMENTS)[number]>("All");
+  const [kind, setKind] = useState<(typeof KINDS)[number]["id"]>("all");
+  const [book, setBook] = useState("All");
+  const [order, setOrder] = useState<"bible" | "plan">("bible");
   const [savedOnly, setSavedOnly] = useState(false);
   const [page, setPage] = useState(0);
 
+  const library = useMemo(
+    () => LIBRARY_CATALOG.filter((story) => !story.deutero || SHOWS_DEUTERO.has(tradition)),
+    [tradition],
+  );
   const themes = useMemo(
-    () => ["All", ...Array.from(new Set(CORE_STORY_CATALOG.map((story) => story.theme)))],
-    [],
+    () => ["All", ...Array.from(new Set(library.map((story) => story.theme)))],
+    [library],
+  );
+  const books = useMemo(
+    () => ["All", ...Array.from(new Set(library.map((story) => bookOf(story.scripture))))],
+    [library],
   );
   const ageId = profile?.ageId ?? "9-12";
   const filtered = useMemo(() => {
     const normalized = query.trim().toLowerCase();
-    return CORE_STORY_CATALOG.filter((story) => {
+    const list = library.filter((story) => {
       const title = catalogTitleForAge(story, ageId);
       const matchesQuery =
         !normalized ||
@@ -42,11 +64,17 @@ export function StoriesView() {
       const matchesTheme = theme === "All" || story.theme === theme;
       const matchesTestament =
         testament === "All" || catalogTestament(story) === testament;
+      const matchesKind = kind === "all" || story.kind === kind;
+      const matchesBook = book === "All" || bookOf(story.scripture) === book;
       const matchesSaved =
         !savedOnly || (profile?.savedStories.includes(story.slug) ?? false);
-      return matchesQuery && matchesTheme && matchesTestament && matchesSaved;
+      return matchesQuery && matchesTheme && matchesTestament && matchesKind && matchesBook && matchesSaved;
     });
-  }, [ageId, profile, query, savedOnly, testament, theme]);
+    if (order === "plan") {
+      return [...list].sort((a, b) => (a.day || 999) - (b.day || 999) || bibleOrderKey(a.scripture) - bibleOrderKey(b.scripture));
+    }
+    return list;
+  }, [ageId, book, kind, library, order, profile, query, savedOnly, testament, theme]);
 
   const age = getAgeBand(ageId);
   const pageCount = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
@@ -56,7 +84,7 @@ export function StoriesView() {
     currentPage * PAGE_SIZE + PAGE_SIZE,
   );
   const continueStory = profile?.lastStory
-    ? CORE_STORY_CATALOG.find((story) => story.slug === profile?.lastStory?.slug) ?? null
+    ? library.find((story) => story.slug === profile?.lastStory?.slug) ?? null
     : null;
   const continuePage = continueStory
     ? Math.max(0, Math.min(profile?.lastStory?.page ?? 0, 20))
@@ -81,7 +109,7 @@ export function StoriesView() {
         </div>
         <div className="library-stat">
           <strong>{completedCount}</strong>
-          <span>of {CORE_STORY_DAYS} stories explored</span>
+          <span>of {library.length} stories explored</span>
           <Link href="/welcome">Change age path</Link>
         </div>
       </motion.section>
@@ -93,8 +121,8 @@ export function StoriesView() {
           transition={{ duration: reduce ? 0 : 0.42, delay: reduce ? 0 : 0.08 }}
         >
           <Link className="continue-reading-card" href={`/stories/${continueStory.slug}`}>
-            <StoryArtwork
-              art={catalogArt(continueStory)}
+            <Scene
+              spec={sceneSpecFor(continueStory)}
               title={continueStory.title}
               className="continue-reading-art"
             />
@@ -159,6 +187,50 @@ export function StoriesView() {
                 {TESTAMENTS.map((item) => (
                   <option value={item} key={item}>{item}</option>
                 ))}
+              </select>
+            </label>
+            <label className="library-select">
+              <span>Type</span>
+              <select
+                aria-label="Type"
+                value={kind}
+                onChange={(event) => {
+                  setKind(event.target.value as (typeof KINDS)[number]["id"]);
+                  setPage(0);
+                }}
+              >
+                {KINDS.map((item) => (
+                  <option value={item.id} key={item.id}>{item.label}</option>
+                ))}
+              </select>
+            </label>
+            <label className="library-select">
+              <span>Book</span>
+              <select
+                aria-label="Book"
+                value={book}
+                onChange={(event) => {
+                  setBook(event.target.value);
+                  setPage(0);
+                }}
+              >
+                {books.map((item) => (
+                  <option value={item} key={item}>{item}</option>
+                ))}
+              </select>
+            </label>
+            <label className="library-select">
+              <span>Order</span>
+              <select
+                aria-label="Order"
+                value={order}
+                onChange={(event) => {
+                  setOrder(event.target.value as "bible" | "plan");
+                  setPage(0);
+                }}
+              >
+                <option value="bible">Bible order</option>
+                <option value="plan">Daily plan</option>
               </select>
             </label>
             <button
@@ -227,6 +299,8 @@ export function StoriesView() {
               setQuery("");
               setTheme("All");
               setTestament("All");
+              setKind("all");
+              setBook("All");
               setSavedOnly(false);
               setPage(0);
             }}

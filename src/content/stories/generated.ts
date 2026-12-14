@@ -7,7 +7,7 @@ const OLD_TESTAMENT_BOOKS = new Set([
   "Ezra", "Nehemiah", "Esther", "Job", "Psalms", "Psalm", "Proverbs", "Ecclesiastes",
   "Song of Solomon", "Isaiah", "Jeremiah", "Lamentations", "Ezekiel", "Daniel",
   "Hosea", "Joel", "Amos", "Obadiah", "Jonah", "Micah", "Nahum", "Habakkuk",
-  "Zephaniah", "Haggai", "Zechariah", "Malachi",
+  "Zephaniah", "Haggai", "Zechariah", "Malachi", "Tobit", "Judith", "1 Maccabees", "2 Maccabees",
 ]);
 
 const ACCENTS = ["amber", "coral", "sage", "sky", "violet", "mint"] as const;
@@ -130,7 +130,7 @@ function lowerFirst(value: string): string {
 }
 
 export function testamentFor(scripture: string): Story["testament"] {
-  const book = scripture.replace(/^\d\s+/u, "").split(/\s+/u)[0];
+  const book = scripture.match(/^(?:\d\s+)?\p{L}+(?:\s+of\s+Solomon)?/u)?.[0] ?? scripture;
   return OLD_TESTAMENT_BOOKS.has(book) ? "Old Testament" : "New Testament";
 }
 
