@@ -5,6 +5,7 @@
   "description": "Kids Bible, a product of Cornerstone Tech Advisory LLP: an age-adaptive, Christ-centred Bible companion for children and teens.",
   "author": "Cornerstone Tech Advisory LLP",
   "scripts": {
+    "prepare": "node -e \"try{require('child_process').execSync('git config core.hooksPath .githooks',{stdio:'ignore'})}catch{}\"",
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
