@@ -17,7 +17,7 @@ export const friendship: Scenario = {
     "3-5": {
       empathy: "Friends can make us happy, and sometimes friends need help learning how to share and be kind.",
       prompt: "What happened with your friend, and how did it make you feel?",
-      practice: "Use kind words: “I don’t like that. Please stop.” Then find a grown-up if you need help.",
+      practice: "Use kind words: “I don’t like that. Please stop.” Then find a grownup if you need help.",
       prayer: "Jesus, help me be a kind friend and ask for help when I need it. Amen.",
     },
     "6-8": {

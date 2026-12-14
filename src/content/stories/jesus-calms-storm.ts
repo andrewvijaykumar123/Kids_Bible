@@ -4,7 +4,7 @@ export const storm: Story = {
   slug: "jesus-calms-the-storm",
   title: "Peace in the Storm",
   subtitle: "The One who holds the waves is in the boat with you.",
-  scripture: "Mark 4:35–41",
+  scripture: "Mark 4:35 to 41",
   testament: "New Testament",
   theme: "Peace",
   art: "storm",
@@ -35,7 +35,7 @@ export const storm: Story = {
         "Jesus woke and spoke to the wind: “Peace! Be still!” Everything became calm. Then he asked his friends why they were afraid. They were amazed. Even the wind and waves listened to him.",
       ],
       wonder: "The disciples asked Jesus if he cared. What would you like to say to him when you are afraid?",
-      practice: "Make a calm jar with a grown-up: water, a little oil, and glitter. Watch it settle while you pray.",
+      practice: "Make a calm jar with a grownup: water, a little oil, and glitter. Watch it settle while you pray.",
       prayer: "Jesus, thank you for being with me when life feels loud. Help me talk to you honestly. Amen.",
     },
     "9-12": {

@@ -3,7 +3,7 @@ import { ScriptureView } from "@/components/scripture-view";
 
 export const metadata: Metadata = {
   title: "Scripture",
-  description: "A calm, age-shaped collection of Bible promises to read and carry.",
+  description: "A calm, age shaped collection of Bible promises to read and carry.",
 };
 
 export default function ScripturePage() {

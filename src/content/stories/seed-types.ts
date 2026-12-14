@@ -10,7 +10,7 @@ export interface StorySeed {
 }
 
 export interface CalendarSeed extends StorySeed {
-  /** 1–365 for the core annual cycle, or 366 for the leap-day bonus. */
+  /** 1 to 365 for the core annual cycle, or 366 for the leap-day bonus. */
   day: number;
 }
 

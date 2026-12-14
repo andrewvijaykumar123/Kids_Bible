@@ -24,7 +24,7 @@ export function ParentGate({ children }: { children: ReactNode }) {
   return (
     <div className="parent-gate">
       <span className="parent-gate-icon"><LockKeyhole /></span>
-      <span className="eyebrow">A grown-up check</span>
+      <span className="eyebrow">A grownup check</span>
       <h1>This space is for the people who care for them.</h1>
       <p>
         Answer this simple question to open family controls. This is a courtesy gate, not

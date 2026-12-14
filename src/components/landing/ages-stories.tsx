@@ -27,7 +27,7 @@ export function AgeSection() {
               <span className="age-years">{age.years}</span>
               <h3>{age.name}</h3>
               <p>{age.description}</p>
-              <span className="age-meta">{age.minutes} · {age.stage}</span>
+              <span className="age-meta">{age.minutes}, {age.stage}</span>
             </Link>
           </StaggerItem>
         ))}

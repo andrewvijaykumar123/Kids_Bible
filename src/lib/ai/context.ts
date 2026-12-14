@@ -207,7 +207,7 @@ async function buildCompanionContext(
       context: `${scenario.summary} A curated response already said: ${variant.empathy} Suggested practice: ${variant.practice}`,
       allowedRefs: [scenario.scripture.reference],
       question: request.question,
-      focus: "Respond to the young person's follow-up question without starting a long conversation.",
+      focus: "Respond to the young person's follow up question without starting a long conversation.",
     },
     curated: {
       title: scenario.title,

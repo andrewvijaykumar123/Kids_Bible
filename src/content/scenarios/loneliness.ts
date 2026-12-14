@@ -17,7 +17,7 @@ export const loneliness: Scenario = {
     "3-5": {
       empathy: "Feeling alone can make our hearts feel quiet and small. You are loved, and there are people who want to be with you.",
       prompt: "Who is someone you feel happy and safe with?",
-      practice: "Ask a grown-up for a hug or a few minutes together. Draw a picture of your safe people.",
+      practice: "Ask a grownup for a hug or a few minutes together. Draw a picture of your safe people.",
       prayer: "Jesus, be with me when I feel alone. Thank you for people who love me. Amen.",
     },
     "6-8": {

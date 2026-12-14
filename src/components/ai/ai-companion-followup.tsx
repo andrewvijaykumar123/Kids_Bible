@@ -30,7 +30,7 @@ export function AiCompanionFollowUp({
 
   const isLittle = ageId === "3-5" || ageId === "6-8";
   const isYoung = ageId === "9-12";
-  let summaryLabel = "Ask one careful follow-up";
+  let summaryLabel = "Ask one careful follow up";
   let intro =
     "Ask about this feeling or next step. Do not include your name, address, school, or private details. A real trusted adult is always better for anything serious.";
   let placeholder = "What would you like to understand better?";
@@ -39,17 +39,17 @@ export function AiCompanionFollowUp({
     "This is a one-question reflection, not a live chat. Crisis language stops AI immediately and points you to a trusted adult.";
 
   if (isLittle) {
-    summaryLabel = "Ask together with a grown-up";
+    summaryLabel = "Ask together with a grownup";
     intro =
-      "A grown-up can type one question about this feeling. Keep names, school, and private details out. If something is serious, go to a trusted adult instead.";
-    placeholder = "A grown-up can help you ask…";
+      "A grownup can type one question about this feeling. Keep names, school, and private details out. If something is serious, go to a trusted adult instead.";
+    placeholder = "A grownup can help you ask…";
     buttonLabel = "Ask together";
     safetyNote =
-      "A grown-up should stay nearby. This is one guided question, not a live chat. Crisis language stops AI and points you to a trusted adult.";
+      "A grownup should stay nearby. This is one guided question, not a live chat. Crisis language stops AI and points you to a trusted adult.";
   } else if (isYoung) {
     summaryLabel = "Ask one careful question";
     intro =
-      "Ask about this feeling or next step. A grown-up should know you are using this. Do not include your name, school, or private details.";
+      "Ask about this feeling or next step. A grownup should know you are using this. Do not include your name, school, or private details.";
     safetyNote =
       "This is one guided question, not a live chat. A trusted adult is always better for anything serious. Crisis language stops AI immediately and points you to a trusted adult.";
   }
@@ -121,7 +121,7 @@ export function AiCompanionFollowUp({
         {loading && <AiLoading label="Thinking carefully with you…" />}
         {error && (
           <p className="ai-inline-error" role="alert">
-            The follow-up did not connect. The guided response above still stands.
+            The follow up did not connect. The guided response above still stands.
             <button className="text-button" type="button" onClick={submit}>Try again</button>
           </p>
         )}

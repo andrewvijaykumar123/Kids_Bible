@@ -11,7 +11,7 @@ export function LandingHero() {
       <div className="hero-copy">
         <Reveal>
           <span className="eyebrow">
-            <Sparkles size={14} /> A Bible companion for ages 3–18
+            <Sparkles size={14} /> A Bible companion for ages 3 to 18
           </span>
           <h1>
             Big questions.
@@ -57,7 +57,7 @@ export function LandingHero() {
           <strong>You are known by name.</strong>
           <p>“Yahweh is my shepherd; I shall lack nothing.”</p>
           <div className="hero-moment-footer">
-            <span>Psalm 23:1 · {catalogMinutes("9-12")} min story</span>
+            <span>Psalm 23:1, {catalogMinutes("9-12")} min story</span>
             <span className="round-arrow"><ArrowRight size={15} /></span>
           </div>
         </div>

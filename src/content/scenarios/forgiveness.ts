@@ -17,12 +17,12 @@ export const forgiveness: Scenario = {
     "3-5": {
       empathy: "When someone hurts us, our heart can feel sore. Saying sorry and forgiving can help our hearts begin to heal.",
       prompt: "What would help you feel safe and cared for right now?",
-      practice: "Tell a grown-up how you feel. If it is safe, say, “You hurt me,” or “I’m sorry I hurt you.”",
+      practice: "Tell a grownup how you feel. If it is safe, say, “You hurt me,” or “I’m sorry I hurt you.”",
       prayer: "Jesus, help me tell the truth about hurt and learn to forgive. Amen.",
     },
     "6-8": {
       empathy: "Forgiveness does not mean the hurt did not matter. It means we stop letting revenge make our choices.",
-      prompt: "Do you need to say sorry, receive an apology, or ask a grown-up for help?",
+      prompt: "Do you need to say sorry, receive an apology, or ask a grownup for help?",
       practice: "First tell a trusted adult what happened. When it is safe, use honest words and ask what repair would look like.",
       prayer: "God, help me be honest about hurt and willing to make peace. Keep me safe and kind. Amen.",
     },

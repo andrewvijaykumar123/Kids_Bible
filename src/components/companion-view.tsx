@@ -73,7 +73,7 @@ export function CompanionView({ initialTopic }: { initialTopic?: string }) {
   return (
     <div className="companion-page">
       <section className="companion-heading">
-        <span className="eyebrow"><Sparkles size={14} /> {age.name} · {age.years}</span>
+        <span className="eyebrow"><Sparkles size={14} /> {age.name}, {age.years}</span>
         <h1>What’s on<br /><em>your heart?</em></h1>
         <p>Choose what feels closest. There is no right answer, and you can take your time.</p>
       </section>
@@ -104,7 +104,7 @@ export function CompanionView({ initialTopic }: { initialTopic?: string }) {
         <Shield size={20} />
         <p>
           This is a guided space, not a live chat. For something urgent or unsafe, go to a
-          trusted adult now. <Link href="/parent">Grown-ups can read how this works.</Link>
+          trusted adult now. <Link href="/parent">Grownups can read how this works.</Link>
         </p>
       </div>
 

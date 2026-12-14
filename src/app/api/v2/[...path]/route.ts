@@ -11,7 +11,7 @@ async function forward(request: NextRequest, context: { params: Promise<{ path: 
   const base = process.env.API_WORKER_URL?.replace(/\/+$/u, "");
   const proxyKey = process.env.API_PROXY_KEY;
   if (!base || !proxyKey || !ALLOWED_METHODS.has(request.method)) {
-    return NextResponse.json({ error: "Grown-up accounts are not available yet." }, { status: 503 });
+    return NextResponse.json({ error: "Grownup accounts are not available yet." }, { status: 503 });
   }
 
   const { path } = await context.params;
@@ -43,7 +43,7 @@ async function forward(request: NextRequest, context: { params: Promise<{ path: 
     if (cookie) response.headers.set("set-cookie", cookie);
     return response;
   } catch {
-    return NextResponse.json({ error: "Grown-up accounts are unavailable right now." }, { status: 502 });
+    return NextResponse.json({ error: "Grownup accounts are unavailable right now." }, { status: 502 });
   }
 }
 

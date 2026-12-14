@@ -36,7 +36,7 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "A valid AI study request is required." }, { status: 400 });
   }
   if (parsed.data.feature === "companion_followup" && !env.companionEnabled) {
-    return NextResponse.json({ error: "AI follow-up is not enabled." }, { status: 403 });
+    return NextResponse.json({ error: "AI follow up is not enabled." }, { status: 403 });
   }
 
   const built = await buildAiContext(parsed.data);

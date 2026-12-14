@@ -18,7 +18,7 @@ export default function ConfirmSignInPage() {
     const token = readToken();
     if (!token) {
       setState("failed");
-      setMessage("This link is missing its sign-in code. Ask for a new link.");
+      setMessage("This link is missing its sign in code. Ask for a new link.");
       return;
     }
     setState("working");
@@ -46,16 +46,16 @@ export default function ConfirmSignInPage() {
     <main className="welcome-shell" id="main-content">
       <section className="welcome-panel" aria-labelledby="confirm-title">
         <div className="welcome-step">
-          <h1 id="confirm-title">Grown-up sign-in</h1>
+          <h1 id="confirm-title">Grownup sign-in</h1>
           {state === "done" ? (
             <>
-              <p className="welcome-sub">You are signed in. Open the grown-up space to manage this family.</p>
-              <Link className="button button-primary welcome-next" href="/parent">Open grown-up space</Link>
+              <p className="welcome-sub">You are signed in. Open the grownup space to manage this family.</p>
+              <Link className="button button-primary welcome-next" href="/parent">Open grownup space</Link>
             </>
           ) : (
             <>
               <p className="welcome-sub">
-                Confirm that you are the grown-up who asked for this link. By continuing you agree that a
+                Confirm that you are the grownup who asked for this link. By continuing you agree that a
                 parent or guardian supervises how this account is used.
               </p>
               {state === "failed" && <p role="alert">{message}</p>}

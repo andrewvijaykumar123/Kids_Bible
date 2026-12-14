@@ -128,9 +128,9 @@ export function SafetyExplainer() {
         <div><h2>How the companion works</h2><p>Structured guidance, clear boundaries.</p></div>
       </div>
       <ul>
-        <li><Check /><span><strong>One guided question, not open-ended chat.</strong> Children choose curated topics and can ask a single follow-up; ages 3–8 use a grown-up-led question box.</span></li>
+        <li><Check /><span><strong>One guided question, not open ended chat.</strong> Children choose curated topics and can ask a single follow up; ages 3 to 8 use a grownup led question box.</span></li>
         <li><Check /><span><strong>Scripture is cited.</strong> Exact Bible text is separated from reflection and practical ideas.</span></li>
-        <li><Check /><span><strong>AI is bounded.</strong> Study help receives only an age band and selected public content, not a child’s nickname or profile. Follow-up is limited to one question for every age band, with a grown-up-led mode for ages 3–8, and crisis language bypasses AI entirely.</span></li>
+        <li><Check /><span><strong>AI is bounded.</strong> Study help receives only an age band and selected public content, not a child’s nickname or profile. Follow up is limited to one question for every age band, with a grownup led mode for ages 3 to 8, and crisis language bypasses AI entirely.</span></li>
         <li><Check /><span><strong>Safety escalates to people.</strong> Harm, abuse, and crisis content directs the child to a trusted adult and local emergency support.</span></li>
         <li><Check /><span><strong>No divine impersonation.</strong> The app never claims to be Jesus or to speak with new divine authority.</span></li>
       </ul>

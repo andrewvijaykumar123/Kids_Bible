@@ -80,13 +80,13 @@ test.describe("public and child journeys", () => {
     await page.getByRole("button", { name: /Begin my path/ }).click();
     await expect(page).toHaveURL(/\/home$/u);
     await expect(page.getByRole("heading", { level: 1 })).toContainText("Ada");
-    await expect(page.getByText("6–8 telling")).toBeVisible();
+    await expect(page.getByText("6 to 8 telling")).toBeVisible();
   });
 
   test("Today exposes the selected age telling", async ({ page }) => {
     await seedProfile(page, { ageId: "3-5", nickname: "Sam" });
     await page.goto("/home");
-    await expect(page.getByText("3–5 telling")).toBeVisible();
+    await expect(page.getByText("3 to 5 telling")).toBeVisible();
     const ringCenter = await page.locator(".progress-ring").evaluate((ring) => {
       const label = ring.querySelector(":scope > span");
       if (!label) return null;
@@ -104,7 +104,7 @@ test.describe("public and child journeys", () => {
     const youngestTitle = await page.locator(".today-story-overlay h2").innerText();
     const youngestPreview = await page.locator(".today-story-overlay p").innerText();
     await replaceProfile(page, { ageId: "16-18", nickname: "Sam" });
-    await expect(page.getByText("16–18 telling")).toBeVisible();
+    await expect(page.getByText("16 to 18 telling")).toBeVisible();
     const oldestTitle = await page.locator(".today-story-overlay h2").innerText();
     const oldestPreview = await page.locator(".today-story-overlay p").innerText();
     expect(oldestTitle).not.toBe(youngestTitle);
@@ -191,14 +191,14 @@ test.describe("public and child journeys", () => {
     await expect(page.getByLabel(/What is 8/)).toBeVisible();
   });
 
-  test("grown-up space still works when the account service is down", async ({ page }) => {
+  test("grownup space still works when the account service is down", async ({ page }) => {
     await page.route("**/api/v2/**", (route) => route.fulfill({ status: 503, body: "{}" }));
     await seedProfile(page);
     await page.goto("/parent");
     await page.getByLabel(/What is 8/).fill("48");
     await page.getByRole("button", { name: "Open controls" }).click();
     await expect(page.getByRole("heading", { name: /Care, clarity/u })).toBeVisible();
-    await expect(page.getByRole("button", { name: "Email me a sign-in link" })).toBeDisabled();
+    await expect(page.getByRole("button", { name: "Email me a sign in link" })).toBeDisabled();
   });
 
   test("privacy page lists help numbers and the Bible shelf shows a tradition prayer", async ({ page }) => {

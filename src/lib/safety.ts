@@ -27,7 +27,7 @@ export function detectSafetyConcern(input: string): SafetyKind | null {
 
 export function getSafetyMessage(ageId: AgeId): string {
   if (ageId === "3-5" || ageId === "6-8") {
-    return "This sounds important and too big to carry alone. Please go to a safe grown-up right now and show them this. If you are in danger, ask them to call your local emergency number.";
+    return "This sounds important and too big to carry alone. Please go to a safe grownup right now and show them this. If you are in danger, ask them to call your local emergency number.";
   }
 
   return "What you have shared sounds serious, and you deserve immediate support from a real person. Tell a trusted adult nearby right now. If you might hurt yourself or someone else, or you are in immediate danger, contact your local emergency services or a crisis service in your country. This app cannot provide emergency help or keep you safe on its own.";

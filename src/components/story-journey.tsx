@@ -109,7 +109,7 @@ export function StoryJourney({
         <Link className="button button-primary" href="/companion">Talk about real life</Link>
         <Link className="button button-soft" href="/stories">Choose another story</Link>
       </div>
-      <p className="verse-footnote">{story.scripture} · World English Bible</p>
+      <p className="verse-footnote">{story.scripture}, World English Bible</p>
     </section>
   );
 }

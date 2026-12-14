@@ -23,7 +23,7 @@ export const fear: Scenario = {
     "6-8": {
       empathy: "Feeling afraid does not mean something is wrong with you. Brave people feel scared too.",
       prompt: "What is one thing that helps you feel safe when fear shows up?",
-      practice: "Tell a trusted grown-up how you feel. Then choose one small brave step, like turning on a light or asking for a hug.",
+      practice: "Tell a trusted grownup how you feel. Then choose one small brave step, like turning on a light or asking for a hug.",
       prayer: "God, you are with me even when I am afraid. Give me courage for the next small step. Amen.",
     },
     "9-12": {

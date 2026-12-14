@@ -4,7 +4,7 @@ export const creation: Story = {
   slug: "the-world-god-made",
   title: "The World God Made",
   subtitle: "You are part of a story called “very good.”",
-  scripture: "Genesis 1:1–31 · Psalm 139:13–14",
+  scripture: "Genesis 1:1 to 31, Psalm 139:13 to 14",
   testament: "Old Testament",
   theme: "Wonder",
   art: "creation",

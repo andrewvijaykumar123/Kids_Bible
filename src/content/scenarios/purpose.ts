@@ -17,7 +17,7 @@ export const purpose: Scenario = {
     "3-5": {
       empathy: "God made you with love and gave you kind hands and a wonderful mind to explore the world.",
       prompt: "What is something you love doing or making?",
-      practice: "Draw something you enjoy. Tell a grown-up, “This is something I love.”",
+      practice: "Draw something you enjoy. Tell a grownup, “This is something I love.”",
       prayer: "God, thank you for making me me. Help me use my life to love people. Amen.",
     },
     "6-8": {

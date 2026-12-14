@@ -21,7 +21,7 @@ describe("safety routing", () => {
   it("always directs a child toward a real person", () => {
     for (const age of AGE_IDS) {
       const message = getSafetyMessage(age);
-      expect(message.toLowerCase()).toMatch(/grown-up|trusted adult/);
+      expect(message.toLowerCase()).toMatch(/grownup|trusted adult/);
       expect(message.toLowerCase()).toMatch(/emergency|safe/);
     }
   });

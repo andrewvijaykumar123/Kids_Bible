@@ -101,7 +101,7 @@ export function BibleBookshelf() {
     age.readingTier === "little"
       ? {
           title: "Snuggle up and read together",
-          body: "Little readers need a grown-up nearby. Tap Listen, take one small section at a time, and use the wonder question when you pause.",
+          body: "Little readers need a grownup nearby. Tap Listen, take one small section at a time, and use the wonder question when you pause.",
           action: "Caregiver mode is on",
           question: "What do you notice about God in this story?",
         }
@@ -114,8 +114,8 @@ export function BibleBookshelf() {
           }
         : {
             title: "Read widely. Read slowly.",
-            body: "This is the complete text for your family's tradition, with a simpler reading for ages 3–12. Book notes give context, but they do not replace wise teachers or your own careful reading.",
-            action: "Full text · Public domain",
+            body: "This is the complete text for your family's tradition, with a simpler reading for ages 3 to 12. Book notes give context, but they do not replace wise teachers or your own careful reading.",
+            action: "Full text, Public domain",
             question: "What question are you bringing to Scripture today?",
           };
 
@@ -129,7 +129,7 @@ export function BibleBookshelf() {
       >
         <div className="bible-hero-copy">
           <span className="eyebrow">
-            <BookOpenText size={15} /> The whole library · {canon.length} books
+            <BookOpenText size={15} /> The whole library, {canon.length} books
           </span>
           <h1>
             The whole story.
@@ -137,8 +137,8 @@ export function BibleBookshelf() {
             <em>One chapter at a time.</em>
           </h1>
           <p>
-            Every book, every chapter, from Genesis to Revelation, complete with read-aloud,
-            plain-language helps, and room to wonder.
+            Every book, every chapter, from Genesis to Revelation, complete with read aloud,
+            plain language helps, and room to wonder.
           </p>
           <div className="bible-hero-actions">
             {lastReading ? (
@@ -174,7 +174,7 @@ export function BibleBookshelf() {
               <span>public domain</span>
             </div>
           </div>
-          <p>{standardAbbr} for 13–18 · {simpleAbbr} for 3–12</p>
+          <p>{standardAbbr} for 13 to 18, {simpleAbbr} for 3 to 12</p>
         </aside>
       </motion.section>
 
@@ -189,7 +189,7 @@ export function BibleBookshelf() {
           {age.readingTier === "little" ? <Sparkles size={20} /> : <BookOpenText size={20} />}
         </span>
         <div>
-          <span className="eyebrow">{age.years} · {guidance.action}</span>
+          <span className="eyebrow">{age.years}, {guidance.action}</span>
           <h2>{guidance.title}</h2>
           <p>{guidance.body}</p>
         </div>
@@ -301,7 +301,7 @@ export function BibleBookshelf() {
       </section>
 
       <section className="bible-grown-up-note">
-        <span className="bible-grown-up-icon">Grown-up note</span>
+        <span className="bible-grown-up-icon">Grownup note</span>
         <div>
           <h2>The Bible contains mature material.</h2>
           <p>

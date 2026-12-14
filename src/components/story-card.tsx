@@ -27,7 +27,7 @@ export function StoryCard({
       </ViewTransition>
       <div className="story-card-body">
         <div className="story-card-meta">
-          <span>Day {story.day}{story.leapDay ? " · bonus" : ""}</span>
+          <span>Day {story.day}{story.leapDay ? ", bonus" : ""}</span>
           <span>{story.theme}</span>
           <span>
             <Clock3 size={13} aria-hidden="true" /> {catalogMinutes(ageId)} min

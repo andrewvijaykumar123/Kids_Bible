@@ -23,7 +23,7 @@ export function ParentDashboard() {
         transition={{ duration: reduce ? 0 : 0.44, ease: [0.22, 1, 0.36, 1] }}
       >
         <div>
-          <span className="eyebrow"><ShieldCheck size={14} /> Grown-up space</span>
+          <span className="eyebrow"><ShieldCheck size={14} /> Grownup space</span>
           <h1>Care, clarity,<br /><em>and conversation.</em></h1>
           <p>
             Adjust the experience, understand how guidance works, and keep the important

@@ -81,7 +81,7 @@ export function TodayView() {
     <div className="today-page" data-day-part={dayPart}>
       <motion.section className="today-heading" {...enter()}>
         <div>
-          <span className="eyebrow"><Sparkles size={14} /> {dateLabel} · Day {plan.day} of {plan.totalDays}{plan.leapDay ? " · Leap-day bonus" : ""}</span>
+          <span className="eyebrow"><Sparkles size={14} /> {dateLabel}, Day {plan.day} of {plan.totalDays}{plan.leapDay ? ", Leap-day bonus" : ""}</span>
           <h1>{greeting}{profile.nickname ? `, ${profile.nickname}` : ""}.</h1>
           <p>Here is a small place to breathe, wonder, and walk with Jesus today.</p>
         </div>

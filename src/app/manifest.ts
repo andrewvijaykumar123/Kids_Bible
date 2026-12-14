@@ -6,7 +6,7 @@ export default function manifest(): MetadataRoute.Manifest {
     name: `${PRODUCT_NAME}: ${PRODUCT_TAGLINE}`,
     short_name: PRODUCT_NAME,
     description:
-      `Read the Bible in your family's tradition (Protestant, Catholic, Orthodox or Anglican) with age-shaped helps, stories, honest life questions and Scripture for ages 3-18. ${PRODUCT_NAME} is a product of ${COMPANY_NAME}.`,
+      `Read the Bible in your family's tradition (Protestant, Catholic, Orthodox or Anglican) with age shaped helps, stories, honest life questions and Scripture for ages 3-18. ${PRODUCT_NAME} is a product of ${COMPANY_NAME}.`,
     start_url: "/home",
     scope: "/",
     display: "standalone",

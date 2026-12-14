@@ -4,7 +4,7 @@ export const goodNeighbour: Story = {
   slug: "the-good-neighbour",
   title: "Who Is My Neighbour?",
   subtitle: "Mercy crosses the road.",
-  scripture: "Luke 10:25–37",
+  scripture: "Luke 10:25 to 37",
   testament: "New Testament",
   theme: "Kindness",
   art: "neighbour",

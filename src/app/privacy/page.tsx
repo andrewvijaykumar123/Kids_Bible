@@ -14,7 +14,7 @@ export default function PrivacyPage() {
         <div className="welcome-step">
           <h1 id="privacy-title">Privacy and safety</h1>
           <p className="welcome-sub">
-            Kids Bible is a product of Cornerstone Tech Advisory LLP. This is a plain-language summary, not legal advice.
+            Kids Bible is a product of Cornerstone Tech Advisory LLP. This is a plain language summary, not legal advice.
           </p>
 
           <h2>On this device</h2>
@@ -23,22 +23,22 @@ export default function PrivacyPage() {
             ads, trackers or public profiles.
           </p>
 
-          <h2>Optional grown-up account</h2>
+          <h2>Optional grownup account</h2>
           <p>
             Only a parent or guardian can create one, using an email address and a link we send. If they choose to save
             progress, we store the age path, nickname and progress, encrypted, plus a record of when consent was given.
-            A grown-up can export or delete everything from the grown-up space at any time.
+            A grownup can export or delete everything from the grownup space at any time.
           </p>
 
           <h2>AI study helps</h2>
           <p>
             Optional helps receive only an age band and the public Bible passage or story being read, and one short
-            follow-up question. No name, email or history is sent. Anything about harm or danger skips AI entirely and
+            follow up question. No name, email or history is sent. Anything about harm or danger skips AI entirely and
             points to a trusted adult.
           </p>
 
           <h2>If a child needs help now</h2>
-          <p>Tell a trusted grown-up. In India you can also reach:</p>
+          <p>Tell a trusted grownup. In India you can also reach:</p>
           <ul>
             <li>Emergency services: 112</li>
             <li>Childline (children): 1098</li>
@@ -49,7 +49,7 @@ export default function PrivacyPage() {
           <p>
             Under India&rsquo;s Digital Personal Data Protection Act, 2023, a parent or guardian gives consent for a child,
             and can ask to see, correct or delete the data held about their family, or withdraw consent. Account data
-            can be exported or deleted in the grown-up space; you can also write to the grievance contact below. We
+            can be exported or deleted in the grownup space; you can also write to the grievance contact below. We
             keep account data only while the account exists and delete it when it is removed.
           </p>
 

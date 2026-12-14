@@ -16,14 +16,14 @@ export const honesty: Scenario = {
   variants: {
     "3-5": {
       empathy: "It can feel scary to tell the truth after a mistake. God loves you and can help you be brave.",
-      prompt: "What would you like a safe grown-up to know?",
-      practice: "Say, “I need to tell you something true.” Tell one grown-up the truth and ask what repair can look like.",
+      prompt: "What would you like a safe grownup to know?",
+      practice: "Say, “I need to tell you something true.” Tell one grownup the truth and ask what repair can look like.",
       prayer: "God, help me be brave enough to tell the truth. Thank you that you still love me. Amen.",
     },
     "6-8": {
       empathy: "Everyone makes mistakes. Hiding them can make us feel worried; telling the truth can help us breathe again.",
       prompt: "What are you worried will happen if you tell the truth?",
-      practice: "Choose a calm grown-up, tell the truth without making excuses, and ask how you can make it right.",
+      practice: "Choose a calm grownup, tell the truth without making excuses, and ask how you can make it right.",
       prayer: "God, give me brave truth words and help me repair what I can. Amen.",
     },
     "9-12": {

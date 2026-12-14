@@ -21,7 +21,7 @@ export async function generateMetadata({
   if (!book) return {};
   return {
     title: book.name,
-    description: `Read ${book.name} with age-appropriate Bible translations for your family's tradition, read-aloud, and age-appropriate helps.`,
+    description: `Read ${book.name} with age appropriate Bible translations for your family's tradition, read aloud, and age appropriate helps.`,
     alternates: { canonical: `/bible/${book.slug}` },
   };
 }

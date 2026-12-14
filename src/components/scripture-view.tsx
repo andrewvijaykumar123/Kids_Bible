@@ -63,7 +63,7 @@ export function ScriptureView() {
 
       <section className="featured-verse" aria-live="polite">
         <div className="featured-verse-top">
-          <span className="eyebrow eyebrow-light">{selected.theme} · {age.readingTier === "older" ? "Go deeper" : "Grow"}</span>
+          <span className="eyebrow eyebrow-light">{selected.theme}, {age.readingTier === "older" ? "Go deeper" : "Grow"}</span>
           <button className="icon-button icon-button-light" type="button" onClick={copyVerse} aria-label="Copy verse">
             {copied ? <Check size={18} /> : <Copy size={18} />}
           </button>
@@ -141,9 +141,9 @@ export function ScriptureView() {
       <div className="translation-note">
         <Sparkles size={17} />
         <p>
-          These {SCRIPTURES.length} promises use the public-domain World English Bible. Read
+          These {SCRIPTURES.length} promises use the public domain World English Bible. Read
           every book and chapter in the <Link href="/bible">complete Bible reader</Link>.
-          Younger readers should co-read with a grown-up.
+          Younger readers should co-read with a grownup.
         </p>
       </div>
     </div>

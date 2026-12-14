@@ -15,15 +15,15 @@ export const doubt: Scenario = {
   needsAdult: false,
   variants: {
     "3-5": {
-      empathy: "Questions are welcome. It is okay to ask Jesus and safe grown-ups about things you do not understand.",
+      empathy: "Questions are welcome. It is okay to ask Jesus and safe grownups about things you do not understand.",
       prompt: "What is one question you would like to ask?",
-      practice: "Tell a grown-up your question. Draw it as a question mark and know that God is not afraid of your questions.",
+      practice: "Tell a grownup your question. Draw it as a question mark and know that God is not afraid of your questions.",
       prayer: "Jesus, thank you that I can ask you anything. Help me know you love me. Amen.",
     },
     "6-8": {
       empathy: "Even people who love God have questions. Asking is a way of being honest, not a way of being bad.",
       prompt: "What makes believing feel hard right now?",
-      practice: "Ask a trusted grown-up your question. Read one short story about Jesus and notice what you think and feel.",
+      practice: "Ask a trusted grownup your question. Read one short story about Jesus and notice what you think and feel.",
       prayer: "God, help me be honest with my questions and open to your love. Amen.",
     },
     "9-12": {

@@ -70,11 +70,11 @@ export function BibleAiStudy({
       <div className="ai-study-heading">
         <span className="ai-study-icon"><Sparkles size={20} /></span>
         <div>
-          <span className="ai-kicker">{isLittle ? "Grown-up & me" : "AI study help"}</span>
+          <span className="ai-kicker">{isLittle ? "Grownup & me" : "AI study help"}</span>
           <h2 id="ai-study-title">{isLittle ? "Make a family guide" : "Take a closer look"}</h2>
           <p>
             {isLittle
-              ? "A short guide for reading this passage together. A grown-up should lead."
+              ? "A short guide for reading this passage together. A grownup should lead."
               : "Choose a verse and a question. The helper uses only this passage and your age band."}
           </p>
         </div>

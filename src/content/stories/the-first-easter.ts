@@ -4,7 +4,7 @@ export const easter: Story = {
   slug: "the-first-easter",
   title: "The Morning Hope Came Back",
   subtitle: "The tomb is not the end of the story.",
-  scripture: "Luke 24:1–12 · John 20:11–18",
+  scripture: "Luke 24:1 to 12, John 20:11 to 18",
   testament: "New Testament",
   theme: "Hope",
   art: "tomb",

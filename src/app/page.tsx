@@ -45,9 +45,9 @@ export default function LandingPage() {
 
       <footer className="site-footer">
         <Brand />
-        <p>Scripture quotations use the World English Bible, with a simpler Bible in Basic English reading for ages 3–12. Both are public-domain translations.</p>
+        <p>Scripture quotations use the World English Bible, with a simpler Bible in Basic English reading for ages 3 to 12. Both are public domain translations.</p>
         <div>
-          <Link href="/parent">Grown-ups</Link>
+          <Link href="/parent">Grownups</Link>
           <Link href="/scripture">Scripture</Link>
           <Link href="#support">Support this work</Link>
           <Link href="/offline">Offline help</Link>

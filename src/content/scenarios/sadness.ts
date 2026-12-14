@@ -15,22 +15,22 @@ export const sadness: Scenario = {
   needsAdult: true,
   variants: {
     "3-5": {
-      empathy: "It is okay to feel sad. Tears can come when something hurts, and a grown-up can stay close with you.",
+      empathy: "It is okay to feel sad. Tears can come when something hurts, and a grownup can stay close with you.",
       prompt: "Would you like a hug, a quiet place, or someone to listen?",
-      practice: "Tell a grown-up, “My heart feels sad.” You do not have to be alone with the feeling.",
+      practice: "Tell a grownup, “My heart feels sad.” You do not have to be alone with the feeling.",
       prayer: "Jesus, stay close to me. Please help me feel loved. Amen.",
     },
     "6-8": {
       empathy: "Sadness is not something to be ashamed of. Your feelings matter, and you deserve company.",
       prompt: "What made your heart feel heavy today?",
-      practice: "Tell a parent or trusted grown-up how you feel. Ask for company, and choose one tiny kind thing for your body: water, rest, or a gentle walk.",
+      practice: "Tell a parent or trusted grownup how you feel. Ask for company, and choose one tiny kind thing for your body: water, rest, or a gentle walk.",
       prayer: "God, be near to my sad heart. Thank you that I can tell you how I feel. Amen.",
     },
     "9-12": {
       empathy: "Sadness can make everything feel slower or heavier. You do not have to rush it away, but you do not have to carry it by yourself either.",
       prompt: "What does your heart need most right now: comfort, honesty, distraction, or someone to listen?",
       practice: "Tell a trusted adult. If the sadness lasts a long time or stops you doing everyday things, ask a parent or doctor for more support.",
-      prayer: "God, you are close to the broken-hearted. Hold me and lead me toward help. Amen.",
+      prayer: "God, you are close to the brokenhearted. Hold me and lead me toward help. Amen.",
     },
     "13-15": {
       empathy: "Low moods can be real and heavy. They deserve care, not judgment or a quick Bible verse to make them disappear.",

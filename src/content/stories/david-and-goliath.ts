@@ -4,7 +4,7 @@ export const davidAndGoliath: Story = {
   slug: "david-and-the-giant",
   title: "The Giant and the Shepherd Boy",
   subtitle: "Courage is not the absence of fear.",
-  scripture: "1 Samuel 17:37–50",
+  scripture: "1 Samuel 17:37 to 50",
   testament: "Old Testament",
   theme: "Courage",
   art: "giant",

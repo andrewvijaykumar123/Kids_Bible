@@ -9,7 +9,7 @@ export const anger: Scenario = {
   summary: "For hot anger, unfair situations, frustration, and big reactions.",
   keywords: ["angry", "anger", "furious", "mad", "unfair", "frustrated", "shouted"],
   scripture: {
-    reference: "James 1:19–20",
+    reference: "James 1:19 to 20",
     text: "Let every man be swift to hear, slow to speak, and slow to anger; for the anger of man doesn’t produce the righteousness of God.",
   },
   needsAdult: false,
@@ -17,7 +17,7 @@ export const anger: Scenario = {
     "3-5": {
       empathy: "Big anger can feel hot and loud. All feelings are okay, but hurting people is not okay.",
       prompt: "What helps your body feel calmer: stretching, hugging something soft, or finding a quiet place?",
-      practice: "Stomp like an elephant three times, then take three big breaths with a grown-up.",
+      practice: "Stomp like an elephant three times, then take three big breaths with a grownup.",
       prayer: "God, help my angry feelings become calm words. Amen.",
     },
     "6-8": {

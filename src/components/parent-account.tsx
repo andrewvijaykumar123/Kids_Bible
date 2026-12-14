@@ -91,14 +91,14 @@ export function ParentAccount() {
       <div className="panel-heading">
         <span className="panel-icon"><Cloud /></span>
         <div>
-          <h2 id="account-title">Grown-up account</h2>
+          <h2 id="account-title">Grownup account</h2>
           <p>Optional. Keep progress safe across devices. Everything works without it.</p>
         </div>
       </div>
 
       {status === "signed-out" ? (
         <>
-          <label className="field-label" htmlFor="account-email">Grown-up email</label>
+          <label className="field-label" htmlFor="account-email">Grownup email</label>
           <input
             id="account-email"
             className="text-input"
@@ -113,7 +113,7 @@ export function ParentAccount() {
             <span>I am a parent or guardian and agree that only an age path, nickname and progress are saved.</span>
           </label>
           <button className="button button-soft" type="button" onClick={sendLink} disabled={busy || !agreed || !email.includes("@")}>
-            Email me a sign-in link
+            Email me a sign in link
           </button>
         </>
       ) : (

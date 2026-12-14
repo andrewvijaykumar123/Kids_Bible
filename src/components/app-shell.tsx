@@ -24,7 +24,7 @@ const NAV = [
   { href: "/stories", label: "Stories", icon: LibraryBig },
   { href: "/companion", label: "Talk", icon: HeartHandshake },
   { href: "/bible", label: "Bible", icon: BookOpenText },
-  { href: "/parent", label: "Grown-ups", icon: ShieldCheck },
+  { href: "/parent", label: "Grownups", icon: ShieldCheck },
 ] as const;
 
 function isNavActive(pathname: string, href: string): boolean {
@@ -88,7 +88,7 @@ export function AppShell({ children }: { children: ReactNode }) {
             <Sparkles size={14} aria-hidden="true" />
             {profile ? age.years : "Choose a path"}
           </Link>
-          <Link className="avatar-button" href={profile ? "/parent" : "/welcome"} aria-label={profile ? "Open grown-up space" : "Choose your age path"}>
+          <Link className="avatar-button" href={profile ? "/parent" : "/welcome"} aria-label={profile ? "Open grownup space" : "Choose your age path"}>
             {profile?.nickname ? profile.nickname.slice(0, 1).toUpperCase() : "✦"}
           </Link>
         </div>

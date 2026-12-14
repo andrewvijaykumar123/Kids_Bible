@@ -67,7 +67,7 @@ export function WelcomeFlow({ initialAge }: { initialAge?: string }) {
             transition={{ duration: reduce ? 0 : 0.4, ease: EASE_OUT }}
           >
             “Let the little children come to me.”
-            <cite>Matthew 19:14 · WEB</cite>
+            <cite>Matthew 19:14, WEB</cite>
           </motion.blockquote>
         </aside>
 
@@ -83,7 +83,7 @@ export function WelcomeFlow({ initialAge }: { initialAge?: string }) {
               <span className="eyebrow"><Sparkles size={14} /> Begin with where they are</span>
               <h2 id="welcome-title">Choose an age path</h2>
               <p className="welcome-sub">
-                This shapes language, story length, and the questions we explore. A grown-up can
+                This shapes language, story length, and the questions we explore. A grownup can
                 change it later.
               </p>
               <div className="age-options" role="radiogroup" aria-label="Age path">
@@ -99,7 +99,7 @@ export function WelcomeFlow({ initialAge }: { initialAge?: string }) {
                     <span className="age-option-years">{age.years}</span>
                     <span>
                       <strong>{age.name}</strong>
-                      <small>{age.stage} · {age.minutes}</small>
+                      <small>{age.stage}, {age.minutes}</small>
                     </span>
                     <span className="age-option-check">
                       {age.id === ageId && (

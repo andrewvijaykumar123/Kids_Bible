@@ -220,7 +220,7 @@ export function BibleReader({ book }: { book: BibleBook }) {
 
   useEffect(() => {
     if (typeof document === "undefined") return;
-    document.title = `${formatBibleReference(book, chapter)} · Kids Bible`;
+    document.title = `${formatBibleReference(book, chapter)}, Kids Bible`;
   }, [book, chapter]);
 
   useEffect(() => {
@@ -366,7 +366,7 @@ export function BibleReader({ book }: { book: BibleBook }) {
         </Link>
         <div className="reader-top-meta">
           <span className="age-chip">
-            {age.years} · {isLittle ? "Grown-up & me" : age.stage}
+            {age.years}, {isLittle ? "Grownup & me" : age.stage}
           </span>
           {aiEnabled && chapterData && (
             <button
@@ -394,12 +394,12 @@ export function BibleReader({ book }: { book: BibleBook }) {
       <section className="bible-reader-hero">
         <div>
           <span className="eyebrow">
-            {book.section} · {TESTAMENT_LABELS[book.testament]}
+            {book.section}, {TESTAMENT_LABELS[book.testament]}
           </span>
           <h1>{book.name}</h1>
           <p className="bible-reader-ref">
-            {reference} · {chapterData?.verses.length ?? "…"} verses
-            {isLittle ? " · Read with a grown-up" : ""}
+            {reference}, {chapterData?.verses.length ?? "…"} verses
+            {isLittle ? ", Read with a grownup" : ""}
           </p>
         </div>
         <div className="bible-reader-tools">
@@ -465,7 +465,7 @@ export function BibleReader({ book }: { book: BibleBook }) {
         <aside className="bible-before">
           {isLittle && (
             <span className="together-badge">
-              <Users size={14} /> Grown-up & me
+              <Users size={14} /> Grownup & me
             </span>
           )}
           <span className="eyebrow">Before you read</span>
@@ -479,7 +479,7 @@ export function BibleReader({ book }: { book: BibleBook }) {
 
         {book.contentNote && (
           <aside className="bible-content-note" role="note">
-            <span>Grown-up note</span>
+            <span>Grownup note</span>
             <p>{book.contentNote}</p>
           </aside>
         )}
@@ -493,7 +493,7 @@ export function BibleReader({ book }: { book: BibleBook }) {
           </div>
           <span className="bible-paper-translation">
             {simpleReading && simpleMatch
-              ? `${TRANSLATIONS[simpleId].abbreviation} · Simple`
+              ? `${TRANSLATIONS[simpleId].abbreviation}, Simple`
               : TRANSLATIONS[standardId].abbreviation}
           </span>
         </header>

@@ -38,7 +38,7 @@ export const SCRIPTURES: readonly Scripture[] = [
   },
   {
     id: "philippians-4",
-    reference: "Philippians 4:6–7",
+    reference: "Philippians 4:6 to 7",
     text: "In nothing be anxious, but in everything, by prayer and petition with thanksgiving, let your requests be made known to God. And the peace of God, which surpasses all understanding, will guard your hearts and your thoughts in Christ Jesus.",
     theme: "Peace",
     meaning: {
@@ -71,7 +71,7 @@ export const SCRIPTURES: readonly Scripture[] = [
   },
   {
     id: "proverbs-3",
-    reference: "Proverbs 3:5–6",
+    reference: "Proverbs 3:5 to 6",
     text: "Trust in Yahweh with all your heart, and don’t lean on your own understanding. In all your ways acknowledge him, and he will make your paths straight.",
     theme: "Guidance",
     meaning: {
@@ -132,7 +132,7 @@ export const SCRIPTURES: readonly Scripture[] = [
     meaning: {
       little: "God comes close when my heart feels sad.",
       young: "God is not far away when I cry. I can tell God what hurts.",
-      older: "God’s nearness to the broken-hearted is not hollow optimism; lament is an honest language of faith.",
+      older: "God’s nearness to the brokenhearted is not hollow optimism; lament is an honest language of faith.",
     },
   },
 ];

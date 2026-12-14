@@ -34,10 +34,10 @@ export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
   title: {
     default: PRODUCT_TITLE,
-    template: `%s · ${PRODUCT_NAME}`,
+    template: `%s, ${PRODUCT_NAME}`,
   },
   description:
-    "An age-adaptive Bible companion for ages 3–18: the complete Bible, beautiful stories, honest questions, and a next step grounded in Scripture.",
+    "An age adaptive Bible companion for ages 3 to 18: the complete Bible, beautiful stories, honest questions, and a next step grounded in Scripture.",
   applicationName: PRODUCT_NAME,
   authors: [{ name: COMPANY_NAME }],
   creator: COMPANY_NAME,
@@ -63,7 +63,7 @@ export const metadata: Metadata = {
   openGraph: {
     title: PRODUCT_TITLE,
     description:
-      "The complete Bible, stories, real-life questions, and biblical hope for every age from 3 to 18.",
+      "The complete Bible, stories, real life questions, and biblical hope for every age from 3 to 18.",
     type: "website",
     siteName: PRODUCT_NAME,
   },

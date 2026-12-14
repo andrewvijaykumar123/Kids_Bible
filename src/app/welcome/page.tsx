@@ -5,7 +5,7 @@ import "@/styles/responsive.css";
 
 export const metadata: Metadata = {
   title: "Choose your path",
-  description: "Choose the age-adaptive journey that fits you best.",
+  description: "Choose the age adaptive journey that fits you best.",
 };
 
 export default async function WelcomePage({

@@ -18,7 +18,7 @@ const THEME_GUIDANCE: Record<string, string> = {
   Calling: "God's call gives direction and purpose. It usually grows through faithful, ordinary steps.",
   Compassion: "Compassion notices suffering and moves toward it with practical kindness.",
   Courage: "Courage is trusting God while taking the next faithful step, even when fear is still present.",
-  Covenant: "God keeps his promises. Covenant faithfulness invites a whole-hearted response.",
+  Covenant: "God keeps his promises. Covenant faithfulness invites a wholehearted response.",
   Faithfulness: "Faithfulness is steady love and trust continued through difficulty and delay.",
   Forgiveness: "Forgiveness does not deny harm. It releases revenge and opens a way toward repair and peace.",
   Freedom: "God's freedom releases people from bondage for worship, responsibility, and life together.",
@@ -50,7 +50,7 @@ const THEME_GUIDANCE: Record<string, string> = {
 };
 
 const PRACTICE_SUFFIX: Record<AgeId, string> = {
-  "3-5": "Invite a grown-up to help you do it.",
+  "3-5": "Invite a grownup to help you do it.",
   "6-8": "Choose one small way to begin before bedtime.",
   "9-12": "Make a simple plan and tell someone you trust.",
   "13-15": "Choose a realistic first step and notice what makes it difficult.",
@@ -186,10 +186,10 @@ function buildVariant(
       pages: [
         `A long time ago, ${littleText(opening)} This is the story of ${seed.title}.`,
         `In this true story, ${lowerFirst(littleText(significance))} ${littleGuidance}`,
-        `Try this with your grown-up: ${lowerFirst(littleText(seed.practice))} ${PRACTICE_SUFFIX[ageId]} You can talk about ${theme} together. What do you think God wants us to notice today?`,
+        `Try this with your grownup: ${lowerFirst(littleText(seed.practice))} ${PRACTICE_SUFFIX[ageId]} You can talk about ${theme} together. What do you think God wants us to notice today?`,
       ],
       wonder: `I wonder what you would see, hear, or feel if you were inside the story of ${seed.title}.`,
-      practice: `With your grown-up: ${lowerFirst(seed.practice)} ${PRACTICE_SUFFIX[ageId]}`,
+      practice: `With your grownup: ${lowerFirst(seed.practice)} ${PRACTICE_SUFFIX[ageId]}`,
       prayer: `Dear God, thank you for teaching us through ${seed.title}. Help us remember that you are close and good. Amen.`,
       quiz: quizFor(seed, nearby, ageId),
     };

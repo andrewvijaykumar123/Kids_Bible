@@ -23,7 +23,7 @@ export function CompanionSection() {
         <span className="eyebrow">A companion, not a replacement</span>
         <h2>Room for the questions they’re afraid to ask.</h2>
         <p>
-          Structured, age-appropriate guidance helps children connect faith with everyday life. It
+          Structured, age appropriate guidance helps children connect faith with everyday life. It
           never claims to be Jesus, never replaces a parent or pastor, and always makes room for
           real-world help.
         </p>
@@ -48,7 +48,7 @@ export function VerseSection() {
         <span className="verse-mark">“</span>
         <blockquote>{verse.text}</blockquote>
         <span className="verse-reference">
-          {verse.reference} · {SCRIPTURES.length} curated promises and the complete 66-book Bible
+          {verse.reference}, {SCRIPTURES.length} curated promises and the complete 66-book Bible
         </span>
       </Reveal>
     </section>
@@ -66,7 +66,7 @@ export function TrustSection() {
             <h2>Their wonder is safe here.</h2>
             <p>
               No ads. No public profiles. No manipulative streaks. Their journey starts on this
-              device, with simple grown-up controls and a clear path to the people who care.
+              device, with simple grownup controls and a clear path to the people who care.
             </p>
           </div>
           <Link className="button button-primary" href="/parent">

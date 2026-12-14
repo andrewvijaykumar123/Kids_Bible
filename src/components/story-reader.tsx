@@ -111,7 +111,7 @@ export function StoryReader({ story }: { story: Story }) {
           <ArrowLeft size={17} /> Stories
         </Link>
         <div className="reader-top-meta">
-          <span className="age-chip">{age.years} · {age.stage}</span>
+          <span className="age-chip">{age.years}, {age.stage}</span>
           <button
             className={cn("icon-button bookmark-button", saved && "is-saved")}
             type="button"
@@ -156,10 +156,10 @@ export function StoryReader({ story }: { story: Story }) {
             <div className="reader-title-row">
               <div>
                 <span className="eyebrow">
-                  <Sparkles size={14} /> {story.theme} · {completed ? "Visited before" : "A story to enter"}
+                  <Sparkles size={14} /> {story.theme}, {completed ? "Visited before" : "A story to enter"}
                 </span>
                 <h1>{variant.title}</h1>
-                <p className="reader-scripture">{story.scripture} · WEB</p>
+                <p className="reader-scripture">{story.scripture}, WEB</p>
               </div>
               <span className="reader-time"><Clock3 size={15} /> {variant.minutes ?? story.minutes} min</span>
             </div>

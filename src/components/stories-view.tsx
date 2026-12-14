@@ -72,7 +72,7 @@ export function StoriesView() {
         transition={{ duration: reduce ? 0 : 0.46, ease: [0.22, 1, 0.36, 1] }}
       >
         <div>
-          <span className="eyebrow"><Sparkles size={14} /> {age.name} · {age.years}</span>
+          <span className="eyebrow"><Sparkles size={14} /> {age.name}, {age.years}</span>
           <h1>Stories that grow<br /><em>with you.</em></h1>
           <p>
             Every story is shaped for your age path. Read, listen, wonder, and choose one small
@@ -202,7 +202,7 @@ export function StoriesView() {
                 <ChevronLeft size={17} /> Previous
               </button>
               <span>
-                Page {currentPage + 1} of {pageCount} · {filtered.length} stories
+                Page {currentPage + 1} of {pageCount}, {filtered.length} stories
               </span>
               <button
                 type="button"

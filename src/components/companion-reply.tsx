@@ -91,7 +91,7 @@ export function CompanionReplyView({
         <article className="scripture-card">
           <span className="card-kicker">God’s word to hold</span>
           <blockquote>“{reply.scripture.text}”</blockquote>
-          <strong>{reply.scripture.reference} · World English Bible</strong>
+          <strong>{reply.scripture.reference}, World English Bible</strong>
         </article>
         <article className="next-step-card">
           <span className="card-kicker">One next step</span>

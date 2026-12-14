@@ -15,14 +15,14 @@ export const bullying: Scenario = {
   needsAdult: true,
   variants: {
     "3-5": {
-      empathy: "Being hurt or left out is not okay. You deserve to feel safe, and a grown-up can help.",
-      prompt: "Who is a safe grown-up you could tell?",
-      practice: "Go to a safe grown-up and use brave words: “Someone is being mean, and I need help.”",
+      empathy: "Being hurt or left out is not okay. You deserve to feel safe, and a grownup can help.",
+      prompt: "Who is a safe grownup you could tell?",
+      practice: "Go to a safe grownup and use brave words: “Someone is being mean, and I need help.”",
       prayer: "God, please keep me safe and send kind helpers. Amen.",
     },
     "6-8": {
       empathy: "It is not your fault if someone treats you badly. Hiding it can make the hurt feel heavier.",
-      prompt: "What happened, and which grown-up can help you make a safety plan?",
+      prompt: "What happened, and which grownup can help you make a safety plan?",
       practice: "Tell a parent, teacher, or another trusted adult today. Keep evidence if it happens online, and do not face it alone.",
       prayer: "God, be near to me and help kind, responsible adults protect what is hurting. Amen.",
     },
