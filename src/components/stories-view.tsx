@@ -1,6 +1,6 @@
 "use client";
 
-import { Bookmark, Search, Sparkles } from "lucide-react";
+import { Bookmark, Search, Sparkles, X } from "lucide-react";
 import Link from "next/link";
 import { useMemo, useState } from "react";
 import { StoryCard } from "@/components/story-card";
@@ -60,37 +60,55 @@ export function StoriesView({ stories }: { stories: readonly StoryListItem[] }) 
       </section>
 
       <section className="library-controls" aria-label="Filter stories">
-        <label className="search-box">
-          <Search size={18} aria-hidden="true" />
-          <span className="sr-only">Search stories</span>
-          <input
-            type="search"
-            placeholder="Search a story or feeling…"
-            value={query}
-            onChange={(event) => setQuery(event.target.value)}
-          />
-        </label>
-        <div className="filter-chips" role="group" aria-label="Story theme">
-          {themes.map((item) => (
-            <button
-              key={item}
-              type="button"
-              className={cn("filter-chip", theme === item && "is-active")}
-              aria-pressed={theme === item}
-              onClick={() => setTheme(item)}
-            >
-              {item}
-            </button>
-          ))}
+        <div className="library-search-row">
+          <label className="search-box">
+            <Search size={18} aria-hidden="true" />
+            <span className="sr-only">Search stories</span>
+            <input
+              type="search"
+              placeholder="Search a story or feeling…"
+              value={query}
+              onChange={(event) => setQuery(event.target.value)}
+            />
+            {query && (
+              <button
+                type="button"
+                className="search-clear"
+                aria-label="Clear search"
+                onClick={() => setQuery("")}
+              >
+                <X size={14} aria-hidden="true" />
+              </button>
+            )}
+          </label>
+          <button
+            type="button"
+            className={cn("save-filter", savedOnly && "is-active")}
+            aria-pressed={savedOnly}
+            onClick={() => setSavedOnly((value) => !value)}
+          >
+            <Bookmark size={16} fill={savedOnly ? "currentColor" : "none"} /> Saved
+          </button>
         </div>
-        <button
-          type="button"
-          className={cn("save-filter", savedOnly && "is-active")}
-          aria-pressed={savedOnly}
-          onClick={() => setSavedOnly((value) => !value)}
-        >
-          <Bookmark size={16} fill={savedOnly ? "currentColor" : "none"} /> Saved
-        </button>
+        <div className="filter-row">
+          <span className="filter-label">Themes</span>
+          <div className="filter-chips" role="group" aria-label="Story theme">
+            {themes.map((item) => (
+              <button
+                key={item}
+                type="button"
+                className={cn("filter-chip", theme === item && "is-active")}
+                aria-pressed={theme === item}
+                onClick={() => setTheme(item)}
+              >
+                {item}
+              </button>
+            ))}
+          </div>
+          <span className="filter-count" aria-live="polite">
+            {filtered.length} {filtered.length === 1 ? "story" : "stories"}
+          </span>
+        </div>
       </section>
 
       {filtered.length > 0 ? (
