@@ -25,6 +25,7 @@ export function StoryJourney({
   const finish = () => {
     completeStory(story.slug);
     setStep("done");
+    void import("@/lib/celebrate").then((module) => module.celebrate());
   };
 
   if (step === "reflect") {

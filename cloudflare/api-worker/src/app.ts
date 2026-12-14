@@ -36,7 +36,17 @@ function json(value: unknown, status = 200, extra: Record<string, string> = {}):
   return new Response(JSON.stringify(value), { status, headers: { ...HEADERS, ...extra } });
 }
 
-const fail = (message: string, status: number) => json({ error: message }, status);
+const ERROR_CODES: Record<number, string> = {
+  400: "bad_request", 401: "unauthorized", 403: "forbidden", 404: "not_found", 410: "gone",
+  413: "too_large", 429: "rate_limited", 503: "unavailable",
+};
+
+const fail = (message: string, status: number) =>
+  json(
+    { error: message, code: ERROR_CODES[status] ?? "server_error", ...(status === 429 ? { retryAfter: 60 } : {}) },
+    status,
+    status === 429 ? { "Retry-After": "60" } : {},
+  );
 
 function toHex(buffer: ArrayBuffer): string {
   return [...new Uint8Array(buffer)].map((byte) => byte.toString(16).padStart(2, "0")).join("");

@@ -5,6 +5,7 @@ import Link from "next/link";
 import { AnimatePresence, motion } from "motion/react";
 import { useEffect, useState, useSyncExternalStore, ViewTransition } from "react";
 import { useMotionSettings, ReadingProgress } from "@/components/motion";
+import { AnimatedTitle } from "@/components/titles";
 import { useProfile } from "@/components/profile-provider";
 import { StoryArtwork } from "@/components/story-artwork";
 import { StoryJourney } from "@/components/story-journey";
@@ -158,7 +159,7 @@ export function StoryReader({ story }: { story: Story }) {
                 <span className="eyebrow">
                   <Sparkles size={14} /> {story.theme}, {completed ? "Visited before" : "A story to enter"}
                 </span>
-                <h1>{variant.title}</h1>
+                <AnimatedTitle text={variant.title} />
                 <p className="reader-scripture">{story.scripture}, WEB</p>
               </div>
               <span className="reader-time"><Clock3 size={15} /> {variant.minutes ?? story.minutes} min</span>

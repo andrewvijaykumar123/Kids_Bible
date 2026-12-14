@@ -35,6 +35,8 @@ html[data-tradition="anglican"] { --gold: #c9b05a; --gold-soft: #ebdca6; --sage:
 @keyframes at-in { to { opacity: 1; transform: none; filter: none; } }
 
 /* Skeleton shimmer for route loading states. */
+.app-main h1:not(:has(.at-word)) { animation: h1-rise 0.8s var(--ease-out) backwards; }
+@keyframes h1-rise { from { opacity: 0; transform: translate3d(0, 0.4em, 0); filter: blur(5px); } }
 .route-skeleton { display: grid; gap: 14px; padding: 28px 0; }
 .route-skeleton span { display: block; height: 18px; border-radius: 10px; background: linear-gradient(90deg, var(--cream-deep) 0%, var(--paper) 50%, var(--cream-deep) 100%); background-size: 220% 100%; animation: shimmer 1.4s linear infinite; }
 .route-skeleton span:first-child { height: 44px; width: 60%; }

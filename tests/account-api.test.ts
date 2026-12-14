@@ -31,6 +31,21 @@ describe("account API client", () => {
     if (!result.ok) expect(result.status).toBe(0);
   });
 
+  it("retries a read after a transient failure but never repeats a sign-in request", async () => {
+    const flaky = vi
+      .fn()
+      .mockResolvedValueOnce(new Response("{}", { status: 503 }))
+      .mockResolvedValueOnce(new Response(JSON.stringify({ authenticated: false }), { status: 200 }));
+    vi.stubGlobal("fetch", flaky);
+    expect(await accountApi.session()).toEqual({ ok: true, data: { authenticated: false } });
+    expect(flaky).toHaveBeenCalledTimes(2);
+
+    const down = vi.fn().mockResolvedValue(new Response("{}", { status: 503 }));
+    vi.stubGlobal("fetch", down);
+    await accountApi.requestLink("parent@example.com");
+    expect(down).toHaveBeenCalledTimes(1);
+  });
+
   it("always sends consent with a sign-in request", async () => {
     const fetchMock = reply(202, { message: "ok" });
     vi.stubGlobal("fetch", fetchMock);
