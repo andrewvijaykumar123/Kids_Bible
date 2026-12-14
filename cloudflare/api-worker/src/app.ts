@@ -7,6 +7,8 @@ export interface AppConfig {
   /** Base64 of 32 random bytes; encrypts synced profiles at rest. Required. */
   syncKey: string;
   secureCookie: boolean;
+  /** Shared with the Vercel proxy; lets it pass the real visitor IP for rate limits. */
+  proxyKey?: string;
 }
 
 export interface Deps {
@@ -121,7 +123,11 @@ export async function handle(request: Request, deps: Deps): Promise<Response> {
     return fail("Origin not allowed.", 403);
   }
 
-  const ipKey = await digest(config.pepper, request.headers.get("cf-connecting-ip") ?? "unknown");
+  const trustedProxy =
+    Boolean(config.proxyKey) && request.headers.get("x-kb-proxy-key") === config.proxyKey;
+  const clientIp =
+    (trustedProxy ? request.headers.get("x-kb-client-ip") : null) ?? request.headers.get("cf-connecting-ip") ?? "unknown";
+  const ipKey = await digest(config.pepper, clientIp);
 
   try {
     if (path === "/v2/auth/request" && method === "POST") {

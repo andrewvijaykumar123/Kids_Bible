@@ -11,6 +11,7 @@ interface Env {
   FROM_EMAIL: string;
   ZEPTOMAIL_API_KEY?: string;
   ZEPTOMAIL_API_URL?: string;
+  PROXY_KEY?: string;
 }
 
 function database(env: Env): Db {
@@ -38,6 +39,7 @@ function config(env: Env): AppConfig {
     pepper: env.AUTH_PEPPER ?? "",
     syncKey: env.SYNC_KEY ?? "",
     secureCookie: env.APP_ORIGIN.startsWith("https://"),
+    proxyKey: env.PROXY_KEY,
   };
 }
 

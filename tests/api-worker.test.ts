@@ -136,6 +136,27 @@ describe("guardian sign-in", () => {
     expect((await call("POST", "/v2/auth/verify", { token: tokenFrom(sent[0].link) })).status).toBe(410);
   });
 
+  it("rate-limits per visitor IP via the trusted proxy and ignores forged headers", async () => {
+    const viaProxy = (ip: string, key: string, email: string) =>
+      handle(
+        new Request("https://api.example/v2/auth/request", {
+          method: "POST",
+          headers: { origin: ORIGIN, "content-type": "application/json", "x-kb-proxy-key": key, "x-kb-client-ip": ip, "cf-connecting-ip": "76.76.21.1" },
+          body: JSON.stringify({ email, consent: true }),
+        }),
+        deps({ proxyKey: "proxy-secret" }),
+      );
+
+    for (let index = 0; index < 11; index += 1) await viaProxy("198.51.100.1", "proxy-secret", `a${index}@example.com`);
+    expect(sent).toHaveLength(10);
+    await viaProxy("198.51.100.2", "proxy-secret", "b@example.com");
+    expect(sent).toHaveLength(11);
+
+    // Wrong key: the forged IP header is ignored and the connecting IP is used instead.
+    for (let index = 0; index < 11; index += 1) await viaProxy(`203.0.113.${index}`, "wrong", `c${index}@example.com`);
+    expect(sent).toHaveLength(21);
+  });
+
   it("rejects state-changing calls from another origin", async () => {
     expect((await call("POST", "/v2/auth/request", { email: "a@b.co", consent: true }, undefined, "https://evil.example")).status).toBe(403);
     expect((await call("POST", "/v2/auth/request", { email: "a@b.co", consent: true }, undefined, null)).status).toBe(403);
