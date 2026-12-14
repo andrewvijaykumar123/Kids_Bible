@@ -44,7 +44,7 @@
 .library-controls, .scripture-controls {
   display: flex;
   flex-wrap: wrap;
-  align-items: center;
+  align-items: flex-start;
   gap: 0.8rem;
   margin-bottom: 1.5rem;
   padding: 0.65rem;
