@@ -10,6 +10,7 @@ import { FadeSwap, useMotionSettings } from "@/components/motion";
 import { ProductSignature } from "@/components/product-signature";
 import { useProfile } from "@/components/profile-provider";
 import { AGE_BANDS, DEFAULT_AGE, isAgeId } from "@/content/ages";
+import { TRADITIONS, TRADITION_IDS, type TraditionId } from "@/content/bible/translations";
 import type { AgeId } from "@/content/types";
 import { EASE_OUT } from "@/lib/motion";
 import { cn } from "@/lib/utils";
@@ -23,12 +24,13 @@ export function WelcomeFlow({ initialAge }: { initialAge?: string }) {
     isAgeId(initialAge) ? initialAge : profile?.ageId ?? DEFAULT_AGE,
   );
   const [nickname, setNickname] = useState(profile?.nickname ?? "");
+  const [tradition, setTradition] = useState<TraditionId>(profile?.tradition ?? "protestant");
   const [grownUpKnows, setGrownUpKnows] = useState(false);
   const selected = AGE_BANDS.find((age) => age.id === ageId) ?? AGE_BANDS[2];
 
   const finish = () => {
     if (!grownUpKnows) return;
-    begin(ageId, nickname);
+    begin(ageId, nickname, tradition);
     router.push("/home");
   };
 
@@ -136,6 +138,28 @@ export function WelcomeFlow({ initialAge }: { initialAge?: string }) {
                 placeholder="e.g. Sam"
                 autoComplete="off"
               />
+              <span className="field-label" id="tradition-label">
+                Our family&rsquo;s tradition
+              </span>
+              <div className="age-options" role="radiogroup" aria-labelledby="tradition-label">
+                {TRADITION_IDS.map((id) => (
+                  <button
+                    key={id}
+                    type="button"
+                    role="radio"
+                    aria-checked={id === tradition}
+                    className={cn("age-option", id === tradition && "is-selected")}
+                    onClick={() => setTradition(id)}
+                  >
+                    <span>
+                      <strong>{TRADITIONS[id].label}</strong>
+                    </span>
+                    <span className="age-option-check">
+                      {id === tradition && <Check size={14} />}
+                    </span>
+                  </button>
+                ))}
+              </div>
               <div className="privacy-note">
                 <LockKeyhole size={18} aria-hidden="true" />
                 <p>

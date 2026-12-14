@@ -1,14 +1,20 @@
 import { AGE_IDS, isAgeId } from "@/content/ages";
 import { getBibleBook } from "@/content/bible/books";
+import { isTraditionId, type TraditionId } from "@/content/bible/translations";
 import type { AgeId, BibleReading, MotionPreference, Profile, StoryReading } from "@/content/types";
 
 export const PROFILE_KEY = "kids-bible:profile:v1";
 export const STORAGE_EVENT = "kids-bible:profile-changed";
 
-export function makeProfile(ageId: AgeId, nickname = ""): Profile {
+export function makeProfile(
+  ageId: AgeId,
+  nickname = "",
+  tradition: TraditionId = "protestant",
+): Profile {
   return {
     version: 1,
     ageId,
+    tradition,
     nickname: nickname.trim().slice(0, 24),
     onboardedAt: new Date().toISOString(),
     completedStories: [],
@@ -88,6 +94,7 @@ export function parseProfile(value: unknown): Profile | null {
   return {
     version: 1,
     ageId: candidate.ageId,
+    tradition: isTraditionId(candidate.tradition) ? candidate.tradition : "protestant",
     nickname: typeof candidate.nickname === "string" ? candidate.nickname.slice(0, 24) : "",
     onboardedAt:
       typeof candidate.onboardedAt === "string" ? candidate.onboardedAt : new Date().toISOString(),

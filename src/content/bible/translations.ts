@@ -2,6 +2,11 @@ import manifestJson from "./generated-manifest.json";
 
 export type TraditionId = "protestant" | "catholic" | "orthodox" | "anglican";
 export type TranslationId = "web" | "bbe" | "web-c" | "dra" | "kjv" | "brenton";
+export const TRADITION_IDS: readonly TraditionId[] = ["protestant", "catholic", "orthodox", "anglican"];
+
+export function isTraditionId(value: unknown): value is TraditionId {
+  return typeof value === "string" && (TRADITION_IDS as readonly string[]).includes(value);
+}
 export type PsalmNumbering = "hebrew" | "greek";
 export type CanonTestament = "old" | "new";
 

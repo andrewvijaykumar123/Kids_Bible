@@ -4,10 +4,11 @@ import { Check, ShieldCheck, Sparkles } from "lucide-react";
 import { useState } from "react";
 import { useProfile } from "@/components/profile-provider";
 import { AGE_BANDS } from "@/content/ages";
+import { TRADITIONS, TRADITION_IDS } from "@/content/bible/translations";
 import { cn } from "@/lib/utils";
 
 export function ExperienceSettings() {
-  const { profile, setAge, setNickname, setTypeScale, setMotion } = useProfile();
+  const { profile, setAge, setTradition, setNickname, setTypeScale, setMotion } = useProfile();
   const [nickname, setNicknameValue] = useState(profile?.nickname ?? "");
   const [savedMessage, setSavedMessage] = useState(false);
 
@@ -41,6 +42,21 @@ export function ExperienceSettings() {
         >
           {savedMessage ? <Check size={16} /> : "Save"}
         </button>
+      </div>
+
+      <span className="field-label">Family tradition</span>
+      <div className="parent-age-options">
+        {TRADITION_IDS.map((id) => (
+          <button
+            key={id}
+            type="button"
+            className={cn("parent-age-button", profile.tradition === id && "is-active")}
+            aria-pressed={profile.tradition === id}
+            onClick={() => setTradition(id)}
+          >
+            <strong>{TRADITIONS[id].label}</strong>
+          </button>
+        ))}
       </div>
 
       <span className="field-label">Age path</span>

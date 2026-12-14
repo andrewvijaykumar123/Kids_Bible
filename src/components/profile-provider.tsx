@@ -8,6 +8,7 @@ import {
   useSyncExternalStore,
   type ReactNode,
 } from "react";
+import type { TraditionId } from "@/content/bible/translations";
 import type { AgeId, Profile } from "@/content/types";
 import {
   STORAGE_EVENT,
@@ -21,12 +22,13 @@ import {
 interface ProfileContextValue {
   profile: Profile | null;
   ready: boolean;
-  begin: (ageId: AgeId, nickname: string) => Profile;
+  begin: (ageId: AgeId, nickname: string, tradition?: TraditionId) => Profile;
   completeStory: (slug: string) => void;
   toggleSavedStory: (slug: string) => void;
   completeScenario: (id: string) => void;
   addMoment: () => void;
   setAge: (ageId: AgeId) => void;
+  setTradition: (tradition: TraditionId) => void;
   setNickname: (nickname: string) => void;
   setTypeScale: (typeScale: Profile["typeScale"]) => void;
   setMotion: (motion: Profile["motion"]) => void;
@@ -85,8 +87,8 @@ export function ProfileProvider({ children }: { children: ReactNode }) {
     () => ({
       profile,
       ready,
-      begin: (ageId, nickname) => {
-        const next = makeProfile(ageId, nickname);
+      begin: (ageId, nickname, tradition) => {
+        const next = makeProfile(ageId, nickname, tradition);
         writeProfile(next);
         return next;
       },
@@ -117,6 +119,7 @@ export function ProfileProvider({ children }: { children: ReactNode }) {
         }),
       addMoment: () => commit((current) => ({ ...current, moments: current.moments + 1 })),
       setAge: (ageId) => commit((current) => ({ ...current, ageId })),
+      setTradition: (tradition) => commit((current) => ({ ...current, tradition })),
       setNickname: (nickname) =>
         commit((current) => ({ ...current, nickname: nickname.trim().slice(0, 24) })),
       setTypeScale: (typeScale) => commit((current) => ({ ...current, typeScale })),

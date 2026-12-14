@@ -2,6 +2,15 @@ import { describe, expect, it } from "vitest";
 import { makeProfile, parseProfile } from "@/lib/profile-storage";
 
 describe("local profile validation", () => {
+  it("defaults older profiles and invalid values to protestant, and keeps a valid tradition", () => {
+    const legacy = { ...makeProfile("9-12", "Ada") } as Record<string, unknown>;
+    delete legacy.tradition;
+    expect(parseProfile(legacy)?.tradition).toBe("protestant");
+    expect(parseProfile({ ...legacy, tradition: "martian" })?.tradition).toBe("protestant");
+    expect(parseProfile({ ...legacy, tradition: "catholic" })?.tradition).toBe("catholic");
+    expect(makeProfile("6-8", "", "orthodox").tradition).toBe("orthodox");
+  });
+
   it("creates a minimal privacy-preserving profile", () => {
     const profile = makeProfile("13-15", "  Sam  ");
     expect(profile.ageId).toBe("13-15");
