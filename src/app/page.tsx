@@ -53,7 +53,7 @@ export default function LandingPage() {
           <Link href="/offline">Offline help</Link>
           <Link href="/privacy">Privacy</Link>
         </div>
-        <small>© {new Date().getFullYear()} {COMPANY_NAME}. {PRODUCT_NAME} is made with care for curious hearts.</small>
+        <small>© {new Date().getFullYear()} {COMPANY_NAME}. {PRODUCT_NAME} is made with care for curious hearts. Build {process.env.NEXT_PUBLIC_BUILD}.</small>
         <ProductSignature />
       </footer>
     </div>
