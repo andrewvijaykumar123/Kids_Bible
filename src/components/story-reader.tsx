@@ -6,6 +6,7 @@ import { AnimatePresence, motion } from "motion/react";
 import { useEffect, useState, useSyncExternalStore, ViewTransition } from "react";
 import { useMotionSettings, ReadingProgress } from "@/components/motion";
 import { AnimatedTitle } from "@/components/titles";
+import { pickVoice } from "@/lib/speech";
 import { useProfile } from "@/components/profile-provider";
 import { StoryArtwork } from "@/components/story-artwork";
 import { StoryJourney } from "@/components/story-journey";
@@ -72,9 +73,13 @@ export function StoryReader({ story }: { story: Story }) {
       setSpeaking(false);
       return;
     }
-    window.speechSynthesis.cancel();
+    const synth = window.speechSynthesis;
+    const wasBusy = synth.speaking || synth.pending;
+    if (wasBusy) synth.cancel();
     const utterance = new SpeechSynthesisUtterance(variant.pages[page]);
     utterance.lang = "en-US";
+    const voice = pickVoice();
+    if (voice) utterance.voice = voice;
     utterance.rate = age.speechRate;
     utterance.pitch = 1;
     // Keep every page at the API's maximum; iOS still follows the device volume.
@@ -82,7 +87,9 @@ export function StoryReader({ story }: { story: Story }) {
     utterance.onend = () => setSpeaking(false);
     utterance.onerror = () => setSpeaking(false);
     setSpeaking(true);
-    window.speechSynthesis.speak(utterance);
+    // Chrome drops an utterance queued in the same tick as cancel().
+    if (wasBusy) window.setTimeout(() => synth.speak(utterance), 60);
+    else synth.speak(utterance);
   };
 
   const advance = () => {

@@ -56,6 +56,7 @@ import {
   type BibleChapter,
 } from "@/lib/bible";
 import { cn } from "@/lib/utils";
+import { pickVoice } from "@/lib/speech";
 
 function subscribeToNothing(): () => void {
   return () => {};
@@ -291,46 +292,60 @@ function BibleReaderBody({
 
   const speakFrom = (startVerse: number) => {
     if (!voiceReady || !displayChapter) return;
-    stopSpeech();
+    const synth = window.speechSynthesis;
+    const wasBusy = synth.speaking || synth.pending;
+    speechRun.current += 1;
+    if (wasBusy) synth.cancel();
+    setActiveVerse(null);
+    setPaused(false);
     const run = speechRun.current;
     const verses = displayChapter.verses.filter((verse) => verse.number >= startVerse);
     const last = verses[verses.length - 1];
     if (!last) return;
+    const voice = pickVoice();
 
     setSpeaking(true);
-    setPaused(false);
 
     // Queue the whole chapter in this one tap. iOS Safari blocks utterances
     // started from another utterance's `end` callback, so per-verse chaining
     // stopped after verse one on phones. Queuing everything up front keeps
     // read-aloud working across the full chapter.
-    for (const verse of verses) {
-      const utterance = new SpeechSynthesisUtterance(verse.text);
-      utterance.lang = "en-US";
-      utterance.rate = age.speechRate;
-      utterance.pitch = 1;
-      // The Web Speech API caps output at 1. Keeping every verse at 1 avoids
-      // quieter utterances on browsers that use a different default.
-      utterance.volume = 1;
-      utterance.onstart = () => {
-        if (run === speechRun.current) setActiveVerse(verse.number);
-      };
-      utterance.onend = () => {
-        if (run !== speechRun.current || verse !== last) return;
-        setSpeaking(false);
-        setPaused(false);
-        setActiveVerse(null);
-      };
-      utterance.onerror = () => {
-        if (run !== speechRun.current) return;
-        speechRun.current += 1;
-        window.speechSynthesis.cancel();
-        setSpeaking(false);
-        setPaused(false);
-        setActiveVerse(null);
-      };
-      window.speechSynthesis.speak(utterance);
-    }
+    const queue = () => {
+      if (run !== speechRun.current) return;
+      synth.resume();
+      for (const verse of verses) {
+        const utterance = new SpeechSynthesisUtterance(verse.text);
+        utterance.lang = "en-US";
+        if (voice) utterance.voice = voice;
+        utterance.rate = age.speechRate;
+        utterance.pitch = 1;
+        // The Web Speech API caps output at 1. Keeping every verse at 1 avoids
+        // quieter utterances on browsers that use a different default.
+        utterance.volume = 1;
+        utterance.onstart = () => {
+          if (run === speechRun.current) setActiveVerse(verse.number);
+        };
+        utterance.onend = () => {
+          if (run !== speechRun.current || verse !== last) return;
+          setSpeaking(false);
+          setPaused(false);
+          setActiveVerse(null);
+        };
+        utterance.onerror = (event) => {
+          if (run !== speechRun.current || event.error === "canceled" || event.error === "interrupted") return;
+          speechRun.current += 1;
+          synth.cancel();
+          setSpeaking(false);
+          setPaused(false);
+          setActiveVerse(null);
+        };
+        synth.speak(utterance);
+      }
+    };
+
+    // Chrome drops utterances queued in the same tick as cancel().
+    if (wasBusy) window.setTimeout(queue, 60);
+    else queue();
   };
 
   const toggleListening = () => {
