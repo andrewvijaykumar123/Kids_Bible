@@ -1,3 +1,5 @@
+import { EXTRA_BOOKS } from "./extra-books";
+
 export type BibleTestament = "old" | "new";
 
 export type BibleSection =
@@ -8,7 +10,8 @@ export type BibleSection =
   | "Gospels"
   | "Church"
   | "Letters"
-  | "Vision";
+  | "Vision"
+  | "Deuterocanon";
 
 export interface BibleBook {
   code: string;
@@ -185,6 +188,11 @@ export const SECTION_GUIDES: Record<
     young: "What hope does this give to people who are hurting?",
     older: "How does this imagery strengthen faithfulness under pressure?",
   },
+  Deuterocanon: {
+    little: "What good thing did the people in this story do?",
+    young: "How did the people in this story trust God when it was hard?",
+    older: "How does this book shape faith, prayer, and courage in your tradition?",
+  },
 };
 
 export const BIBLE_STATS = {
@@ -193,7 +201,7 @@ export const BIBLE_STATS = {
 } as const;
 
 export function getBibleBook(slug: string): BibleBook | undefined {
-  return BIBLE_BOOKS.find((book) => book.slug === slug);
+  return BIBLE_BOOKS.find((book) => book.slug === slug) ?? EXTRA_BOOKS.find((book) => book.slug === slug);
 }
 
 export function getBibleBookByCode(code: string): BibleBook | undefined {

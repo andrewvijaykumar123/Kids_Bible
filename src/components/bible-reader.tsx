@@ -36,17 +36,20 @@ import {
   type GlossaryEntry,
 } from "@/content/bible/glossary";
 import {
-  BIBLE_TRANSLATION,
+  TRANSLATIONS,
+  bookChapterNumbers,
+  resolveSources,
+} from "@/content/bible/translations";
+import {
   bookmarkKey,
   chapterHref,
-  clampChapter,
   formatBibleReference,
-  getAdjacentChapter,
+  getAdjacentChapterFor,
   loadBibleChapter,
+  pickChapter,
   prefetchBibleChapter,
   type BibleChapter,
 } from "@/lib/bible";
-import { loadSimpleBibleChapter, SIMPLE_BIBLE_TRANSLATION } from "@/lib/bible-simple";
 import { cn } from "@/lib/utils";
 
 function subscribeToNothing(): () => void {
@@ -64,8 +67,20 @@ export function BibleReader({ book }: { book: BibleBook }) {
   const { profile, ready, setLastBibleReading, toggleBibleBookmark } = useProfile();
   const { reduce } = useMotionSettings();
 
+  const tradition = profile?.tradition ?? "protestant";
+  const sources = useMemo(() => resolveSources(tradition, book.slug), [tradition, book.slug]);
+  const standardId = sources?.standard ?? "web";
+  const simpleId = sources?.simple ?? standardId;
+  const chapterNumbers = useMemo(
+    () =>
+      sources
+        ? bookChapterNumbers(sources.book)
+        : Array.from({ length: book.chapters }, (_, index) => index + 1),
+    [sources, book.chapters],
+  );
+
   const [chapter, setChapter] = useState(() =>
-    clampChapter(book, searchParams.get("chapter")),
+    pickChapter(chapterNumbers, searchParams.get("chapter")),
   );
   const [bookData, setBookData] = useState<BibleChapter | null>(null);
   const [loadError, setLoadError] = useState<{ slug: string; chapter: number; message: string } | null>(null);
@@ -95,7 +110,7 @@ export function BibleReader({ book }: { book: BibleBook }) {
   useEffect(() => {
     let active = true;
 
-    loadBibleChapter(book.slug, chapter)
+    loadBibleChapter(book.slug, chapter, standardId)
       .then((data) => {
         if (!active) return;
         setBookData(data);
@@ -116,12 +131,12 @@ export function BibleReader({ book }: { book: BibleBook }) {
     return () => {
       active = false;
     };
-  }, [book.slug, chapter, reloadToken]);
+  }, [book.slug, chapter, standardId, reloadToken]);
 
   useEffect(() => {
     const onPopState = () => {
       const value = new URLSearchParams(window.location.search).get("chapter");
-      setChapter(clampChapter(book, value));
+      setChapter(pickChapter(chapterNumbers, value));
       speechRun.current += 1;
       if (typeof window !== "undefined" && "speechSynthesis" in window) {
         window.speechSynthesis.cancel();
@@ -133,7 +148,7 @@ export function BibleReader({ book }: { book: BibleBook }) {
     };
     window.addEventListener("popstate", onPopState);
     return () => window.removeEventListener("popstate", onPopState);
-  }, [book]);
+  }, [chapterNumbers]);
 
   useEffect(() => {
     return () => {
@@ -150,14 +165,15 @@ export function BibleReader({ book }: { book: BibleBook }) {
   }, [voiceReady]);
 
   const profileAgeId = profile?.ageId ?? "9-12";
-  const simpleReading = getAgeBand(profileAgeId).readingTier !== "older";
+  const simpleReading =
+    getAgeBand(profileAgeId).readingTier !== "older" && simpleId !== standardId;
 
   useEffect(() => {
     if (!simpleReading) return;
 
     let active = true;
 
-    loadSimpleBibleChapter(book.slug, chapter)
+    loadBibleChapter(book.slug, chapter, simpleId)
       .then((data) => {
         if (!active) return;
         setSimpleChapter({ bookSlug: book.slug, chapter, data });
@@ -170,7 +186,7 @@ export function BibleReader({ book }: { book: BibleBook }) {
     return () => {
       active = false;
     };
-  }, [book.slug, chapter, simpleReading, reloadToken]);
+  }, [book.slug, chapter, simpleReading, simpleId, reloadToken]);
 
   const chapterData: BibleChapter | undefined = bookData?.number === chapter ? bookData : undefined;
   const simpleMatch =
@@ -208,9 +224,9 @@ export function BibleReader({ book }: { book: BibleBook }) {
   }, [book, chapter]);
 
   useEffect(() => {
-    const adjacent = getAdjacentChapter(book, chapter, 1);
-    if (adjacent) prefetchBibleChapter(adjacent.book.slug, adjacent.chapter);
-  }, [book, chapter]);
+    const adjacent = getAdjacentChapterFor(tradition, book, chapter, 1);
+    if (adjacent) prefetchBibleChapter(adjacent.book.slug, adjacent.chapter, standardId);
+  }, [book, chapter, tradition, standardId]);
 
   const glossaryEntries = useMemo(() => {
     if (!displayChapter) return [];
@@ -231,8 +247,8 @@ export function BibleReader({ book }: { book: BibleBook }) {
   const guide = SECTION_GUIDES[book.section][age.readingTier];
   const reference = formatBibleReference(book, chapter);
   const saved = profile?.bibleBookmarks.includes(bookmarkKey(book, chapter)) ?? false;
-  const previous = getAdjacentChapter(book, chapter, -1);
-  const next = getAdjacentChapter(book, chapter, 1);
+  const previous = getAdjacentChapterFor(tradition, book, chapter, -1);
+  const next = getAdjacentChapterFor(tradition, book, chapter, 1);
 
   const openGlossary = (entry: GlossaryEntry, verse?: number) => {
     if (verse) {
@@ -313,7 +329,7 @@ export function BibleReader({ book }: { book: BibleBook }) {
   };
 
   const goToChapter = (value: number) => {
-    const target = clampChapter(book, value);
+    const target = pickChapter(chapterNumbers, value);
     if (target === chapter) return;
     stopSpeech();
     setChapter(target);
@@ -324,7 +340,7 @@ export function BibleReader({ book }: { book: BibleBook }) {
     window.scrollTo({ top: 0, behavior: reduceMotion ? "auto" : "smooth" });
   };
 
-  const goToAdjacent = (target: ReturnType<typeof getAdjacentChapter>) => {
+  const goToAdjacent = (target: ReturnType<typeof getAdjacentChapterFor>) => {
     if (!target) return;
     if (target.book.slug === book.slug) {
       goToChapter(target.chapter);
@@ -425,9 +441,9 @@ export function BibleReader({ book }: { book: BibleBook }) {
         <label className="bible-chapter-select">
           <span>Chapter</span>
           <select value={chapter} onChange={(event) => goToChapter(Number(event.target.value))}>
-            {Array.from({ length: book.chapters }, (_, index) => index + 1).map((number) => (
+            {chapterNumbers.map((number) => (
               <option value={number} key={number}>
-                {number} of {book.chapters}
+                {number} of {chapterNumbers[chapterNumbers.length - 1]}
               </option>
             ))}
           </select>
@@ -477,8 +493,8 @@ export function BibleReader({ book }: { book: BibleBook }) {
           </div>
           <span className="bible-paper-translation">
             {simpleReading && simpleMatch
-              ? `${SIMPLE_BIBLE_TRANSLATION.abbreviation} · Simple`
-              : BIBLE_TRANSLATION.abbreviation}
+              ? `${TRANSLATIONS[simpleId].abbreviation} · Simple`
+              : TRANSLATIONS[standardId].abbreviation}
           </span>
         </header>
 
@@ -576,18 +592,18 @@ export function BibleReader({ book }: { book: BibleBook }) {
               <p className="bible-translation">
                 {simpleReading && simpleMatch ? (
                   <>
-                    {SIMPLE_BIBLE_TRANSLATION.name} ({SIMPLE_BIBLE_TRANSLATION.abbreviation}),{" "}
-                    {SIMPLE_BIBLE_TRANSLATION.edition}. Public domain in the United States.{" "}
-                    <a href={SIMPLE_BIBLE_TRANSLATION.source} target="_blank" rel="noreferrer">
+                    {TRANSLATIONS[simpleId].name} ({TRANSLATIONS[simpleId].abbreviation}). Public
+                    domain.{" "}
+                    <a href={`https://ebible.org/${TRANSLATIONS[simpleId].ebibleId}/`} target="_blank" rel="noreferrer">
                       eBible.org
                     </a>
                     . Saved on this device after you open it once.
                   </>
                 ) : (
                   <>
-                    {BIBLE_TRANSLATION.name} ({BIBLE_TRANSLATION.abbreviation}),{" "}
-                    {BIBLE_TRANSLATION.edition}. Public domain.{" "}
-                    <a href={BIBLE_TRANSLATION.source} target="_blank" rel="noreferrer">
+                    {TRANSLATIONS[standardId].name} ({TRANSLATIONS[standardId].abbreviation}). Public
+                    domain.{" "}
+                    <a href={`https://ebible.org/${TRANSLATIONS[standardId].ebibleId}/`} target="_blank" rel="noreferrer">
                       eBible.org
                     </a>
                     . Available offline after you open it once.

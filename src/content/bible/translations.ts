@@ -24,6 +24,7 @@ export interface CanonBook {
 
 export interface Translation {
   id: TranslationId;
+  ebibleId: string;
   name: string;
   abbreviation: string;
   numbering: PsalmNumbering;
@@ -98,6 +99,37 @@ export function booksForTradition(
     ...oldBooks.map((book) => ({ ...book, translation: old })),
     ...newBooks.map((book) => ({ ...book, translation: added })),
   ];
+}
+
+export function bookChapterNumbers(book: CanonBook): number[] {
+  return book.chapterNumbers ?? Array.from({ length: book.chapters }, (_, index) => index + 1);
+}
+
+const FALLBACK_ORDER: TranslationId[] = ["kjv", "web-c", "dra", "web", "brenton", "bbe"];
+
+export interface ResolvedSources {
+  /** Main text for the book in this tradition. */
+  standard: TranslationId;
+  /** Simpler text for younger readers; equals `standard` when none exists. */
+  simple: TranslationId;
+  /** The book as described by the `standard` translation (chapter numbers, verse counts). */
+  book: CanonBook;
+}
+
+/** Picks the translations that supply `slug` for a tradition, falling back when its canon lacks the book. */
+export function resolveSources(tradition: TraditionId, slug: string): ResolvedSources | null {
+  const has = (id: TranslationId) => TRANSLATIONS[id].books.find((book) => book.slug === slug);
+  const testament = Object.values(TRANSLATIONS)
+    .map((translation) => translation.books.find((book) => book.slug === slug))
+    .find(Boolean)?.testament;
+  if (!testament) return null;
+
+  const preferredStandard = translationFor(tradition, testament, "standard");
+  const preferredSimple = translationFor(tradition, testament, "simple");
+  const standard = [preferredStandard, preferredSimple, ...FALLBACK_ORDER].find((id) => has(id));
+  const book = standard ? has(standard) : undefined;
+  if (!standard || !book) return null;
+  return { standard, simple: has(preferredSimple) ? preferredSimple : standard, book };
 }
 
 export function chapterPath(translation: TranslationId, slug: string, chapter: number): string {

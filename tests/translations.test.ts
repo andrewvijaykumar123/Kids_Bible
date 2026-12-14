@@ -1,6 +1,8 @@
 import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
+import { getBibleBook } from "@/content/bible/books";
+import { getAdjacentChapterFor, pickChapter } from "@/lib/bible";
 import {
   TRADITIONS,
   TRANSLATIONS,
@@ -9,6 +11,7 @@ import {
   convertPsalm,
   psalmGreekToHebrew,
   psalmHebrewToGreek,
+  resolveSources,
   type TraditionId,
   type TranslationId,
 } from "@/content/bible/translations";
@@ -81,6 +84,42 @@ describe("traditions", () => {
     const slugs = booksForTradition("catholic", "standard").map((book) => book.slug);
     expect(slugs.indexOf("tobit")).toBeLessThan(slugs.indexOf("matthew"));
     expect(slugs).toContain("wisdom-of-solomon");
+  });
+});
+
+describe("tradition-aware reading", () => {
+  it("has catalogue entries (name and intro) for every book in every canon", () => {
+    for (const translation of Object.values(TRANSLATIONS)) {
+      for (const book of translation.books) {
+        const entry = getBibleBook(book.slug);
+        expect(entry, `${translation.id}/${book.slug}`).toBeDefined();
+        expect(entry?.intro.length).toBeGreaterThan(10);
+      }
+    }
+  });
+
+  it("resolves the right translations per tradition", () => {
+    expect(resolveSources("protestant", "genesis")).toMatchObject({ standard: "web", simple: "bbe" });
+    expect(resolveSources("catholic", "genesis")).toMatchObject({ standard: "dra", simple: "web-c" });
+    expect(resolveSources("orthodox", "genesis")).toMatchObject({ standard: "brenton", simple: "brenton" });
+    expect(resolveSources("orthodox", "matthew")).toMatchObject({ standard: "web" });
+    expect(resolveSources("anglican", "matthew")).toMatchObject({ standard: "kjv", simple: "web" });
+  });
+
+  it("falls back when a tradition's canon lacks a book", () => {
+    expect(resolveSources("protestant", "tobit")?.standard).toBe("kjv");
+    expect(resolveSources("orthodox", "nehemiah")?.standard).toBe("kjv");
+    expect(resolveSources("protestant", "nonexistent")).toBeNull();
+  });
+
+  it("navigates by canon order and chapter numbers", () => {
+    const genesis = getBibleBook("genesis")!;
+    const nehemiah = getBibleBook("nehemiah")!;
+    expect(getAdjacentChapterFor("catholic", nehemiah, 13, 1)).toMatchObject({ book: { slug: "tobit" }, chapter: 1 });
+    expect(getAdjacentChapterFor("protestant", nehemiah, 13, 1)).toMatchObject({ book: { slug: "esther" }, chapter: 1 });
+    expect(getAdjacentChapterFor("protestant", genesis, 1, -1)).toBeNull();
+    expect(pickChapter([10, 11, 12], 1)).toBe(10);
+    expect(pickChapter([1, 2, 4], 3)).toBe(2);
   });
 });
 
