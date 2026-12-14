@@ -173,7 +173,7 @@ test.describe("public and child journeys", () => {
     await expect(page.getByRole("button", { name: /Early Church/u })).toBeVisible();
     await page.goto("/stories/the-lions-den");
     await expect(page.locator(".reader-art.scene")).toBeVisible();
-    await expect(page.getByText("Part 1 of 5")).toBeVisible();
+    await expect(page.getByText(/Part 1 of [2-4]/u)).toBeVisible();
     await page.goto("/stories/balaams-donkey");
     await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
     await expectNoHorizontalOverflow(page);

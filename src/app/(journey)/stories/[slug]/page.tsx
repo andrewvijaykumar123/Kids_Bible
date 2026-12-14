@@ -4,7 +4,7 @@ import { sceneSpecFor } from "@/components/scene/spec";
 import { StoryReader } from "@/components/story-reader";
 import { getStory } from "@/content/stories";
 import { LIBRARY_CATALOG, getCatalogStory } from "@/content/stories/catalog";
-import { withFullText } from "@/content/stories/full-loader";
+import { getBrief, withBrief } from "@/content/stories/briefs";
 
 export const dynamicParams = false;
 
@@ -22,7 +22,7 @@ export async function generateMetadata({
   if (!story) return {};
   return {
     title: story.title,
-    description: story.summary,
+    description: getBrief(story.slug) ?? story.summary,
   };
 }
 
@@ -31,5 +31,5 @@ export default async function StoryPage({ params }: { params: Promise<{ slug: st
   const story = getStory(slug);
   const entry = getCatalogStory(slug);
   if (!story || !entry) notFound();
-  return <StoryReader story={withFullText(story)} scene={sceneSpecFor(entry)} />;
+  return <StoryReader story={withBrief(story)} scene={sceneSpecFor(entry)} />;
 }

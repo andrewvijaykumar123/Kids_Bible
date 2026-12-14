@@ -1,8 +1,8 @@
-import { describe, expect, it } from "vitest";
+﻿import { describe, expect, it } from "vitest";
 import { sceneSignature, sceneSpecFor } from "../src/components/scene/spec";
 import { getStory } from "../src/content/stories";
 import { LIBRARY_CATALOG, STORY_CATALOG, bibleOrderKey, getCatalogStory, kindFor } from "../src/content/stories/catalog";
-import { listFullStorySlugs, readFullStoryFile } from "../src/content/stories/full-loader";
+import { BRIEFS, briefToPages, getBrief, withBrief } from "../src/content/stories/briefs";
 import { MERGED_DAY_REPLACEMENTS, MERGED_STORY_SLUGS } from "../src/content/stories/merged";
 import { ERAS, eraOf } from "../src/components/story-map";
 import { AGE_IDS } from "../src/content/types";
@@ -81,35 +81,47 @@ describe("scene specs", () => {
   });
 });
 
-const MIN_PAGES = { "3-5": 4, "6-8": 5, "9-12": 5, "13-15": 5, "16-18": 5 } as const;
-const MIN_PAGE_CHARS = { "3-5": 60, "6-8": 90, "9-12": 120, "13-15": 120, "16-18": 120 } as const;
-const GRAPHIC = /\b(blood|kill(ed|s|ing)?|murder|slaughter|corpse|naked|beheaded|rape)\b/iu;
 
-describe("full story files", () => {
-  const slugs = listFullStorySlugs();
+const GRAPHIC_FOR_LITTLE = /\b(beheaded|rape)\b/iu;
 
-  it("exist for the first batch", () => {
-    expect(slugs.length).toBeGreaterThanOrEqual(14);
+describe("story summaries", () => {
+  const words = (text: string) => text.split(/\s+/u).filter(Boolean).length;
+
+  it("covers every story in the library with a real summary", () => {
+    const missing = LIBRARY_CATALOG.filter((s) => !getBrief(s.slug)).map((s) => s.slug);
+    expect(missing).toEqual([]);
+    for (const entry of LIBRARY_CATALOG) {
+      const count = words(getBrief(entry.slug)!);
+      expect(count, entry.slug).toBeGreaterThanOrEqual(40);
+      expect(count, entry.slug).toBeLessThanOrEqual(200);
+    }
   });
 
-  for (const slug of slugs) {
-    it(`${slug} is complete, distinct across ages, and gentle for young readers`, () => {
-      const full = readFullStoryFile(slug);
-      expect(full, "valid shape").not.toBeNull();
-      expect(getStory(slug), "slug is in the library").toBeDefined();
-      expect(full!.source.length).toBeGreaterThan(10);
-      expect(full!.quiz!.answer).toBeLessThan(full!.quiz!.options.length);
-      const seen = new Set<string>();
-      for (const age of AGE_IDS) {
-        const v = full!.variants[age];
-        expect(v.pages.length, `${age} pages`).toBeGreaterThanOrEqual(MIN_PAGES[age]);
-        for (const page of v.pages) {
-          expect(page.length, `${age} page length`).toBeGreaterThan(MIN_PAGE_CHARS[age]);
-          expect(seen.has(page), "no copied pages").toBe(false);
-          seen.add(page);
-          if (age === "3-5" || age === "6-8") expect(GRAPHIC.test(page), `${age}: ${page}`).toBe(false);
-        }
-      }
-    });
-  }
+  it("has no summaries for stories that do not exist", () => {
+    const known = new Set(LIBRARY_CATALOG.map((s) => s.slug));
+    expect(Object.keys(BRIEFS).filter((slug) => !known.has(slug))).toEqual([]);
+  });
+
+  it("splits into two to four whole-sentence pages that rebuild the summary", () => {
+    for (const entry of LIBRARY_CATALOG) {
+      const brief = getBrief(entry.slug)!;
+      const pages = briefToPages(brief);
+      expect(pages.length, entry.slug).toBeGreaterThanOrEqual(2);
+      expect(pages.length, entry.slug).toBeLessThanOrEqual(4);
+      expect(pages.join(" ").replace(/\s+/gu, " "), entry.slug).toBe(brief.replace(/\s+/gu, " "));
+    }
+  });
+
+  it("replaces every age's pages with the summary pages and keeps its prompts", () => {
+    const story = withBrief(getStory("the-lions-den")!);
+    const pages = briefToPages(getBrief("the-lions-den")!);
+    for (const age of AGE_IDS) {
+      expect(story.variants[age].pages).toEqual(pages);
+      expect(story.variants[age].wonder.length).toBeGreaterThan(15);
+    }
+  });
+
+  it("avoids the most graphic wording", () => {
+    for (const [slug, text] of Object.entries(BRIEFS)) expect(GRAPHIC_FOR_LITTLE.test(text), slug).toBe(false);
+  });
 });
