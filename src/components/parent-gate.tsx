@@ -1,23 +1,57 @@
 "use client";
 
 import { ArrowLeft, LockKeyhole, ShieldCheck } from "lucide-react";
-import { useState, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
+
+const GATE_QUESTIONS = [
+  { prompt: "What is 8 × 6?", answer: 48 },
+  { prompt: "What is 7 × 4?", answer: 28 },
+  { prompt: "What is 9 + 7?", answer: 16 },
+  { prompt: "What is 15 minus 6?", answer: 9 },
+  { prompt: "What is 6 × 3?", answer: 18 },
+  { prompt: "What is 20 ÷ 4?", answer: 5 },
+  { prompt: "What is 12 + 9?", answer: 21 },
+  { prompt: "What is 14 minus 8?", answer: 6 },
+  { prompt: "What is 5 × 7?", answer: 35 },
+  { prompt: "What is 36 ÷ 6?", answer: 6 },
+  { prompt: "What is 11 + 8?", answer: 19 },
+  { prompt: "What is 9 × 4?", answer: 36 },
+] as const;
 
 export function ParentGate({ children }: { children: ReactNode }) {
   const [unlocked, setUnlocked] = useState(false);
-  const [question] = useState({ a: 8, b: 6 });
+  const [questionIndex, setQuestionIndex] = useState(0);
   const [answer, setAnswer] = useState("");
   const [error, setError] = useState(false);
 
+  useEffect(() => {
+    const timer = window.setTimeout(() => {
+      setQuestionIndex(Math.floor(Math.random() * GATE_QUESTIONS.length));
+    }, 0);
+    return () => window.clearTimeout(timer);
+  }, []);
+
+  const question = GATE_QUESTIONS[questionIndex];
+
   if (unlocked) return <>{children}</>;
 
+  const nextQuestion = () => {
+    setQuestionIndex((current) => {
+      if (GATE_QUESTIONS.length <= 1) return current;
+      let next = current;
+      while (next === current) next = Math.floor(Math.random() * GATE_QUESTIONS.length);
+      return next;
+    });
+  };
+
   const submit = () => {
-    if (Number(answer) === question.a * question.b) {
+    if (Number(answer) === question.answer) {
       setUnlocked(true);
       setError(false);
     } else {
       setError(true);
       setAnswer("");
+      nextQuestion();
     }
   };
 
@@ -32,7 +66,7 @@ export function ParentGate({ children }: { children: ReactNode }) {
       </p>
       {question && (
         <div className="gate-form">
-          <label htmlFor="gate-answer">What is {question.a} × {question.b}?</label>
+          <label htmlFor="gate-answer">{question.prompt}</label>
           <div>
             <input
               id="gate-answer"
@@ -51,7 +85,7 @@ export function ParentGate({ children }: { children: ReactNode }) {
           </div>
         </div>
       )}
-      {error && <p className="form-error" role="alert">That answer isn’t quite right. Try again.</p>}
+      {error && <p className="form-error" role="alert">That answer isn’t quite right. Here is another one.</p>}
       <div className="gate-assurance">
         <ShieldCheck size={17} />
         <span>No child conversations or personal profiles are visible here.</span>
