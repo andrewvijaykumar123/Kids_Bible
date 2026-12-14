@@ -1,0 +1,60 @@
+/* Motion-safe polish: transform and shadow only, so contrast and layout are never affected. */
+@media (prefers-reduced-motion: no-preference) {
+  html:not([data-motion="reduced"]):not([data-motion="off"]) {
+    --lift: translateY(-4px);
+  }
+
+  html:not([data-motion="reduced"]):not([data-motion="off"]) .button:active:not(:disabled) {
+    transform: scale(0.97);
+  }
+
+  @media (hover: hover) {
+    html:not([data-motion="reduced"]):not([data-motion="off"]) :is(.settings-card, .story-card, .bookmark-chip, .age-option, .bible-hero-card) {
+      transition: transform var(--motion-medium) var(--motion-ease), box-shadow var(--motion-medium) var(--motion-ease);
+    }
+
+    html:not([data-motion="reduced"]):not([data-motion="off"]) :is(.settings-card, .story-card, .bookmark-chip, .age-option, .bible-hero-card):hover {
+      transform: var(--lift);
+      box-shadow: var(--shadow);
+    }
+  }
+
+  /* Scroll-driven reveal where supported; transform-only so text is always fully opaque. */
+  @supports (animation-timeline: view()) {
+    @keyframes kb-rise {
+      from {
+        transform: translateY(26px) scale(0.985);
+      }
+
+      to {
+        transform: none;
+      }
+    }
+
+    html:not([data-motion="reduced"]):not([data-motion="off"]) :is(.settings-card, .safety-explainer, .bible-guidance, .bookmark-row) {
+      animation: kb-rise linear both;
+      animation-timeline: view();
+      animation-range: entry 0% cover 30%;
+    }
+  }
+}
+
+.kb-prayer {
+  border-inline-start: 4px solid var(--gold);
+  padding: 1.1rem 1.4rem;
+  border-radius: var(--radius);
+  background: var(--paper);
+  box-shadow: var(--shadow-sm);
+  margin: 1.25rem auto;
+  max-width: var(--page-width);
+}
+
+.kb-prayer h2 {
+  font-family: var(--font-display);
+  margin: 0.25rem 0 0.5rem;
+}
+
+.kb-prayer p {
+  line-height: 1.7;
+  margin: 0;
+}

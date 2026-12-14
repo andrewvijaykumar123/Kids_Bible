@@ -193,7 +193,7 @@ test.describe("public and child journeys", () => {
     await expect(page.getByText("Childline (children): 1098")).toBeVisible();
     await seedProfile(page, { tradition: "orthodox" });
     await page.goto("/bible");
-    await expect(page.getByText("Lord Jesus Christ, Son of God")).toBeVisible();
+    await expect(page.locator(".kb-prayer")).toContainText(/Jesus Prayer|Trisagion|Our Father/u);
   });
 });
 

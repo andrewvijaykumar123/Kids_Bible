@@ -10,7 +10,7 @@ import {
 } from "lucide-react";
 import Link from "next/link";
 import { motion } from "motion/react";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Stagger, StaggerItem, useMotionSettings } from "@/components/motion";
 import { useProfile } from "@/components/profile-provider";
 import { getAgeBand } from "@/content/ages";
@@ -26,7 +26,7 @@ import {
   translationFor,
 } from "@/content/bible/translations";
 import { prefetchBibleChapter } from "@/lib/bible";
-import { TRADITION_PRAYERS } from "@/content/prayers";
+import { prayerFor } from "@/content/prayers";
 import { cn } from "@/lib/utils";
 
 type TestamentFilter = "old" | "new";
@@ -48,6 +48,13 @@ export function BibleBookshelf() {
   const { reduce } = useMotionSettings();
   const [testament, setTestament] = useState<TestamentFilter>("old");
   const [query, setQuery] = useState("");
+  const [prayerDay, setPrayerDay] = useState(0);
+
+  useEffect(() => {
+    // Day-based rotation runs after hydration so server and client markup match.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setPrayerDay(Math.floor(Date.now() / 86_400_000));
+  }, []);
 
   const tradition = profile?.tradition ?? "protestant";
   const canon = useMemo(() => booksForTradition(tradition, "standard"), [tradition]);
@@ -58,7 +65,7 @@ export function BibleBookshelf() {
   const standardAbbr = TRANSLATIONS[translationFor(tradition, "new", "standard")].abbreviation;
   const simpleAbbr = TRANSLATIONS[translationFor(tradition, "new", "simple")].abbreviation;
   const canonChapters = canon.reduce((sum, item) => sum + item.chapters, 0);
-  const prayer = TRADITION_PRAYERS[tradition];
+  const prayer = prayerFor(tradition, prayerDay);
 
   const normalized = query.trim().toLowerCase();
   const matching = useMemo(
@@ -191,7 +198,7 @@ export function BibleBookshelf() {
         </span>
       </motion.section>
 
-      <section className="bible-guidance" aria-label={prayer.title}>
+      <section className="kb-prayer" aria-label={prayer.title}>
         <div>
           <span className="eyebrow">{prayer.note}</span>
           <h2>{prayer.title}</h2>

@@ -45,9 +45,17 @@ export default function PrivacyPage() {
             <li>Tele-MANAS (mental health support): 14416</li>
           </ul>
 
+          <h2>Your rights in India</h2>
+          <p>
+            Under India&rsquo;s Digital Personal Data Protection Act, 2023, a parent or guardian gives consent for a child,
+            and can ask to see, correct or delete the data held about their family, or withdraw consent. Account data
+            can be exported or deleted in the grown-up space; you can also write to the grievance contact below. We
+            keep account data only while the account exists and delete it when it is removed.
+          </p>
+
           <h2>Contact</h2>
           <p>
-            Questions or requests to see or delete data:{" "}
+            Questions, grievances or requests to see or delete data (Grievance contact, Cornerstone Tech Advisory LLP):{" "}
             <a href="mailto:wecare@cornerstonetech.co.in">wecare@cornerstonetech.co.in</a>.
           </p>
           <Link className="button button-soft" href="/">Back home</Link>
