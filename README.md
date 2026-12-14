@@ -13,6 +13,8 @@ This repository contains a deployable MVP.
 - Five distinct age paths: 3–5, 6–8, 9–12, 13–15, and 16–18
 - Local-first onboarding with optional nickname and grown-up acknowledgement
 - Personalised “Today” experience with a daily story, promise, life topic, and practice
+- Adaptive Bible Quest with age-shaped questions, points, stars, and a private device leaderboard
+- Optional grown-up-managed Group Challenge for ages 9–18: invite-only leagues, aliases, server-issued questions, authoritative scoring, and verified leaderboards
 - Eleven illustrated Bible stories with distinct age-specific language, reading times, quizzes, reflections, and practices for every age band
 - Complete 66-book Bible reader: 1,189 chapters of the public-domain World English Bible, with chapter navigation, read-aloud, bookmarks, plain-language glossary, book context, and a caregiver co-reading mode
 - Cloudflare Workers AI study helpers for Bible passages, contextual word meanings, story wonder questions, and an older-teen guided follow-up
@@ -31,6 +33,8 @@ This repository contains a deployable MVP.
 
 - Next.js 16 App Router, React 19, TypeScript
 - Hand-built responsive CSS design system and original inline SVG illustrations
+- Optional Cloudflare Workers + Turso (libSQL) group backend with idempotent ranked submissions, D1-compatible schema, and a same-origin Next.js proxy
+- ZeptoMail guardian magic links with a Resend fallback, stored as Worker secrets
 - Cloudflare Workers AI with a service-authenticated Worker, AI Gateway-compatible routing, KV cache, and Durable Object quota accounting
 - Motion for interface transitions with reduced-motion support
 - LocalStorage profile persistence and the Web Speech API for narration
@@ -61,6 +65,10 @@ npm run build
 npm start
 ```
 
+The optional group backend has its own local setup, Turso migrations, production
+secrets, rollback procedure, and free-tier operating limits in
+[docs/GROUP_CHALLENGE.md](docs/GROUP_CHALLENGE.md).
+
 ## Routes
 
 | Route | Rendering | Purpose |
@@ -70,6 +78,8 @@ npm start
 | `/home` | Static shell + client profile | Personalised daily experience via `/api/today` |
 | `/stories` | Static shell | Age-filtered story library |
 | `/stories/[slug]` | Pre-generated | Eleven static story routes with interactive client journey |
+| `/quiz` | Static shell | Adaptive age-shaped quiz with local scoring |
+| `/quiz/group` | Static shell + client API | Optional grown-up-managed group challenge with verified scores |
 | `/bible` | Static shell | Complete 66-book bookshelf with search, Testament filters, and saved places |
 | `/bible/[book]` | Pre-generated shell + on-demand text | Chapter reader with read-aloud, glossary, bookmarks, and caregiver mode |
 | `/companion` | Dynamic shell | Structured age-specific life guidance |
@@ -79,6 +89,7 @@ npm start
 | `/api/companion` | Dynamic Vercel Function | Validated topic/age response |
 | `/api/ai/assist` | Dynamic Vercel Function → Cloudflare Worker | Token-bounded, cited AI study help |
 | `/api/ai/status` | Dynamic Vercel Function | Boolean-only AI capability status |
+| `/api/quiz/*` | Dynamic Vercel Function → Cloudflare Worker | Same-origin proxy for optional group challenges |
 | `/api/health` | Dynamic Vercel Function | Deployment health probe |
 | `/offline` | Static | PWA navigation fallback |
 
@@ -91,6 +102,10 @@ npm start
 3. The core application needs no environment variables. Optional AI helpers require the Cloudflare Worker and Vercel variables documented in [docs/AI.md](docs/AI.md).
 4. Deploy. Pull requests receive Preview deployments; `main` receives Production.
 5. Follow the post-deployment checks in [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md).
+
+Optional group challenges additionally require a Turso database, Worker secrets,
+and the server-only `QUIZ_API_URL`. See
+[docs/GROUP_CHALLENGE.md](docs/GROUP_CHALLENGE.md).
 
 `NEXT_PUBLIC_SITE_URL` is optional. When omitted on Vercel, canonical metadata uses `VERCEL_PROJECT_PRODUCTION_URL`.
 
@@ -106,6 +121,8 @@ The production project is connected to this GitHub repository. Pushes to `main` 
 - `/api/` and `/parent` are excluded from service-worker caching.
 - Bible text is fetched as static public-domain chapter data; read books are cached on the device for offline use.
 - Public identity, advertising, behavioural analytics, and open-ended child chat are intentionally absent.
+- Group Challenge is optional, invite-only, and limited to ages 9–18. Guardians use email magic links; children appear only under approved aliases, and ranked answer keys never reach the browser before submission.
+- Ranked scores are calculated from the server's question bank, not from client-supplied points. Practice remains local and unverified.
 - AI helpers fail closed to pre-written guided content when quota, safety, network, or output validation fails.
 
 This architecture reduces risk; it does **not** replace legal review. COPPA, GDPR-K, local safeguarding law, verifiable parental consent, and app-store requirements must be assessed before a public launch with accounts, analytics, or a licensed child-level Bible translation.

@@ -2,6 +2,7 @@
 
 import {
   BookOpenText,
+  Gamepad2,
   HeartHandshake,
   Home,
   LibraryBig,
@@ -19,6 +20,7 @@ import { cn } from "@/lib/utils";
 const NAV = [
   { href: "/home", label: "Today", icon: Home },
   { href: "/stories", label: "Stories", icon: LibraryBig },
+  { href: "/quiz", label: "Quest", icon: Gamepad2 },
   { href: "/companion", label: "Talk", icon: HeartHandshake },
   { href: "/bible", label: "Bible", icon: BookOpenText },
   { href: "/parent", label: "Grown-ups", icon: ShieldCheck },

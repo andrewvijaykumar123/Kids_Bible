@@ -2,3 +2,9 @@
 .env.*.local
 *.log
 .ux-evidence
+.tools/**
+cloudflare/api-worker/node_modules/**
+cloudflare/api-worker/.wrangler/**
+cloudflare/api-worker/dist/**
+cloudflare/ai-worker/node_modules/**
+cloudflare/ai-worker/.wrangler/**

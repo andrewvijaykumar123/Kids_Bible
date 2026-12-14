@@ -16,6 +16,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
       priority: 0.7,
     })),
     { url: `${siteUrl}/stories`, changeFrequency: "weekly", priority: 0.8 },
+    { url: `${siteUrl}/quiz`, changeFrequency: "weekly", priority: 0.7 },
     ...STORIES.map((story) => ({
       url: `${siteUrl}/stories/${story.slug}`,
       changeFrequency: "monthly" as const,

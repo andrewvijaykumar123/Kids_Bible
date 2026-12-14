@@ -5,5 +5,5 @@ import nextTs from "eslint-config-next/typescript";
 export default defineConfig([
   ...nextVitals,
   ...nextTs,
-  globalIgnores([".next/**", "out/**", "build/**", "next-env.d.ts", "coverage/**", "cloudflare/ai-worker/**"]),
+  globalIgnores([".next/**", "out/**", "build/**", "next-env.d.ts", "coverage/**", ".tools/**", "cloudflare/ai-worker/**", "cloudflare/api-worker/.wrangler/**", "cloudflare/api-worker/dist/**"]),
 ]);

@@ -2,6 +2,22 @@
 /cloudflare/ai-worker/node_modules/
 /cloudflare/ai-worker/.wrangler/
 /cloudflare/ai-worker/.dev.vars
+/cloudflare/api-worker/node_modules/
+/cloudflare/api-worker/.wrangler/
+/cloudflare/api-worker/.dev.vars
+/cloudflare/api-worker/.dev.vars.*
+!/cloudflare/api-worker/.dev.vars.example
+/cloudflare/api-worker/.turso-local.db*
+/cloudflare/api-worker/.turso-local.db-shm
+/cloudflare/api-worker/.turso-local.db-wal
+/cloudflare/api-worker/dist/
+/cloudflare/api-worker/dev.log
+/cloudflare/api-worker/*.json
+!/cloudflare/api-worker/package.json
+!/cloudflare/api-worker/package-lock.json
+!/cloudflare/api-worker/tsconfig.json
+!/cloudflare/api-worker/wrangler.jsonc
+!/cloudflare/api-worker/src/bank.json
 
 /node_modules
 /.pnp

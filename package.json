@@ -12,11 +12,18 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "import:bible": "node scripts/import-web-bible.mjs",
+    "quiz:bank": "node --experimental-strip-types scripts/build-quiz-bank.mjs",
     "worker:install": "npm ci --prefix cloudflare/ai-worker",
     "worker:typecheck": "npm --prefix cloudflare/ai-worker run typecheck",
     "worker:dev": "npx -y wrangler@4.173.1 dev --config cloudflare/ai-worker/wrangler.jsonc --remote",
     "worker:deploy": "npx -y wrangler@4.173.1 deploy --config cloudflare/ai-worker/wrangler.jsonc",
     "worker:tail": "npx -y wrangler@4.173.1 tail kids-bible-ai",
+    "worker:quiz:install": "npm ci --prefix cloudflare/api-worker",
+    "worker:quiz:typecheck": "npm --prefix cloudflare/api-worker run typecheck",
+    "worker:quiz:dev": "npm --prefix cloudflare/api-worker run dev",
+    "worker:quiz:deploy": "npm --prefix cloudflare/api-worker run deploy",
+    "worker:quiz:migrate:local": "npm --prefix cloudflare/api-worker run migrate:local",
+    "worker:quiz:migrate:remote": "npm --prefix cloudflare/api-worker run migrate:remote",
     "check": "npm run typecheck && npm run lint && npm run test"
   },
   "engines": {
@@ -33,6 +40,7 @@
     "zod": "^4.6.7"
   },
   "devDependencies": {
+    "@libsql/client": "^0.18.0",
     "@types/node": "^26.6.12",
     "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",

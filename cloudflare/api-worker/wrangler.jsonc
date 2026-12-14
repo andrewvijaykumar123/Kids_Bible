@@ -1,0 +1,17 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "kids-bible-quiz",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-12-12",
+  "workers_dev": true,
+  "preview_urls": true,
+  "observability": {
+    "enabled": true
+  },
+  "vars": {
+    "QUIZ_APP_ORIGIN": "https://kids-bible-eight.vercel.app",
+    "QUIZ_FROM_EMAIL": "Kids Bible <noreply@cornerstonetech.co.in>",
+    "ZEPTOMAIL_API_URL": "https://api.zeptomail.in/v1.1/email",
+    "QUIZ_DEV_MODE": "false"
+  }
+}

@@ -63,7 +63,19 @@ No contributor should self-approve a story, crisis response, or safety policy ch
 
 The source can be re-imported with `npm run import:bible` after downloading `eng-web_vpl.zip` from eBible.org and extracting `eng-web_vpl.txt`.
 
-## AI study rules
+## Adaptive quiz rules
+
+The Bible Quest game is a local-first learning game, not a competitive public platform.
+
+- Questions are written for each age band and reviewed like story content. Difficulty may adapt within a band; it must never expose content reserved for another band.
+- Ages 3–8 receive no public leaderboard. Progress is personal: stars, personal best, and encouragement.
+- Ages 9–15 may see a private, age-separated **device** leaderboard. No email is collected.
+- Ages 16–18 may optionally add an email, stored only in this browser and never displayed. Enabling synced or public leaderboards later requires a separate consent, moderation, security, retention, and legal review.
+- Scores never make the player lose points for trying again. Timers are not used for younger children, and hints explain rather than shame.
+- The quiz stores only display name, age band, local mastery, points, and local leaderboard entries. It does not transmit profiles or scores.
+- Every answer explanation must be theologically reviewed, distinguish Scripture from interpretation, and include a reference.
+- Free-text names are length-limited and control-character stripped. A future public leaderboard needs moderation and abuse reporting before launch.
+
 
 AI is an assistive layer, not a spiritual authority.
 
@@ -110,6 +122,24 @@ The classifier in `src/lib/safety.ts` recognises self-harm, abuse, and immediate
 
 This is implemented for the 16–18 follow-up: crisis language returns before any Workers AI call. Country-specific crisis resources still require a safeguarding owner.
 
+## Group challenge safety
+
+Group Challenge is optional, invite-only, and limited to ages 9–18. It must preserve
+these boundaries:
+
+- Guardians create and supervise groups; children never enter email addresses.
+- Only an approved alias is visible to other group members. Full names, schools,
+  locations, photos, and contact details are not collected.
+- There is no public discovery, direct messaging, free-text profile, or global board.
+- Ranked answer keys are held by the Worker until submission. The browser receives
+  no score authority, and client-supplied points are rejected.
+- Practice remains private and local. A ranked result is labelled as verified; a
+  local result is never presented as verified.
+- A guardian confirms supervision and the privacy notice before sign-in. The
+  acknowledgement is versioned and included in export.
+- Moderation reports are reviewed by a named owner; the report endpoint is not a
+  substitute for an incident process.
+
 ## Translation and cultural scope
 
 The first release is English-only. Launching additional languages requires native-language theological review, local idiom checks, font support, and culturally appropriate illustration review—not machine translation alone.
@@ -130,3 +160,4 @@ Denominational differences should be acknowledged rather than hidden. Where fami
 - [ ] Accessibility audit
 - [ ] Child/family usability testing with consent
 - [ ] Full content inventory approved for each age band
+- [ ] Guardian consent, group privacy notice, moderation, export, and deletion procedures approved for every launch territory
