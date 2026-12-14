@@ -255,19 +255,52 @@ const TUNED: Record<string, Tuned> = {
   "paul-at-mars-hill": ["day", "city", ["altar", "scroll", "star"]],
 };
 
+const LETTER_BOOKS = /^(Romans|\d? ?Corinthians|Galatians|Ephesians|Philippians|Colossians|\d Thessalonians|\d Timothy|Titus|Philemon|Hebrews|James|\d Peter|\d John|Jude)\b/u;
+const PROPHET_BOOKS = /^(Isaiah|Jeremiah|Lamentations|Ezekiel|Hosea|Joel|Amos|Obadiah|Micah|Nahum|Habakkuk|Zephaniah|Haggai|Zechariah|Malachi)\b/u;
+
+/** Used when the story text names nothing recognisable, so every theme still gets its own look. */
+const THEME_PROP: Record<string, PropId> = {
+  Courage: "sword", Justice: "scroll", Mercy: "heart", Prayer: "lamp", Wisdom: "scroll", Worship: "harp",
+  Hope: "star", Repentance: "well", Compassion: "heart", Faithfulness: "tree", Trust: "dove", Humility: "bread",
+  Perseverance: "ladder", Calling: "staff", Covenant: "tablets", Promise: "rainbow", Love: "heart", Peace: "dove",
+  Forgiveness: "heart", Healing: "heart", Mission: "scroll", Generosity: "coin", Service: "jar", Belonging: "bread",
+  Identity: "crown", Renewal: "tree", Waiting: "lamp", Resurrection: "stone", Kingship: "crown", Joy: "harp",
+  Gratitude: "bread", Holiness: "altar", Honesty: "scroll", Freedom: "dove", Rest: "tent", Patience: "wheat",
+  Wonder: "star", Beginnings: "tree",
+};
+const THEME_SKY: Record<string, Sky> = {
+  Hope: "dawn", Resurrection: "dawn", Renewal: "dawn", Beginnings: "dawn", Repentance: "dusk", Waiting: "night",
+  Worship: "gold", Holiness: "gold", Joy: "gold", Peace: "day", Wonder: "night", Courage: "fire", Justice: "dusk",
+};
+const THEME_FIG: Record<string, FigKind> = {
+  Courage: "warrior", Kingship: "king", Calling: "prophet", Justice: "prophet", Belonging: "child", Mission: "prophet",
+};
+const LAND_PROP: Record<Land, PropId> = {
+  garden: "tree", field: "wheat", sea: "boat", river: "well", mountain: "cloud", desert: "camel",
+  wilderness: "tent", temple: "altar", city: "wall", palace: "crown", village: "jar", tomb: "stone", prison: "lamp",
+};
+const SKIES: Sky[] = ["day", "dawn", "dusk", "gold"];
+const PLAIN_KINDS: FigKind[] = ["man", "woman", "man", "woman", "child"];
+
 export function sceneSpecFor(input: SceneInput): SceneSpec {
   const text = `${input.title} ${input.summary} ${input.scripture}`.toLowerCase();
   const titleText = `${input.title}`.toLowerCase();
   const h = hash(input.slug);
+  const letter = LETTER_BOOKS.test(input.scripture);
+  const prophet = PROPHET_BOOKS.test(input.scripture);
 
   let land = first(titleText, LAND_RULES) ?? first(text, LAND_RULES);
-  land ??= (["village", "field", "garden", "mountain"] as const)[h % 4];
-  const sky = first(titleText, SKY_RULES) ?? first(text, SKY_RULES) ?? "day";
+  land ??= letter ? "village" : prophet ? (["city", "mountain", "temple"] as const)[h % 3] : (["village", "field", "garden", "mountain", "city"] as const)[h % 5];
+  const sky = first(titleText, SKY_RULES) ?? first(text, SKY_RULES) ?? THEME_SKY[input.theme] ?? SKIES[h % SKIES.length];
   const props = all(`${titleText} ${titleText} ${text}`, PROP_RULES, 3);
-  if (props.length === 0) props.push(land === "temple" ? "altar" : "star");
+  const themed = THEME_PROP[input.theme];
+  if (props.length < 2 && themed && !props.includes(themed)) props.push(themed);
+  if (letter && !props.includes("scroll")) props.unshift("scroll");
+  if (props.length < 2 && !props.includes(LAND_PROP[land])) props.push(LAND_PROP[land]);
+  if (props.length === 0) props.push("star");
   const kinds = all(text, FIG_RULES, 3);
-  if (kinds.length === 0) kinds.push("man");
-  if (kinds.length === 1 && h % 2 === 0) kinds.push("child");
+  if (kinds.length === 0) kinds.push(THEME_FIG[input.theme] ?? PLAIN_KINDS[h % PLAIN_KINDS.length]);
+  if (kinds.length === 1 && h % 2 === 0) kinds.push(PLAIN_KINDS[(h >> 3) % PLAIN_KINDS.length] === kinds[0] ? "child" : PLAIN_KINDS[(h >> 3) % PLAIN_KINDS.length]);
 
   const xs = kinds.length === 1 ? [46 + (h % 9)] : kinds.length === 2 ? [32, 60] : [22, 48, 74];
   const figs = kinds.map((kind, i): [FigKind, number] => [kind, xs[i]]);

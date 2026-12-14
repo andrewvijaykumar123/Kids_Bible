@@ -67,7 +67,7 @@ describe("scene specs", () => {
   it("are deterministic and give most stories a distinct scene", () => {
     const signatures = LIBRARY_CATALOG.map((entry) => sceneSignature(sceneSpecFor(entry)));
     expect(sceneSpecFor(LIBRARY_CATALOG[3])).toEqual(sceneSpecFor(LIBRARY_CATALOG[3]));
-    expect(new Set(signatures).size / signatures.length).toBeGreaterThan(0.55);
+    expect(new Set(signatures).size / signatures.length).toBeGreaterThan(0.8);
   });
 
   it("keeps figures and props within layout limits", () => {
