@@ -1,8 +1,8 @@
 "use client";
 
-import { Bookmark, Search, Sparkles, X } from "lucide-react";
+import { Bookmark, ChevronLeft, ChevronRight, Search, Sparkles, X } from "lucide-react";
 import Link from "next/link";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { StoryCard } from "@/components/story-card";
 import { useProfile } from "@/components/profile-provider";
 import { AGE_IDS, getAgeBand } from "@/content/ages";
@@ -14,6 +14,38 @@ export function StoriesView({ stories }: { stories: readonly StoryListItem[] }) 
   const [query, setQuery] = useState("");
   const [theme, setTheme] = useState("All");
   const [savedOnly, setSavedOnly] = useState(false);
+  const [railEdges, setRailEdges] = useState({ start: false, end: false });
+  const railRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const rail = railRef.current;
+    if (!rail) return;
+    let frame = 0;
+    const update = () => {
+      window.cancelAnimationFrame(frame);
+      frame = window.requestAnimationFrame(() => {
+        setRailEdges({
+          start: rail.scrollLeft > 4,
+          end: rail.scrollLeft + rail.clientWidth < rail.scrollWidth - 4,
+        });
+      });
+    };
+    update();
+    rail.addEventListener("scroll", update, { passive: true });
+    const observer = new ResizeObserver(update);
+    observer.observe(rail);
+    return () => {
+      window.cancelAnimationFrame(frame);
+      rail.removeEventListener("scroll", update);
+      observer.disconnect();
+    };
+  }, []);
+
+  const scrollRail = (direction: -1 | 1) => {
+    const rail = railRef.current;
+    if (!rail) return;
+    rail.scrollBy({ left: direction * Math.max(240, rail.clientWidth * 0.7), behavior: "smooth" });
+  };
 
   const themes = useMemo(() => ["All", ...Array.from(new Set(stories.map((story) => story.theme)))], [stories]);
   const filtered = useMemo(() => {
@@ -61,11 +93,11 @@ export function StoriesView({ stories }: { stories: readonly StoryListItem[] }) 
 
       <section className="library-controls" aria-label="Filter stories">
         <div className="library-search-row">
-          <label className="search-box">
+          <div className="search-box">
             <Search size={18} aria-hidden="true" />
-            <span className="sr-only">Search stories</span>
             <input
               type="search"
+              aria-label="Search stories"
               placeholder="Search a story or feeling…"
               value={query}
               onChange={(event) => setQuery(event.target.value)}
@@ -80,7 +112,7 @@ export function StoriesView({ stories }: { stories: readonly StoryListItem[] }) 
                 <X size={14} aria-hidden="true" />
               </button>
             )}
-          </label>
+          </div>
           <button
             type="button"
             className={cn("save-filter", savedOnly && "is-active")}
@@ -92,21 +124,44 @@ export function StoriesView({ stories }: { stories: readonly StoryListItem[] }) 
         </div>
         <div className="filter-row">
           <span className="filter-label">Themes</span>
-          <div className="filter-chips" role="group" aria-label="Story theme">
-            {themes.map((item) => (
+          <div className="filter-rail">
+            <div className="filter-chips" role="group" aria-label="Story theme" ref={railRef}>
+              {themes.map((item) => (
+                <button
+                  key={item}
+                  type="button"
+                  className={cn("filter-chip", theme === item && "is-active")}
+                  aria-pressed={theme === item}
+                  onClick={() => setTheme(item)}
+                >
+                  {item}
+                </button>
+              ))}
+            </div>
+            <div className="filter-scroll-controls">
               <button
-                key={item}
                 type="button"
-                className={cn("filter-chip", theme === item && "is-active")}
-                aria-pressed={theme === item}
-                onClick={() => setTheme(item)}
+                aria-label="Show previous themes"
+                disabled={!railEdges.start}
+                onClick={() => scrollRail(-1)}
               >
-                {item}
+                <ChevronLeft size={16} aria-hidden="true" />
               </button>
-            ))}
+              <button
+                type="button"
+                aria-label="Show more themes"
+                disabled={!railEdges.end}
+                onClick={() => scrollRail(1)}
+              >
+                <ChevronRight size={16} aria-hidden="true" />
+              </button>
+            </div>
           </div>
-          <span className="filter-count" aria-live="polite">
+          <span className="filter-count" aria-hidden="true">
             {filtered.length} {filtered.length === 1 ? "story" : "stories"}
+          </span>
+          <span className="sr-only" aria-live="polite">
+            {filtered.length} {filtered.length === 1 ? "story" : "stories"} found
           </span>
         </div>
       </section>
