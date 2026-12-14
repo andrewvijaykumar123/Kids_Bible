@@ -17,6 +17,8 @@
     "test:e2e:install": "playwright install chromium",
     "import:bible": "node scripts/import-web-bible.mjs",
     "worker:install": "npm ci --prefix cloudflare/ai-worker",
+    "api:install": "npm ci --prefix cloudflare/api-worker",
+    "api:typecheck": "npm --prefix cloudflare/api-worker run typecheck",
     "worker:typecheck": "npm --prefix cloudflare/ai-worker run typecheck",
     "worker:dev": "npx -y wrangler@4.173.1 dev --config cloudflare/ai-worker/wrangler.jsonc --remote",
     "worker:deploy": "npx -y wrangler@4.173.1 deploy --config cloudflare/ai-worker/wrangler.jsonc",
