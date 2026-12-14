@@ -34,13 +34,13 @@ export const fear: Scenario = {
     },
     "13-15": {
       empathy: "Fear can show up as a racing mind, a tight chest, or wanting to avoid something. It is information, not a verdict about you.",
-      prompt: "What is the fear telling you—and what might a wise, caring friend say back to it?",
+      prompt: "What is the fear telling you, and what might a wise, caring friend say back to it?",
       practice: "Write the worry in one line. Add one thing you can control and one person you can ask for support. If fear is frequent or overwhelming, speak with a trusted adult or health professional.",
       prayer: "God, meet me in the anxiety. Give me ground beneath my feet and the humility to receive help. Amen.",
     },
     "16-18": {
       empathy: "Fear narrows attention and makes uncertainty feel like certainty. You do not have to solve every feeling alone.",
-      prompt: "What would faithful courage look like here—not the absence of fear, but the next honest, wise action?",
+      prompt: "What would faithful courage look like here, not the absence of fear, but the next honest, wise action?",
       practice: "Separate the facts from the story your mind is telling. Take one grounded action, tell someone you trust, and seek professional support if fear is affecting sleep, school, or daily life.",
       prayer: "God, hold what I cannot control. Give me wisdom, support, and courage for the next step. Amen.",
     },

@@ -111,7 +111,7 @@ export function BibleBookshelf() {
             <em>One chapter at a time.</em>
           </h1>
           <p>
-            Every book, every chapter, from Genesis to Revelation — with read-aloud,
+            Every book, every chapter, from Genesis to Revelation, with read-aloud,
             plain-language helps, and room to wonder.
           </p>
           <div className="bible-hero-actions">

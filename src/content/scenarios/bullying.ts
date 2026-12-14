@@ -40,7 +40,7 @@ export const bullying: Scenario = {
     },
     "16-18": {
       empathy: "Bullying and harassment are not ordinary conflict, and you do not have to manage them alone.",
-      prompt: "What support would make you safer—at school, online, at home, or with a professional?",
+      prompt: "What support would make you safer, at school, online, at home, or with a professional?",
       practice: "Preserve evidence, tell a trusted adult, and use formal reporting routes. If you are in immediate danger, contact local emergency services. Your safety comes before keeping the peace.",
       prayer: "God, give me protection, clarity, and people who will stand with me. Help me treat others with dignity too. Amen.",
     },

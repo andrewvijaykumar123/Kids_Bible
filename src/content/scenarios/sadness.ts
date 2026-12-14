@@ -28,7 +28,7 @@ export const sadness: Scenario = {
     },
     "9-12": {
       empathy: "Sadness can make everything feel slower or heavier. You do not have to rush it away, but you do not have to carry it by yourself either.",
-      prompt: "What does your heart need most right now—comfort, honesty, distraction, or someone to listen?",
+      prompt: "What does your heart need most right now, comfort, honesty, distraction, or someone to listen?",
       practice: "Tell a trusted adult. If the sadness lasts a long time or stops you doing everyday things, ask a parent or doctor for more support.",
       prayer: "God, you are close to the broken-hearted. Hold me and lead me toward help. Amen.",
     },
@@ -40,7 +40,7 @@ export const sadness: Scenario = {
     },
     "16-18": {
       empathy: "You do not need to explain or tidy your sadness before bringing it to God or to another person.",
-      prompt: "What support would actually help this week—emotional, practical, professional, or spiritual?",
+      prompt: "What support would actually help this week, emotional, practical, professional, or spiritual?",
       practice: "Tell one trusted person today. If you are struggling to function or having thoughts of harming yourself, contact a crisis service or local emergency number now; do not wait alone.",
       prayer: "God, meet me in this heaviness. Give me people who can help and the grace to receive care. Amen.",
     },

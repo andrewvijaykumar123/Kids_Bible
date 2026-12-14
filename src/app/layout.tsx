@@ -14,7 +14,7 @@ const siteUrl = getSiteUrl();
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
   title: {
-    default: "Kids Bible — With you, always",
+    default: "Kids Bible: With you, always",
     template: "%s · Kids Bible",
   },
   description:
@@ -35,7 +35,7 @@ export const metadata: Metadata = {
     title: "Kids Bible",
   },
   openGraph: {
-    title: "Kids Bible — With you, always",
+    title: "Kids Bible: With you, always",
     description:
       "The complete Bible, stories, real-life questions, and biblical hope for every age from 3 to 18.",
     type: "website",

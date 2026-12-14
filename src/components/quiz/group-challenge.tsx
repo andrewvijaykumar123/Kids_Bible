@@ -489,7 +489,7 @@ export function GroupChallenge() {
           <span className="quiz-step-label">Ages 9–18</span>
           <h2>Group challenges open at the Adventurer path.</h2>
           <p className="quiz-gate-copy">
-            Younger quests stay about wonder, stars, and personal bests—not comparing children.
+            Younger quests stay about wonder, stars, and personal bests, not comparing children.
             Group scores are available for ages 9–18 with a grown-up-managed account.
           </p>
           <Link className="button button-primary" href="/quiz">

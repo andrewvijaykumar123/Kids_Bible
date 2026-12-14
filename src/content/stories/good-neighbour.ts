@@ -35,14 +35,14 @@ export const goodNeighbour: Story = {
         "The next day he gave the innkeeper money and promised to return. He did not ask whether the hurt man deserved help. Jesus asked, “Which one was a neighbour?” The answer was the one who showed mercy.",
       ],
       wonder: "What made the Samaritan different from the people who passed by?",
-      practice: "Look for one small way to show mercy today—include someone, share something, or ask “Are you okay?”",
+      practice: "Look for one small way to show mercy today, include someone, share something, or ask “Are you okay?”",
       prayer: "Jesus, open my eyes to the person I might hurry past. Make me faithful in small kindness. Amen.",
     },
     "9-12": {
       title: "Crossing the Road",
       pages: [
         "An expert in the law asked Jesus, “Who is my neighbour?” It was a question about the size of his responsibility. Jesus answered with a story, and both the priest and the Levite were people you would expect to help. They saw the wounded man but moved to the other side of the road.",
-        "The person who stopped was a Samaritan—the kind of person the questioner might have looked down on. He used his time, supplies, transport, money, and reputation to care for a stranger. He did not promise to change the whole road; he did what the moment required.",
+        "The person who stopped was a Samaritan, the kind of person the questioner might have looked down on. He used his time, supplies, transport, money, and reputation to care for a stranger. He did not promise to change the whole road; he did what the moment required.",
         "Jesus’ final words are not “admire the Samaritan” but “go and do likewise.” Mercy may involve a cost. It may also be less dramatic than we expect: noticing, approaching, listening, and doing the practical next thing.",
       ],
       wonder: "Who are the people you might be tempted to walk past because noticing them feels inconvenient?",
@@ -65,7 +65,7 @@ export const goodNeighbour: Story = {
       pages: [
         "Jesus does not answer the legal expert’s question with a list. He tells a story that makes the definition of neighbour astonishingly open. The Samaritan is not just an example of kindness; he is a challenge to a society that had already decided who deserved care.",
         "The compassion in the story is concrete. The Samaritan sees, approaches, bandages, transports, pays, and follows up. Modern charity can be a post, an awareness campaign, or a gift detached from presence. This parable keeps asking: what does love require at the actual place where you are standing?",
-        "There are limits and dangers in the scene—a traveller on a dangerous road, a vulnerable person, an uncertain future cost. The story does not demand reckless heroics. It calls for wise, costly neighbour-love and for communities that share the burden. Mercy that protects the vulnerable and also protects the helper is faithful mercy.",
+        "There are limits and dangers in the scene, a traveller on a dangerous road, a vulnerable person, an uncertain future cost. The story does not demand reckless heroics. It calls for wise, costly neighbour-love and for communities that share the burden. Mercy that protects the vulnerable and also protects the helper is faithful mercy.",
         "Jesus ends with an interruption: “Go and do the same.” The neighbour is not a concept to discuss. The neighbour is the need that becomes visible along the road we are already walking.",
       ],
       wonder: "What does it look like to be a neighbour in a world where compassion is often performative and attention is selective?",

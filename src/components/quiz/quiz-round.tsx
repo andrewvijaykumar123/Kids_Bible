@@ -131,7 +131,7 @@ export function QuizRound({
 
         {feedback === "wrong" && (
           <p className="quiz-try-again" role="status">
-            Not quite — try another answer. You can keep going.
+            Not quite, try another answer. You can keep going.
           </p>
         )}
 

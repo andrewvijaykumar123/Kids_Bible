@@ -87,6 +87,9 @@ export function AppShell({ children }: { children: ReactNode }) {
               <Sparkles size={16} aria-hidden="true" />
             </span>
             <p>Small steps. Deep roots.</p>
+            <small className="rail-product">
+              A product of Cornerstone Tech Advisory LLP
+            </small>
           </div>
         </aside>
 

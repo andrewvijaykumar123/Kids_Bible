@@ -45,14 +45,14 @@ export const storm: Story = {
         "Jesus speaks to the sea as if it can hear him: “Peace! Be still!” The wind stops and a great calm follows. Then he turns to his friends. Their fear is not simply scolded; it is placed next to a bigger question: “Why are you so afraid? Have you no faith?”",
         "Mark does not promise that every storm stops when we ask. He shows us who is in the boat. Faith is not pretending the waves are small. It is bringing our honest fear to the One who is stronger than the waves and present before they calm.",
       ],
-      wonder: "What is one storm—outside you or inside you—that you need to name honestly before God?",
+      wonder: "What is one storm, outside you or inside you, that you need to name honestly before God?",
       practice: "Write a short prayer beginning with the disciples’ words, “I am afraid.” Finish it with something you want Jesus to know. Then tell a trusted adult if you need support.",
       prayer: "Jesus, meet me in the noise and speak peace to what I cannot control. Give me courage for the next step. Amen.",
     },
     "13-15": {
       title: "When the Waves Don’t Stop",
       pages: [
-        "The storm is not a metaphor in Mark’s account. The boat is filling, the men are terrified, and Jesus is asleep. Their question—“Don’t you care?”—is the question many people bring to God when suffering feels ignored.",
+        "The storm is not a metaphor in Mark’s account. The boat is filling, the men are terrified, and Jesus is asleep. Their question, “Don’t you care?”, is the question many people bring to God when suffering feels ignored.",
         "Jesus stills the sea, and the disciples move from fear of the storm to awe of the one in the boat. Mark doesn’t give them a neat explanation of suffering. He gives them a bigger vision of Jesus. Faith does not mean we never feel afraid; it means fear is no longer the only voice in the boat.",
         "Some storms are calmed. Some continue, and we learn to hold onto God in them. Either way, Christians are invited to bring honest lament, ask for help, and let the presence of Jesus shape what we do next.",
       ],
@@ -64,7 +64,7 @@ export const storm: Story = {
       title: "A Presence Stronger Than Chaos",
       pages: [
         "Mark’s storm narrative is charged with biblical echoes: chaotic waters, a sleeping prophet-like figure, a command that brings calm. The disciples do not merely witness a weather event; they are confronted with the question of who Jesus is. “Who then is this, that even the wind and the sea obey him?”",
-        "Their fear has not been irrational. The danger is real. The miracle does not teach that faith prevents every crisis or that anxiety is a spiritual failure. It reveals a presence that is not limited by the storm. Jesus does not first calm the disciples—he first responds to the chaos.",
+        "Their fear has not been irrational. The danger is real. The miracle does not teach that faith prevents every crisis or that anxiety is a spiritual failure. It reveals a presence that is not limited by the storm. Jesus does not first calm the disciples, he first responds to the chaos.",
         "Christian faith has room for both prayer for rescue and the psalms of lament when rescue does not come quickly. The resurrection assures us that God’s final word is life, not abandonment. In the meantime, we are invited to a faith that is honest, communal, and attentive to the help God often provides through people around us.",
       ],
       wonder: "How might a more honest theology of fear and suffering change the way you speak to people in crisis?",

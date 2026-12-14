@@ -34,7 +34,7 @@ export const loneliness: Scenario = {
     },
     "13-15": {
       empathy: "Loneliness can sit beside a full group chat. Feeling unseen does not mean you are unwanted.",
-      prompt: "Where do you feel most known—and where are you performing instead of connecting?",
+      prompt: "Where do you feel most known, and where are you performing instead of connecting?",
       practice: "Message one trusted person and name the feeling. Choose a screen-free shared activity this week. If loneliness is persistent, tell a parent, counsellor, or health professional.",
       prayer: "God, draw near. Give me courage to reach out and wisdom to build relationships that are safe and real. Amen.",
     },

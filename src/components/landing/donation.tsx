@@ -17,6 +17,13 @@ export function DonationSection() {
           Giving is voluntary. Every child keeps the same stories, guidance, and features
           whether or not a contribution is made.
         </p>
+        <p className="donation-support">
+          For support or feedback, write to{" "}
+          <a href="mailto:wecare@cornerstonetech.co.in">wecare@cornerstonetech.co.in</a>.
+        </p>
+        <p className="donation-company">
+          Kids Bible is a product of Cornerstone Tech Advisory LLP.
+        </p>
       </div>
 
       <div className="donation-card">
@@ -33,7 +40,8 @@ export function DonationSection() {
           <strong>
             <QrCode size={15} aria-hidden="true" /> Scan with any UPI app
           </strong>
-          <small>UPI · IDFC FIRST Bank</small>
+          <span className="donation-upi">cornerstonetechllp@idfcbank</span>
+          <small>Cornerstone Tech Advisory LLP · IDFC FIRST Bank</small>
         </div>
       </div>
     </section>

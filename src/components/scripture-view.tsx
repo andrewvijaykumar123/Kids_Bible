@@ -39,7 +39,7 @@ export function ScriptureView() {
 
   const copyVerse = async () => {
     try {
-      await navigator.clipboard.writeText(`“${selected.text}” — ${selected.reference} (${SCRIPTURE_TRANSLATION})`);
+      await navigator.clipboard.writeText(`“${selected.text}”, ${selected.reference} (${SCRIPTURE_TRANSLATION})`);
       setCopied(true);
       window.setTimeout(() => setCopied(false), 1800);
     } catch {
@@ -54,7 +54,7 @@ export function ScriptureView() {
           <span className="eyebrow"><BookOpenText size={14} /> Scripture for the ordinary</span>
           <h1>A word<br /><em>to carry.</em></h1>
           <p>
-            Read slowly. Notice one word. Let the truth be near enough for today—not just
+            Read slowly. Notice one word. Let the truth be near enough for today, not just
             inspiring for a moment.
           </p>
         </div>

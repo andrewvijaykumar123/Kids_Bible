@@ -44,7 +44,7 @@ export default function LandingPage() {
           <Link href="#support">Support this work</Link>
           <Link href="/offline">Offline help</Link>
         </div>
-        <small>© {new Date().getFullYear()} Kids Bible. Made with care for curious hearts.</small>
+        <small>© {new Date().getFullYear()} Kids Bible. A product of Cornerstone Tech Advisory LLP. Made with care for curious hearts.</small>
       </footer>
     </div>
   );

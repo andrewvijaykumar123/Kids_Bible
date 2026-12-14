@@ -2,7 +2,7 @@ import type { MetadataRoute } from "next";
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: "Kids Bible — With you, always",
+    name: "Kids Bible: With you, always",
     short_name: "Kids Bible",
     description:
       "Read the complete 66-book Bible with age-shaped helps, stories, honest life questions, and Scripture for ages 3–18.",

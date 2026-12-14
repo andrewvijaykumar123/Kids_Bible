@@ -34,7 +34,7 @@ export const friendship: Scenario = {
     },
     "13-15": {
       empathy: "Friendships change, and belonging can feel urgent. You do not have to earn a place by abandoning your values.",
-      prompt: "What does this friendship bring out in you—and what does it ask you to hide?",
+      prompt: "What does this friendship bring out in you, and what does it ask you to hide?",
       practice: "Name one boundary you want to keep. Practise a simple “no” or “I’m not comfortable with that,” and spend time with people who respect it.",
       prayer: "God, teach me to love without disappearing. Give me friendships rooted in honesty and mutual care. Amen.",
     },

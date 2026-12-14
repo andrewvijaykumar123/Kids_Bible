@@ -43,6 +43,7 @@
 
 .library-controls, .scripture-controls {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 0.8rem;
   margin-bottom: 1.5rem;
@@ -57,6 +58,7 @@
   min-height: 44px;
   align-items: center;
   gap: 0.5rem;
+  flex: 0 1 260px;
   min-width: 220px;
   padding: 0.55rem 0.8rem;
   border-right: 1px solid var(--line);
@@ -65,10 +67,11 @@
 
 .search-box input { width: 100%; min-height: 44px; border: 0; outline: 0; color: var(--ink); background: transparent; font-size: 0.8rem; }
 .search-box input::placeholder { color: #8c999a; }
-.filter-chips { display: flex; gap: 0.35rem; overflow-x: auto; scrollbar-width: none; }
+.filter-chips { display: flex; flex: 1 1 420px; min-width: 0; flex-wrap: wrap; gap: 0.35rem; overflow: visible; scrollbar-width: none; }
 .filter-chips::-webkit-scrollbar { display: none; }
 
 .filter-chip {
+  flex: 0 0 auto;
   min-width: 44px;
   min-height: 44px;
   padding: 0.42rem 0.7rem;

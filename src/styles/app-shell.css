@@ -147,6 +147,7 @@ html[data-profile="1"] .profile-gate { display: none; }
 }
 
 .rail-note p { margin: 0; font-family: var(--font-display); font-size: 0.82rem; font-style: italic; }
+.rail-product { display: block; margin-top: 0.65rem; color: rgba(255, 253, 247, 0.52); font-size: 0.56rem; line-height: 1.4; }
 
 .app-main {
   width: 100%;

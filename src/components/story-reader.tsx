@@ -48,7 +48,7 @@ export function StoryReader({ story }: { story: Story }) {
       {/*
         Every age path is rendered once and CSS shows the stored one (see
         .age-variant in base.css). That keeps the full story in the static HTML,
-        so it is readable before — and even without — hydration.
+        so it is readable before, and even without, hydration.
       */}
       {AGE_IDS.map((ageId) => (
         <StoryAgeVariant key={ageId} story={story} ageId={ageId} />

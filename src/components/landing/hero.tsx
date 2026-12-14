@@ -22,7 +22,7 @@ export function LandingHero() {
           </h1>
           <p className="hero-lead">
             The complete Bible, beautiful stories, honest conversations, and a next step for real
-            life—shaped for exactly where your child is growing.
+            life, shaped for exactly where your child is growing.
           </p>
           <div className="hero-actions">
             <Link className="button button-primary" href="/welcome">

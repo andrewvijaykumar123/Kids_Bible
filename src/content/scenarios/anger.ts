@@ -16,7 +16,7 @@ export const anger: Scenario = {
   variants: {
     "3-5": {
       empathy: "Big anger can feel hot and loud. All feelings are okay, but hurting people is not okay.",
-      prompt: "What helps your body feel calmer—stretching, hugging something soft, or finding a quiet place?",
+      prompt: "What helps your body feel calmer, stretching, hugging something soft, or finding a quiet place?",
       practice: "Stomp like an elephant three times, then take three big breaths with a grown-up.",
       prayer: "God, help my angry feelings become calm words. Amen.",
     },
@@ -28,7 +28,7 @@ export const anger: Scenario = {
     },
     "9-12": {
       empathy: "Anger can alert you to something wrong, but it becomes dangerous when it chooses the actions for you.",
-      prompt: "What is underneath the anger—hurt, embarrassment, unfairness, or feeling unheard?",
+      prompt: "What is underneath the anger, hurt, embarrassment, unfairness, or feeling unheard?",
       practice: "Pause before sending the message or speaking. Name the need, choose a calm action, and repair anything your anger damaged.",
       prayer: "God, give me a steady heart and honest words. Help me use anger without letting it use me. Amen.",
     },
