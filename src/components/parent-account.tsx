@@ -119,11 +119,9 @@ export function ParentAccount() {
       ) : (
         <>
           <p>Signed in as <strong>{signedInAs}</strong>.</p>
-          <div className="inline-field">
+          <div className="account-actions">
             <button className="button button-soft" type="button" onClick={save} disabled={busy}>Save to account</button>
             <button className="button button-soft" type="button" onClick={restore} disabled={busy}>Restore from account</button>
-          </div>
-          <div className="inline-field">
             <button className="button button-soft" type="button" onClick={signOut} disabled={busy}>Sign out</button>
             <button className="button button-soft" type="button" onClick={deleteAll} disabled={busy}>Delete account</button>
           </div>

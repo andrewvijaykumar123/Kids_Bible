@@ -132,6 +132,9 @@
 .inline-field { display: flex; gap: 0.45rem; }
 .inline-field .text-input { max-width: 230px; }
 .inline-field .button { min-height: 50px; padding-inline: 0.9rem; font-size: 0.73rem; }
+.account-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.55rem; max-width: 520px; }
+.account-actions .button { width: 100%; min-height: 50px; padding-inline: 0.9rem; font-size: 0.73rem; white-space: normal; text-align: center; }
+@media (max-width: 360px) { .account-actions { grid-template-columns: 1fr; } }
 .parent-age-options { display: grid; grid-template-columns: repeat(5, 1fr); gap: 0.3rem; }
 
 .parent-age-button {
