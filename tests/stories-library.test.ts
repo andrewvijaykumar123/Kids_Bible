@@ -2,7 +2,7 @@
 import { sceneSignature, sceneSpecFor } from "../src/components/scene/spec";
 import { getStory } from "../src/content/stories";
 import { LIBRARY_CATALOG, STORY_CATALOG, bibleOrderKey, getCatalogStory, kindFor } from "../src/content/stories/catalog";
-import { BRIEFS, briefToPages, getBrief, withBrief } from "../src/content/stories/briefs";
+import { BRIEFS, briefToLittlePages, briefToPages, getBrief, withBrief } from "../src/content/stories/briefs";
 import { MERGED_DAY_REPLACEMENTS, MERGED_STORY_SLUGS } from "../src/content/stories/merged";
 import { ERAS, eraOf } from "../src/components/story-map";
 import { AGE_IDS } from "../src/content/types";
@@ -116,8 +116,20 @@ describe("story summaries", () => {
     const story = withBrief(getStory("the-lions-den")!);
     const pages = briefToPages(getBrief("the-lions-den")!);
     for (const age of AGE_IDS) {
-      expect(story.variants[age].pages).toEqual(pages);
+      expect(story.variants[age].pages).toEqual(age === "3-5" ? briefToLittlePages(getBrief("the-lions-den")!) : pages);
       expect(story.variants[age].wonder.length).toBeGreaterThan(15);
+    }
+  });
+
+  it("gives ages 3-5 two to three short whole-sentence pages", () => {
+    for (const entry of LIBRARY_CATALOG) {
+      const pages = briefToLittlePages(getBrief(entry.slug)!);
+      expect(pages.length, entry.slug).toBeGreaterThanOrEqual(1);
+      expect(pages.length, entry.slug).toBeLessThanOrEqual(3);
+      for (const page of pages) {
+        expect(page.split(/\s+/u).length, entry.slug).toBeLessThanOrEqual(21);
+        expect(page, entry.slug).toMatch(/[.!?'"\u2019\u201d)]$/u);
+      }
     }
   });
 

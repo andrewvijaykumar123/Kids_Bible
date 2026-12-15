@@ -51,13 +51,29 @@ export function briefToPages(brief: string): string[] {
   return out;
 }
 
-/** Shows each story as its summary, split into short pages, for every age path. */
+const LITTLE_MAX_WORDS = 20;
+
+/** Ages 3-5: the opening two sentences and the closing one, one short sentence per page. */
+export function briefToLittlePages(brief: string): string[] {
+  const sentences = brief.match(/[^.!?]+[.!?]+['"\u2019\u201d)]*/gu)?.map((s) => s.trim()) ?? [brief];
+  const picked = sentences.length <= 3 ? sentences : [sentences[0], sentences[1], sentences[sentences.length - 1]];
+  return picked.map((sentence) => {
+    const words = sentence.split(/\s+/u);
+    if (words.length <= LITTLE_MAX_WORDS) return sentence;
+    const head = words.slice(0, LITTLE_MAX_WORDS).join(" ");
+    const cut = Math.max(head.lastIndexOf(", "), head.lastIndexOf("; "));
+    return (cut > 25 ? head.slice(0, cut) : head.replace(/[,;:]$/u, "")) + ".";
+  });
+}
+
+/** Shows each story as its summary, split into short pages; ages 3-5 get a shorter, gentler version. */
 export function withBrief(story: Story): Story {
   const brief = getBrief(story.slug);
   if (!brief) return story;
   const pages = briefToPages(brief);
+  const littlePages = briefToLittlePages(brief);
   const variants = Object.fromEntries(
-    Object.entries(story.variants).map(([age, variant]) => [age, { ...variant, pages }]),
+    Object.entries(story.variants).map(([age, variant]) => [age, { ...variant, pages: age === "3-5" ? littlePages : pages }]),
   ) as Story["variants"];
   return { ...story, summary: brief, variants };
 }
