@@ -144,7 +144,7 @@
   html[data-type-scale="large"] { font-size: 22px; }
 
   .app-frame {
-    padding-left: calc(max(1.4rem, 5vw) + 225px);
+    padding-left: calc(max(1.4rem, 5vw) + 205px);
   }
   .app-main {
     width: auto;
@@ -194,7 +194,7 @@
   html[data-type-scale="large"] { font-size: 24px; }
 
   .app-frame {
-    padding-left: calc(max(1.4rem, 5vw) + 225px);
+    padding-left: calc(max(1.4rem, 5vw) + 205px);
   }
 
   .app-main {
@@ -241,33 +241,25 @@
   .glossary-panel { right: max(1rem, 5vw); bottom: max(1.2rem, 5vw); }
 }
 
+/* 4K and large TV viewports: rail on the left edge, content centred beside it. */
 @media (min-width: 2400px) {
-  html { font-size: 24px; }
-  html[data-type-scale="large"] { font-size: 26px; }
+  html { font-size: 28px; }
+  html[data-type-scale="large"] { font-size: 30px; }
+  .app-frame { padding-left: calc(2rem + 12rem); }
+  .desktop-rail { top: 2.5rem; bottom: 2.5rem; left: 2rem; width: 12rem; }
+  .app-main { width: auto; max-width: 2400px; margin-inline: auto; padding: 3rem clamp(2rem, 3vw, 4rem) 3.5rem; }
+  .today-page, .bible-page, .library-page, .scripture-page, .companion-page, .parent-page { width: min(100%, 2000px); max-width: 2000px; }
+  .reader-page { width: min(100%, 1500px); max-width: 1500px; }
+  .bible-text { max-width: 1100px; }
+  .seed-root { right: 48px; bottom: 48px; transform: scale(1.7); transform-origin: bottom right; }
+  .mascot { right: 190px; bottom: 40px; width: 160px; height: 160px; }
+}
 
-  .app-frame {
-    padding-left: max(1.4rem, calc((100vw - 2065px) / 2 + 225px));
-  }
-  .app-main {
-    width: 1840px;
-    max-width: 1840px;
-    margin-inline: 0;
-  }
-  .desktop-rail {
-    left: max(1.4rem, calc((100vw - 2065px) / 2));
-  }
-  .today-page,
-  .bible-page,
-  .library-page,
-  .scripture-page,
-  .companion-page,
-  .parent-page {
-    width: min(100%, 1640px);
-    max-width: 1640px;
-  }
-  .reader-page {
-    width: min(100%, 1320px);
-    max-width: 1320px;
-  }
-  .bible-text { max-width: 1000px; }
+@media (min-width: 3200px) {
+  html { font-size: 34px; }
+  html[data-type-scale="large"] { font-size: 36px; }
+  .app-main { max-width: 2900px; }
+  .today-page, .bible-page, .library-page, .scripture-page, .companion-page, .parent-page { width: min(100%, 2500px); max-width: 2500px; }
+  .reader-page { width: min(100%, 1800px); max-width: 1800px; }
+  .bible-text { max-width: 1300px; }
 }

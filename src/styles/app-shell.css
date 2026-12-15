@@ -193,7 +193,7 @@
   .app-main {
     width: auto;
     max-width: 1440px;
-    margin-left: 235px;
+    margin-left: calc(1.4rem + 205px);
     padding: 1.6rem max(2rem, env(safe-area-inset-right)) 2.5rem
       max(2rem, env(safe-area-inset-left));
   }
