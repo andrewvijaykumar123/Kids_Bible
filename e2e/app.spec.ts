@@ -1,6 +1,12 @@
 import AxeBuilder from "@axe-core/playwright";
-import { expect, test } from "@playwright/test";
+import { expect, test, type Page } from "@playwright/test";
 import { expectNoHorizontalOverflow, replaceProfile, seedProfile } from "./helpers";
+
+async function solveParentGate(page: Page) {
+  await page.waitForTimeout(400);
+  const [, a, b] = /What is (\d+)\D+(\d+)/u.exec((await page.locator("label[for=gate-answer]").textContent()) ?? "") ?? [];
+  await page.getByLabel(/What is \d/).fill(String(Number(a) * Number(b)));
+}
 
 test.describe("public and child journeys", () => {
   test("landing page renders without overflow", async ({ page }) => {
@@ -270,20 +276,20 @@ test.describe("public and child journeys", () => {
   test("parent gate opens settings and persists reduced motion", async ({ page }) => {
     await seedProfile(page);
     await page.goto("/parent");
-    await page.getByLabel(/What is 8/).fill("48");
+    await solveParentGate(page);
     await page.getByRole("button", { name: "Open controls" }).click();
     await expect(page.getByRole("heading", { name: /Care, clarity/u })).toBeVisible();
     await page.getByRole("button", { name: "Calmer" }).click();
     await expect(page.locator("html")).toHaveAttribute("data-motion", "reduced");
     await page.reload();
-    await expect(page.getByLabel(/What is 8/)).toBeVisible();
+    await expect(page.getByLabel(/What is \d/)).toBeVisible();
   });
 
   test("grownup space still works when the account service is down", async ({ page }) => {
     await page.route("**/api/v2/**", (route) => route.fulfill({ status: 503, body: "{}" }));
     await seedProfile(page);
     await page.goto("/parent");
-    await page.getByLabel(/What is 8/).fill("48");
+    await solveParentGate(page);
     await page.getByRole("button", { name: "Open controls" }).click();
     await expect(page.getByRole("heading", { name: /Care, clarity/u })).toBeVisible();
     await expect(page.getByRole("button", { name: "Email me a sign in link" })).toBeDisabled();

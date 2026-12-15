@@ -38,7 +38,30 @@
 
 .gate-form label { display: block; margin-bottom: 0.6rem; font-size: 0.76rem; font-weight: 850; }
 .gate-form > div { display: flex; gap: 0.5rem; }
-.gate-form .text-input { max-width: 120px; }
+.gate-form .text-input { max-width: 120px; min-height: 48px; font-size: 1.1rem; text-align: center; }
+.gate-form > div:first-of-type { justify-content: center; flex-wrap: wrap; }
+.gate-form > .gate-keypad {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.5rem;
+  max-width: 300px;
+  margin: 0.9rem auto 0;
+}
+.gate-keypad button {
+  min-height: 52px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  color: var(--ink);
+  background: var(--white, #fff);
+  font: inherit;
+  font-size: 1.15rem;
+  font-weight: 800;
+  cursor: pointer;
+}
+.gate-keypad button:hover { background: var(--gold-soft); }
+.gate-keypad button:focus-visible { outline: 3px solid var(--gold, #efbd62); outline-offset: 2px; }
+.gate-keypad button:active { transform: scale(0.96); }
+@media (min-width: 2400px) { .parent-gate { width: min(100%, 760px); } .gate-form > .gate-keypad { max-width: 440px; } }
 
 .gate-assurance {
   display: flex;

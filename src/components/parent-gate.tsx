@@ -1,11 +1,22 @@
 "use client";
 
 import { ArrowLeft, LockKeyhole, ShieldCheck } from "lucide-react";
-import { useState, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
+
+const KEYS = ["1", "2", "3", "4", "5", "6", "7", "8", "9"];
 
 export function ParentGate({ children }: { children: ReactNode }) {
   const [unlocked, setUnlocked] = useState(false);
-  const [question] = useState({ a: 8, b: 6 });
+  const [question, setQuestion] = useState({ a: 8, b: 6 });
+
+  // Picked after mount so server and client markup match.
+  useEffect(() => {
+    const id = window.setTimeout(
+      () => setQuestion({ a: 6 + Math.floor(Math.random() * 4), b: 6 + Math.floor(Math.random() * 4) }),
+      0,
+    );
+    return () => window.clearTimeout(id);
+  }, []);
   const [answer, setAnswer] = useState("");
   const [error, setError] = useState(false);
 
@@ -48,6 +59,16 @@ export function ParentGate({ children }: { children: ReactNode }) {
             <button className="button button-primary" type="button" onClick={submit}>
               Open controls
             </button>
+          </div>
+          <div className="gate-keypad" role="group" aria-label="Number pad">
+            {KEYS.map((key) => (
+              <button key={key} type="button" onClick={() => setAnswer((current) => (current + key).slice(0, 3))}>
+                {key}
+              </button>
+            ))}
+            <button type="button" onClick={() => setAnswer("")} aria-label="Clear">C</button>
+            <button type="button" onClick={() => setAnswer((current) => (current + "0").slice(0, 3))}>0</button>
+            <button type="button" onClick={() => setAnswer((current) => current.slice(0, -1))} aria-label="Delete last digit">⌫</button>
           </div>
         </div>
       )}
