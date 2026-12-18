@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { ThemeToggle } from "@/components/theme-toggle";
 
 export const metadata: Metadata = {
   title: "Privacy and safety",
@@ -10,6 +11,7 @@ export const metadata: Metadata = {
 export default function PrivacyPage() {
   return (
     <main className="welcome-shell" id="main-content">
+      <div className="page-theme-toggle"><ThemeToggle /></div>
       <section className="welcome-panel" aria-labelledby="privacy-title">
         <div className="welcome-step">
           <h1 id="privacy-title">Privacy and safety</h1>

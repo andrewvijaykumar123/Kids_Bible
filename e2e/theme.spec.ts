@@ -4,7 +4,7 @@ import { seedProfile } from "./helpers";
 
 const ROUTES = [
   "/", "/welcome", "/home", "/stories", "/stories/the-good-shepherd", "/bible", "/bible/genesis", "/companion",
-  "/scripture", "/my-bible", "/parent", "/memory", "/quiz", "/scramble", "/bedtime", "/devotion", "/who", "/privacy", "/offline",
+  "/scripture", "/my-bible", "/parent", "/memory", "/quiz", "/scramble", "/bedtime", "/devotion", "/who", "/privacy", "/offline", "/no-such-page",
 ];
 
 async function setTheme(page: Page, mode: "light" | "dark") {
@@ -41,6 +41,7 @@ for (const mode of ["light", "dark"] as const) {
         const isDark = (r + g + b) / 3 < 100;
         if (isDark !== (mode === "dark")) problems.push(`${route}: body background ${state.bg} is not ${mode}`);
         for (const issue of await serious(page)) problems.push(`${route}: ${issue}`);
+        if ((await page.getByRole("switch", { name: "Dark mode" }).count()) === 0) problems.push(`${route}: no light/dark switch`);
       }
       expect(problems).toEqual([]);
     });

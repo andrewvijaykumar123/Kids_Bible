@@ -157,6 +157,7 @@
 .rail-theme { display: flex; align-items: center; justify-content: space-between; gap: 0.6rem; margin: 0 0.3rem 0.7rem; color: var(--ink-soft); font-size: 0.85rem; font-weight: 750; }
 .welcome-header-right { display: flex; align-items: center; gap: 0.8rem; }
 .site-nav .theme-toggle { margin-left: -0.4rem; }
+.page-theme-toggle { display: flex; justify-content: flex-end; width: min(100%, 1100px); margin: 0 auto; padding-top: 0.5rem; }
 
 @media (prefers-reduced-motion: reduce) { .theme-toggle-thumb { transition: none; } }
 html[data-motion="reduced"] .theme-toggle-thumb, html[data-motion="off"] .theme-toggle-thumb { transition: none; }

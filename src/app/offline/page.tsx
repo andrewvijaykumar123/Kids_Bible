@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { CloudOff } from "lucide-react";
 import Link from "next/link";
 import { Brand } from "@/components/brand";
+import { ThemeToggle } from "@/components/theme-toggle";
 import { ProductSignature } from "@/components/product-signature";
 import "@/styles/responsive.css";
 
@@ -14,6 +15,7 @@ export const metadata: Metadata = {
 export default function OfflinePage() {
   return (
     <main className="offline-shell" id="main-content">
+      <div className="page-theme-toggle"><ThemeToggle /></div>
       <Brand />
       <div className="offline-art"><CloudOff /></div>
       <span className="eyebrow">A quiet pause</span>
