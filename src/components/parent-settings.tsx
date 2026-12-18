@@ -7,9 +7,10 @@ import { AGE_BANDS } from "@/content/ages";
 import { setSoundOn, useSoundOn } from "@/lib/sfx";
 import { TRADITIONS, TRADITION_IDS } from "@/content/bible/translations";
 import { cn } from "@/lib/utils";
+import { LOCALES } from "@/lib/i18n";
 
 export function ExperienceSettings() {
-  const { profile, setAge, setTradition, setNickname, setTypeScale, setMotion } = useProfile();
+  const { profile, setAge, setTradition, setNickname, setTypeScale, setMotion, setTheme, update } = useProfile();
   const soundOn = useSoundOn();
   const [nickname, setNicknameValue] = useState(profile?.nickname ?? "");
   const [savedMessage, setSavedMessage] = useState(false);
@@ -117,6 +118,55 @@ export function ExperienceSettings() {
       </div>
       <p className="setting-help">
         Calmer reduces movement and follows the device&apos;s accessibility preference.
+      </p>
+      <span className="field-label">Look</span>
+      <div className="segmented-control theme-control" aria-label="Colour theme">
+        {([
+          ["system", "Follow device"],
+          ["day", "Day"],
+          ["night", "Night"],
+          ["bedtime", "Bedtime"],
+        ] as const).map(([value, label]) => (
+          <button
+            key={value}
+            type="button"
+            className={cn(profile.theme === value && "is-active")}
+            aria-pressed={profile.theme === value}
+            onClick={() => setTheme(value)}
+          >
+            {label}
+          </button>
+        ))}
+      </div>
+      <p className="setting-help">
+        Bedtime uses warm, dim colours and slower, calmer reading for winding down.
+      </p>
+      <span className="field-label">Easy reading</span>
+      <div className="segmented-control" aria-label="Easy reading">
+        {([["standard", "Standard"], ["easy", "Extra spacing"]] as const).map(([value, label]) => (
+          <button key={value} type="button" className={cn(profile.reading === value && "is-active")} aria-pressed={profile.reading === value} onClick={() => update({ reading: value })}>
+            {label}
+          </button>
+        ))}
+      </div>
+      <span className="field-label">Contrast</span>
+      <div className="segmented-control" aria-label="Contrast">
+        {([["standard", "Standard"], ["high", "High contrast"]] as const).map(([value, label]) => (
+          <button key={value} type="button" className={cn(profile.contrast === value && "is-active")} aria-pressed={profile.contrast === value} onClick={() => update({ contrast: value })}>
+            {label}
+          </button>
+        ))}
+      </div>
+      <span className="field-label">Language</span>
+      <div className="segmented-control" aria-label="Language">
+        {LOCALES.map(({ id, label }) => (
+          <button key={id} type="button" lang={id} className={cn(profile.locale === id && "is-active")} aria-pressed={profile.locale === id} onClick={() => update({ locale: id })}>
+            {label}
+          </button>
+        ))}
+      </div>
+      <p className="setting-help">
+        Menus and buttons change language. Stories, Bible text and guidance are still in English.
       </p>
       <span className="field-label">Sounds and vibration</span>
       <div className="segmented-control" aria-label="Sounds and vibration">

@@ -23,14 +23,15 @@ import { PageTransition, useMotionSettings } from "@/components/motion";
 import { ProductSignature } from "@/components/product-signature";
 import { useProfile } from "@/components/profile-provider";
 import { getAgeBand } from "@/content/ages";
+import { useT } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
 
 const NAV = [
-  { href: "/home", label: "Today", icon: Home },
-  { href: "/stories", label: "Stories", icon: LibraryBig },
-  { href: "/companion", label: "Talk", icon: HeartHandshake },
-  { href: "/bible", label: "Bible", icon: BookOpenText },
-  { href: "/parent", label: "Grownups", icon: ShieldCheck },
+  { href: "/home", key: "nav.today", icon: Home },
+  { href: "/stories", key: "nav.stories", icon: LibraryBig },
+  { href: "/companion", key: "nav.talk", icon: HeartHandshake },
+  { href: "/bible", key: "nav.bible", icon: BookOpenText },
+  { href: "/parent", key: "nav.grownups", icon: ShieldCheck },
 ] as const;
 
 function isNavActive(pathname: string, href: string): boolean {
@@ -55,6 +56,7 @@ export function AppShell({ children }: { children: ReactNode }) {
   const { profile, ready } = useProfile();
   const { reduce } = useMotionSettings();
   const soundOn = useSoundOn();
+  const t = useT();
   const [scrolled, setScrolled] = useState(false);
   const guestAllowed = !profile && isPublicJourney(pathname);
 
@@ -95,25 +97,25 @@ export function AppShell({ children }: { children: ReactNode }) {
             type="button"
             className="icon-button sound-toggle"
             aria-pressed={soundOn}
-            aria-label={soundOn ? "Mute sounds" : "Turn sounds on"}
+            aria-label={soundOn ? t("sound.mute") : t("sound.unmute")}
             onClick={() => setSoundOn(!soundOn)}
           >
             {soundOn ? <Volume2 size={18} aria-hidden="true" /> : <VolumeX size={18} aria-hidden="true" />}
           </button>
           <Link className="age-chip" href={profile ? "/parent" : "/welcome"}>
             <Sparkles size={14} aria-hidden="true" />
-            {profile ? age.years : "Choose a path"}
+            {profile ? age.years : t("header.choosePath")}
           </Link>
-          <Link className="avatar-button" href={profile ? "/parent" : "/welcome"} aria-label={profile ? "Open grownup space" : "Choose your age path"}>
-            {profile?.nickname ? profile.nickname.slice(0, 1).toUpperCase() : "✦"}
+          <Link className="avatar-button" href={profile ? "/who" : "/welcome"} aria-label={profile ? t("header.switchReader") : t("header.choosePath")}>
+            {profile ? profile.avatar : "✦"}
           </Link>
         </div>
       </header>
 
-      <aside className="desktop-rail" aria-label="Main navigation">
+      <aside className="desktop-rail" aria-label={t("nav.main")}>
         <Brand compact />
         <nav>
-          {NAV.map(({ href, label, icon: Icon }) => {
+          {NAV.map(({ href, key, icon: Icon }) => {
             const active = isNavActive(pathname, href);
             return (
               <Link
@@ -130,7 +132,7 @@ export function AppShell({ children }: { children: ReactNode }) {
                   />
                 )}
                 <Icon size={20} aria-hidden="true" />
-                <span>{label}</span>
+                <span>{t(key)}</span>
               </Link>
             );
           })}
@@ -139,7 +141,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           <span className="rail-note-icon">
             <Sparkles size={16} aria-hidden="true" />
           </span>
-          <p>Small steps. Deep roots.</p>
+          <p>{t("rail.note")}</p>
         </div>
       </aside>
 
@@ -148,8 +150,8 @@ export function AppShell({ children }: { children: ReactNode }) {
         <ProductSignature />
       </main>
 
-      <nav className="bottom-nav" aria-label="Main navigation">
-        {NAV.map(({ href, label, icon: Icon }) => {
+      <nav className="bottom-nav" aria-label={t("nav.main")}>
+        {NAV.map(({ href, key, icon: Icon }) => {
           const active = isNavActive(pathname, href);
           return (
             <Link
@@ -166,7 +168,7 @@ export function AppShell({ children }: { children: ReactNode }) {
                 />
               )}
               <Icon size={21} strokeWidth={active ? 2.3 : 1.8} aria-hidden="true" />
-              <span>{label}</span>
+              <span>{t(key)}</span>
             </Link>
           );
         })}

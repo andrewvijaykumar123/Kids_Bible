@@ -15,7 +15,7 @@
   overflow: hidden;
   border: 1px solid var(--line);
   border-radius: 19px;
-  background: rgba(255, 253, 248, 0.55);
+  background: rgba(var(--glass-rgb), 0.55);
   transition: transform 180ms ease, background 180ms ease;
 }
 

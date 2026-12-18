@@ -20,7 +20,7 @@
   padding: 0.7rem 0.9rem;
   border: 1px solid var(--line);
   border-radius: 17px;
-  background: rgba(255, 253, 248, 0.62);
+  background: rgba(var(--glass-rgb), 0.62);
   flex-shrink: 0;
 }
 
@@ -60,7 +60,7 @@
   min-height: 510px;
   overflow: hidden;
   border-radius: 28px;
-  background: var(--ink);
+  background: var(--ink-fill);
   box-shadow: var(--shadow);
 }
 

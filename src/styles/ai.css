@@ -19,7 +19,7 @@
   border-radius: 23px;
   background:
     radial-gradient(circle at 95% 5%, rgba(239, 189, 98, 0.21), transparent 12rem),
-    linear-gradient(135deg, rgba(255, 253, 248, 0.96), rgba(248, 223, 170, 0.14));
+    linear-gradient(135deg, rgba(var(--glass-rgb), 0.96), rgba(var(--gold-rgb), 0.14));
   box-shadow: var(--shadow-sm);
 }
 
@@ -39,11 +39,11 @@
 .ai-answer > p { color: var(--ink-soft); font-size: 0.8rem; line-height: 1.65; }
 .ai-answer-summary { color: var(--ink) !important; font-weight: 750; }
 .ai-answer-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0.55rem; margin: 0.9rem 0 0.7rem; }
-.ai-answer-grid > div { padding: 0.7rem 0.8rem; border: 1px solid var(--line); border-radius: 13px; background: rgba(255, 253, 248, 0.72); }
+.ai-answer-grid > div { padding: 0.7rem 0.8rem; border: 1px solid var(--line); border-radius: 13px; background: rgba(var(--glass-rgb), 0.72); }
 .ai-answer-grid span { display: block; margin-bottom: 0.25rem; color: #8a5a1c; font-size: 0.52rem; font-weight: 900; letter-spacing: 0.08em; text-transform: uppercase; }
 .ai-answer-grid strong, .ai-answer-grid p { margin: 0; font-size: 0.73rem; line-height: 1.5; }
 .ai-citations { display: flex; flex-wrap: wrap; align-items: center; gap: 0.35rem; color: #8a5a1c; font-size: 0.58rem; font-weight: 850; }
-.ai-citations span { padding: 0.22rem 0.45rem; border-radius: 999px; background: rgba(248, 223, 170, 0.5); }
+.ai-citations span { padding: 0.22rem 0.45rem; border-radius: 999px; background: rgba(var(--gold-rgb), 0.5); }
 .ai-disclosure { margin: 0.75rem 0 0; padding-top: 0.65rem; border-top: 1px solid var(--line); color: rgba(23, 51, 60, 0.55); font-size: 0.58rem; line-height: 1.45; }
 
 .ai-loading { display: flex; align-items: center; gap: 0.55rem; padding: 0.55rem 0; color: var(--ink-soft); font-size: 0.68rem; }
@@ -51,7 +51,7 @@
 .ai-inline-error .text-button { color: #7b3d31; }
 .ai-retry { margin-top: 0.65rem; min-height: 44px; padding: 0.45rem 0.75rem; font-size: 0.68rem; }
 
-.ai-fallback { padding: 0.8rem; border-radius: 14px; background: rgba(237, 226, 207, 0.5); }
+.ai-fallback { padding: 0.8rem; border-radius: 14px; background: rgba(var(--tint-rgb), 0.5); }
 .ai-fallback > p { margin: 0 0 0.6rem; color: var(--ink-soft); font-size: 0.72rem; }
 .ai-fallback-reflection { padding-top: 0.6rem; border-top: 1px solid var(--line); }
 .ai-fallback-reflection p { margin: 0.3rem 0; font-size: 0.75rem; line-height: 1.55; }
@@ -74,7 +74,7 @@
 .ai-story-wonder .button { min-height: 44px; padding: 0.5rem 0.85rem; font-size: 0.7rem; }
 .ai-story-wonder .ai-answer { width: 100%; text-align: left; }
 
-.ai-companion { margin-top: 1rem; border: 1px solid rgba(176, 121, 45, 0.28); border-radius: 16px; background: rgba(255, 253, 248, 0.7); }
+.ai-companion { margin-top: 1rem; border: 1px solid rgba(176, 121, 45, 0.28); border-radius: 16px; background: rgba(var(--glass-rgb), 0.7); }
 .ai-companion summary { display: flex; min-height: 44px; align-items: center; justify-content: space-between; gap: 0.6rem; padding: 0.75rem 0.85rem; cursor: pointer; }
 .ai-companion summary > span:first-child { display: inline-flex; align-items: center; gap: 0.4rem; font-size: 0.72rem; font-weight: 850; }
 .ai-badge { display: inline-flex; align-items: center; gap: 0.2rem; padding: 0.2rem 0.4rem; border-radius: 999px; color: #744a13; background: var(--gold-soft); font-size: 0.5rem; font-weight: 900; }

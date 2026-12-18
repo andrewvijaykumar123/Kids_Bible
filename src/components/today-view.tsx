@@ -7,6 +7,7 @@ import { useMemo, ViewTransition } from "react";
 import { useMotionSettings } from "@/components/motion";
 import { AnimatedTitle } from "@/components/titles";
 import { ContinueCard } from "@/components/continue-card";
+import { Achievements } from "@/components/achievements";
 import { ProgressRing } from "@/components/progress-ring";
 import { StoryArtwork } from "@/components/story-artwork";
 import { useProfile } from "@/components/profile-provider";
@@ -17,6 +18,7 @@ import { CORE_STORY_DAYS } from "@/content/stories/catalog";
 import { buildDailyPlan } from "@/lib/daily";
 import { HeroBook } from "@/components/hero-book";
 import { storyTransitionName } from "@/lib/motion";
+import { useT } from "@/lib/i18n";
 import { clamp } from "@/lib/utils";
 
 
@@ -34,18 +36,19 @@ function previewText(value: string): string {
 export function TodayView() {
   const { profile, ready } = useProfile();
   const { reduce } = useMotionSettings();
+  const t = useT();
   const plan = useMemo(
     () => (profile ? buildDailyPlan(profile.ageId, [], new Date()) : null),
     [profile],
   );
   const nowInfo = useMemo(() => {
     if (typeof window === "undefined") {
-      return { greeting: "Hello", dateLabel: "", dayPart: "morning" as const };
+      return { greetingKey: "greeting.morning" as const, dateLabel: "", dayPart: "morning" as const };
     }
     const now = new Date();
     const hour = now.getHours();
     return {
-      greeting: hour < 12 ? "Good morning" : hour < 18 ? "Good afternoon" : "Good evening",
+      greetingKey: hour < 12 ? ("greeting.morning" as const) : hour < 18 ? ("greeting.afternoon" as const) : ("greeting.evening" as const),
       dayPart: hour < 12 ? ("morning" as const) : hour < 18 ? ("afternoon" as const) : ("evening" as const),
       dateLabel: new Intl.DateTimeFormat("en", {
         weekday: "long",
@@ -63,7 +66,8 @@ export function TodayView() {
     );
   }
 
-  const { greeting, dateLabel, dayPart } = nowInfo;
+  const { greetingKey, dateLabel, dayPart } = nowInfo;
+  const greeting = t(greetingKey);
   const age = getAgeBand(profile.ageId);
   const progress = clamp(
     Math.round((profile.completedStories.length / CORE_STORY_DAYS) * 100),
@@ -100,6 +104,8 @@ export function TodayView() {
       </motion.section>
 
       <ContinueCard />
+
+      <Achievements />
 
       {profile.completedStories.length >= CORE_STORY_DAYS && (
         <motion.div className="celebration-strip" {...enter(0.08)}>
@@ -146,6 +152,9 @@ export function TodayView() {
             <p>{verse.meaning[age.readingTier]}</p>
             <Link className="text-link text-link-light" href="/scripture">
               Sit with this verse <ArrowRight size={15} />
+            </Link>
+            <Link className="text-link text-link-light" href="/memory">
+              Learn it by heart <ArrowRight size={15} />
             </Link>
           </motion.article>
 

@@ -47,7 +47,7 @@
   padding: 0.65rem;
   border: 1px solid var(--line);
   border-radius: 18px;
-  background: rgba(255, 253, 248, 0.62);
+  background: rgba(var(--glass-rgb), 0.62);
 }
 
 .scripture-controls {
@@ -135,15 +135,15 @@
   border: 1px solid var(--line);
   border-radius: 999px;
   color: var(--ink-soft);
-  background: rgba(255, 253, 248, 0.62);
+  background: rgba(var(--glass-rgb), 0.62);
   font-size: 0.69rem;
   font-weight: 750;
   white-space: nowrap;
   cursor: pointer;
 }
 
-.filter-chip:hover { background: rgba(237, 226, 207, 0.7); }
-.filter-chip.is-active { color: var(--white); border-color: var(--ink); background: var(--ink); }
+.filter-chip:hover { background: rgba(var(--tint-rgb), 0.7); }
+.filter-chip.is-active { color: #fffdf7; border-color: var(--ink); background: var(--ink-fill); }
 
 .save-filter {
   display: inline-flex;
@@ -200,7 +200,7 @@
   border-radius: 22px;
   background:
     radial-gradient(circle at 8% 30%, rgba(239, 189, 98, 0.17), transparent 18rem),
-    rgba(255, 253, 248, 0.72);
+    rgba(var(--glass-rgb), 0.72);
   box-shadow: var(--shadow-sm);
   transition: transform var(--motion-medium) var(--motion-ease),
     box-shadow var(--motion-medium) var(--motion-ease);
@@ -235,8 +235,8 @@
   margin-right: 0.4rem;
   place-items: center;
   border-radius: 50%;
-  color: var(--white);
-  background: var(--ink);
+  color: #fffdf7;
+  background: var(--ink-fill);
   font-size: 1.2rem;
 }
 
@@ -256,7 +256,7 @@
   border: 1px dashed rgba(23, 51, 60, 0.22);
   border-radius: 24px;
   text-align: center;
-  background: rgba(255, 253, 248, 0.4);
+  background: rgba(var(--glass-rgb), 0.4);
 }
 
 .empty-state svg { margin-bottom: 0.8rem; color: var(--ink-soft); }

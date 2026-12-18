@@ -75,7 +75,7 @@
 
 .quiz-option:hover { background: var(--cream); }
 .quiz-option > span { display: grid; width: 25px; height: 25px; place-items: center; border-radius: 50%; color: var(--ink-soft); background: var(--cream); font-size: 0.6rem; font-weight: 900; flex-shrink: 0; }
-.quiz-option.is-selected { border-color: rgba(23, 51, 60, 0.42); background: rgba(237, 226, 207, 0.38); }
+.quiz-option.is-selected { border-color: rgba(23, 51, 60, 0.42); background: rgba(var(--tint-rgb), 0.38); }
 .quiz-option.is-correct { border-color: #6d9571; background: #e3eee0; }
 .quiz-option.is-correct > span { color: var(--white); background: #6d9571; }
 
@@ -111,7 +111,7 @@
   padding: 1.1rem 1.4rem;
   border-left: 3px solid var(--gold);
   color: var(--ink);
-  background: rgba(237, 226, 207, 0.42);
+  background: rgba(var(--tint-rgb), 0.42);
   font-family: var(--font-display);
   font-size: 1rem;
   font-style: italic;

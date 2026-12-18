@@ -1,0 +1,75 @@
+/* Age worlds: same brand, different personality. Set as data-world on <html>. */
+:root[data-world="3-5"] {
+  --radius-sm: 20px;
+  --radius: 30px;
+  --radius-lg: 44px;
+  --world-accent: var(--coral);
+}
+
+:root[data-world="6-8"] {
+  --radius-sm: 18px;
+  --radius: 26px;
+  --radius-lg: 38px;
+  --world-accent: var(--gold);
+}
+
+:root[data-world="9-12"] { --world-accent: var(--sky); }
+
+:root[data-world="13-15"] {
+  --radius-sm: 12px;
+  --radius: 18px;
+  --radius-lg: 28px;
+  --world-accent: var(--violet);
+}
+
+:root[data-world="16-18"] {
+  --radius-sm: 10px;
+  --radius: 14px;
+  --radius-lg: 22px;
+  --world-accent: var(--sage);
+}
+
+/* Little explorers get bouncier controls; older teens a quieter press. */
+:root[data-world="3-5"] .button:active,
+:root[data-world="6-8"] .button:active { transform: scale(0.94); }
+:root[data-world="16-18"] .mascot { display: none; }
+
+.app-header .age-chip,
+.rail-link.is-active svg,
+.bottom-link.is-active svg { color: var(--world-accent, currentColor); }
+
+/* Easy reading: generous spacing for dyslexia and low vision, with no special font required. */
+:root[data-reading="easy"] body {
+  font-family: "Atkinson Hyperlegible", Verdana, "Segoe UI", sans-serif;
+  letter-spacing: 0.04em;
+  word-spacing: 0.16em;
+  line-height: 1.85;
+}
+
+:root[data-reading="easy"] p,
+:root[data-reading="easy"] li,
+:root[data-reading="easy"] .reader-text,
+:root[data-reading="easy"] .memory-verse,
+:root[data-reading="easy"] .bedtime-body {
+  max-width: 68ch;
+  line-height: 1.9;
+}
+
+:root[data-reading="easy"] h1,
+:root[data-reading="easy"] h2 { letter-spacing: 0; font-weight: 700; }
+
+/* High contrast: solid surfaces, strong borders, no texture. */
+:root[data-contrast="high"] {
+  --line: currentColor;
+  --ink-soft: var(--ink);
+}
+
+:root[data-contrast="high"] body::after { display: none; }
+
+:root[data-contrast="high"] :is(.button, .settings-card, .memory-card, .ach, .quiz-option, .ach-badge) {
+  border: 2px solid var(--ink);
+}
+
+:root[data-contrast="high"] :focus-visible { outline: 4px solid var(--ink); outline-offset: 3px; }
+
+:root[data-contrast="high"] :is(.story-artwork, .scene) { filter: none; }

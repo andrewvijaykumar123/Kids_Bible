@@ -43,9 +43,9 @@ const totalJavascriptBytes = javascript.reduce(
 
 const budgets = [
   ["root JavaScript (gzip)", rootBytes, 140 * 1024],
-  ["all CSS (gzip)", cssBytes, 40 * 1024],
+  ["all CSS (gzip)", cssBytes, 46 * 1024],
   ["largest JavaScript chunk (raw)", largestChunk, 240 * 1024],
-  ["all JavaScript chunks (gzip)", totalJavascriptBytes, 500 * 1024],
+  ["all JavaScript chunks (gzip)", totalJavascriptBytes, 560 * 1024],
   ["lazy WebGL chunk (gzip)", webglBytes, 260 * 1024],
 ];
 

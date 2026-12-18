@@ -114,6 +114,10 @@ The first release is English-only. Launching additional languages requires nativ
 
 Denominational differences should be acknowledged rather than hidden. Where families may differ, content should invite conversation with a parent or church leader.
 
+## Analytics policy
+
+Analytics are off by default and inert unless `NEXT_PUBLIC_ANALYTICS_URL` (HTTPS) is set **and** a grownup opts in under Grownup space. `src/lib/analytics.ts` enforces an allow-list of four event names and sends only `{ v, event, ageBand, day }` via `sendBeacon`: no identifiers, no IP-derived data, no content, no cookies. Do Not Track is honoured. Any collector must discard IP addresses and keep only daily aggregates. Adding events, fields or a vendor requires updating `/privacy` and a safeguarding/legal review (COPPA, GDPR-K, DPDP Act) first. Open-ended child chat and behavioural advertising remain out of scope.
+
 ## Required launch sign-off
 
 - [ ] Named theological editor and statement of faith

@@ -1,4 +1,4 @@
-﻿/* Living Storybook: motion tokens, themes, living buttons, animated titles. */
+/* Living Storybook: motion tokens, themes, living buttons, animated titles. */
 :root {
   --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
@@ -71,7 +71,7 @@ html[data-tradition="anglican"] { --gold: #c9b05a; --gold-soft: #ebdca6; --sage:
 .seed-button { position: absolute; z-index: 2; right: 0; bottom: 0; width: 56px; height: 56px; border-radius: 50%; border: 0; cursor: pointer; display: grid; place-items: center; color: var(--ink-deep); background: radial-gradient(circle at 30% 25%, var(--gold-soft), var(--gold)); box-shadow: var(--depth-3), 0 0 0 4px var(--theme-glow); touch-action: none; user-select: none; transition: transform 0.3s var(--ease-spring); }
 .seed-button[aria-expanded="true"] { transform: rotate(135deg) scale(1.05); }
 .seed-petal { position: absolute; z-index: 1; right: 2px; bottom: 2px; width: 52px; height: 52px; border-radius: 50%; display: grid; place-items: center; background: var(--paper); color: var(--ink); box-shadow: var(--depth-2); border: 1px solid var(--line); text-decoration: none; }
-.seed-petal.is-hot, .seed-petal:focus-visible { background: var(--ink); color: var(--cream); outline: 3px solid var(--gold); outline-offset: 2px; }
+.seed-petal.is-hot, .seed-petal:focus-visible { background: var(--ink-fill); color: #f7f1e5; outline: 3px solid var(--gold); outline-offset: 2px; }
 .seed-petal small { position: absolute; top: calc(100% + 3px); font-size: 0.66rem; font-weight: 800; color: var(--ink); background: var(--paper); border-radius: 999px; padding: 1px 7px; white-space: nowrap; box-shadow: var(--depth-1); }
 .seed-scrim { position: fixed; inset: 0; z-index: 0; background: rgba(16, 38, 46, 0.35); backdrop-filter: blur(3px); }
 
@@ -95,9 +95,9 @@ html[data-tradition="anglican"] { --gold: #c9b05a; --gold-soft: #ebdca6; --sage:
 .scrubber { position: fixed; right: 0; top: 24vh; height: 50vh; width: 26px; z-index: 30; touch-action: none; cursor: ns-resize; }
 .scrubber::before { content: ""; position: absolute; right: 7px; top: 0; bottom: 0; width: 4px; border-radius: 4px; background: var(--line); }
 .scrubber-thumb { position: absolute; right: 3px; width: 12px; height: 28px; margin-top: -14px; border-radius: 8px; background: var(--gold); box-shadow: var(--depth-2); }
-.scrubber-bubble { position: absolute; right: 34px; margin-top: -18px; padding: 6px 12px; border-radius: 999px; background: var(--ink); color: var(--cream); font-weight: 800; white-space: nowrap; box-shadow: var(--depth-2); }
+.scrubber-bubble { position: absolute; right: 34px; margin-top: -18px; padding: 6px 12px; border-radius: 999px; background: var(--ink-fill); color: #f7f1e5; font-weight: 800; white-space: nowrap; box-shadow: var(--depth-2); }
 
-.offline-banner { position: fixed; left: 50%; top: 10px; transform: translateX(-50%); z-index: 95; background: var(--ink); color: var(--cream); padding: 8px 16px; border-radius: 999px; font-weight: 700; box-shadow: var(--depth-2); }
+.offline-banner { position: fixed; left: 50%; top: 10px; transform: translateX(-50%); z-index: 95; background: var(--ink-fill); color: #f7f1e5; padding: 8px 16px; border-radius: 999px; font-weight: 700; box-shadow: var(--depth-2); }
 
 /* Reduced and disabled motion. */
 html[data-motion="reduced"] *, html[data-motion="off"] *, html[data-motion="reduced"] *::before, html[data-motion="off"] *::before, html[data-motion="reduced"] *::after, html[data-motion="off"] *::after { animation: none !important; transition-duration: 0.01ms !important; }

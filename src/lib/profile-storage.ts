@@ -1,10 +1,14 @@
 import { AGE_IDS, isAgeId } from "@/content/ages";
 import { getBibleBook } from "@/content/bible/books";
 import { isTraditionId, isTranslationId, type TraditionId } from "@/content/bible/translations";
-import type { AgeId, BibleReading, MotionPreference, Profile, StoryReading } from "@/content/types";
+import type { AgeId, BibleReading, MemoryCard, MotionPreference, Profile, Streak, StoryReading, ThemePreference } from "@/content/types";
+import { AVATARS, isAvatar } from "@/content/avatars";
+import { EMPTY_STREAK } from "@/lib/gamify";
+import { QUIZ_KEY } from "@/lib/quiz";
 
 export const PROFILE_KEY = "kids-bible:profile:v1";
 export const STORAGE_EVENT = "kids-bible:profile-changed";
+export const FAMILY_KEY = "kids-bible:family:v1";
 
 export function makeProfile(
   ageId: AgeId,
@@ -27,7 +31,47 @@ export function makeProfile(
     lastBibleReading: null,
     bibleBookmarks: [],
     lastStory: null,
+    theme: "system",
+    avatar: AVATARS[0],
+    reading: "standard",
+    contrast: "standard",
+    locale: "en",
+    streak: { ...EMPTY_STREAK },
+    badges: [],
+    memory: {},
   };
+}
+
+function themePreference(value: unknown): ThemePreference {
+  return value === "day" || value === "night" || value === "bedtime" ? value : "system";
+}
+
+const DAY_KEY = /^\d{4}-\d{2}-\d{2}$/u;
+
+function streakValue(value: unknown): Streak {
+  if (!value || typeof value !== "object") return { ...EMPTY_STREAK };
+  const c = value as Partial<Streak>;
+  const num = (n: unknown, max: number) =>
+    typeof n === "number" && Number.isFinite(n) ? Math.max(0, Math.min(max, Math.round(n))) : 0;
+  return {
+    current: num(c.current, 100000),
+    best: num(c.best, 100000),
+    lastDay: typeof c.lastDay === "string" && DAY_KEY.test(c.lastDay) ? c.lastDay : null,
+    grace: typeof c.grace === "number" ? num(c.grace, 2) : 1,
+  };
+}
+
+function memoryValue(value: unknown): Record<string, MemoryCard> {
+  if (!value || typeof value !== "object" || Array.isArray(value)) return {};
+  const out: Record<string, MemoryCard> = {};
+  for (const [id, raw] of Object.entries(value as Record<string, unknown>).slice(0, 200)) {
+    if (!/^[a-z0-9-]{1,60}$/u.test(id) || !raw || typeof raw !== "object") continue;
+    const card = raw as Partial<MemoryCard>;
+    if (typeof card.due !== "string" || !DAY_KEY.test(card.due)) continue;
+    const box = typeof card.box === "number" ? Math.max(0, Math.min(4, Math.round(card.box))) : 0;
+    out[id] = { box, due: card.due };
+  }
+  return out;
 }
 
 function stringArray(value: unknown): string[] {
@@ -112,6 +156,14 @@ export function parseProfile(value: unknown): Profile | null {
     lastBibleReading: bibleReading(candidate.lastBibleReading),
     bibleBookmarks: bibleBookmarks(candidate.bibleBookmarks),
     lastStory: storyReading(candidate.lastStory),
+    theme: themePreference(candidate.theme),
+    avatar: isAvatar(candidate.avatar) ? candidate.avatar : AVATARS[0],
+    reading: candidate.reading === "easy" ? "easy" : "standard",
+    contrast: candidate.contrast === "high" ? "high" : "standard",
+    locale: candidate.locale === "es" ? "es" : "en",
+    streak: streakValue(candidate.streak),
+    badges: stringArray(candidate.badges).slice(0, 100),
+    memory: memoryValue(candidate.memory),
   };
 }
 
@@ -134,6 +186,8 @@ export function writeProfile(profile: Profile): void {
 export function clearProfile(): void {
   if (typeof window === "undefined") return;
   window.localStorage.removeItem(PROFILE_KEY);
+  window.localStorage.removeItem(QUIZ_KEY);
+  window.localStorage.removeItem(FAMILY_KEY);
   window.dispatchEvent(new Event(STORAGE_EVENT));
 }
 

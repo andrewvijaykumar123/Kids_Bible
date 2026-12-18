@@ -19,6 +19,8 @@ This repository contains a deployable MVP.
 - Complete 66-book Bible reader: 1,189 chapters, using the public-domain World English Bible for ages 13–18 and a simpler public-domain (US) Bible in Basic English reading for ages 3–12, with chapter navigation, read-aloud, bookmarks, plain-language glossary, book context, and a caregiver co-reading mode
 - Cloudflare Workers AI study helpers for Bible passages, contextual word meanings, story wonder questions, and an age-appropriate guided follow-up
 - Token-aware AI architecture with KV response caching, per-device/IP and global daily quota controls, reviewable citations, deterministic crisis bypass, and curated fallbacks
+- Day, night, and bedtime themes (follows the device by default), age "worlds" that change shape and personality per age path, easy-reading and high-contrast modes, an English/Spanish interface, several readers on one device (`/who`), forgiving daily streaks, a growth garden, badges, a spaced-repetition memory-verse trainer (`/memory`), a gentle solo Bible quiz (`/quiz`), Verse Scramble (`/scramble`), tap-to-discover Bible context in story scenes, a bedtime wind-down with a sleep timer (`/bedtime`), a printable family devotion (`/devotion`), and a plain-language progress summary in the Grownup space
+- Optional, off-by-default anonymous usage counts (grownup opt-in, allow-listed events only; see `docs/CONTENT_AND_SAFETY.md`) and a Capacitor shell for iOS/Android (`docs/NATIVE.md`)
 - Read-aloud narration, story progress, bookmarks, reflection, prayer, a knowledge check, and completion tracking
 - Ten age-shaped real-life topics: fear, sadness, friendship, bullying, loneliness, anger, honesty, forgiveness, purpose, and doubt (pending named theological/safeguarding sign-off before public launch)
 - A constrained companion interface with clear crisis/safeguarding escalation language
@@ -114,7 +116,7 @@ The production project is connected to this GitHub repository. Pushes to `main` 
 - Cloudflare Workers AI documents zero data retention for standard inference and does not use inputs to train models. AI Gateway raw logging is not enabled.
 - `/api/` and `/parent` are excluded from service-worker caching. Opened `/bible/` chapter files are cached on the device.
 - Bible text is fetched as static public-domain chapter data; read books are cached on the device for offline use.
-- Public identity, advertising, behavioural analytics, and open-ended child chat are intentionally absent.
+- Public identity, advertising, behavioural analytics, and open-ended child chat are intentionally absent. The only measurement is optional, grownup-enabled, anonymous activity counts (event name, age band, date) and only where a collector is configured.
 - AI helpers fail closed to pre-written guided content when quota, safety, network, or output validation fails.
 
 This architecture reduces risk; it does **not** replace legal review. COPPA, GDPR-K, local safeguarding law, verifiable parental consent, and app-store requirements must be assessed before a public launch with accounts, analytics, or a licensed child-level Bible translation.

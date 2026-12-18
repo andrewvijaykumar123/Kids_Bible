@@ -22,6 +22,10 @@
   --font-body: var(--font-nunito), "Nunito Sans", "Segoe UI", sans-serif;
   --font-display: var(--font-fraunces), "Fraunces", Georgia, serif;
   --page-width: 1220px;
+  --glass-rgb: 255, 253, 248;
+  --tint-rgb: 237, 226, 207;
+  --gold-rgb: 248, 223, 170;
+  --ink-fill: var(--ink);
   --motion-fast: 160ms;
   --motion-medium: 320ms;
   --motion-scene: 700ms;
@@ -106,8 +110,8 @@ img, svg { display: block; }
   z-index: 10000;
   padding: 0.75rem 1rem;
   border-radius: 0 0 12px 12px;
-  color: var(--white);
-  background: var(--ink);
+  color: #fffdf7;
+  background: var(--ink-fill);
 }
 
 .skip-link:focus { top: 0; }
@@ -146,8 +150,8 @@ img, svg { display: block; }
 .button:hover:not(:disabled) { transform: translateY(-2px); }
 
 .button-primary {
-  color: var(--white);
-  background: var(--ink);
+  color: #fffdf7;
+  background: var(--ink-fill);
   box-shadow: 0 8px 20px rgba(18, 42, 48, 0.19);
 }
 
@@ -159,7 +163,7 @@ img, svg { display: block; }
 .button-soft {
   color: var(--ink);
   border-color: var(--line);
-  background: rgba(255, 253, 248, 0.74);
+  background: rgba(var(--glass-rgb), 0.74);
 }
 
 .button-soft:hover:not(:disabled) { background: var(--white); }
@@ -218,7 +222,7 @@ img, svg { display: block; }
   border: 1px solid var(--line);
   border-radius: 50%;
   color: var(--ink);
-  background: rgba(255, 253, 248, 0.7);
+  background: rgba(var(--glass-rgb), 0.7);
   cursor: pointer;
 }
 

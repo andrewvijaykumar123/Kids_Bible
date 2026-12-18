@@ -115,7 +115,7 @@
   border-radius: 30px;
   background:
     radial-gradient(circle at 90% 0%, rgba(239, 189, 98, 0.2), transparent 20rem),
-    linear-gradient(135deg, rgba(255, 253, 248, 0.96), rgba(237, 226, 207, 0.58));
+    linear-gradient(135deg, rgba(var(--glass-rgb), 0.96), rgba(var(--tint-rgb), 0.58));
   box-shadow: var(--shadow-sm);
 }
 

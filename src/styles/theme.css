@@ -1,0 +1,91 @@
+/* Themes: day is the default token set in base.css. Night and bedtime remap the semantic tokens. */
+:root[data-theme="night"] {
+  color-scheme: dark;
+  --ink: #efe7d6;
+  --ink-deep: #fff7e6;
+  --ink-soft: #bdc9c6;
+  --cream: #0f1f27;
+  --cream-deep: #15303a;
+  --paper: #162b34;
+  --white: #1a333e;
+  --gold-soft: #5a4a24;
+  --line: rgba(239, 231, 214, 0.16);
+  --glass-rgb: 22, 43, 52;
+  --tint-rgb: 21, 48, 58;
+  --gold-rgb: 90, 74, 36;
+  --ink-fill: #2b5967;
+  --shadow-sm: 0 6px 18px rgba(0, 0, 0, 0.35);
+  --shadow: 0 20px 55px rgba(0, 0, 0, 0.45);
+  --shadow-lg: 0 35px 90px rgba(0, 0, 0, 0.55);
+}
+
+:root[data-theme="bedtime"] {
+  color-scheme: dark;
+  --ink: #f3dfc2;
+  --ink-deep: #fff0d6;
+  --ink-soft: #cdb698;
+  --cream: #17110d;
+  --cream-deep: #211812;
+  --paper: #221913;
+  --white: #2a1f17;
+  --gold: #d9a85a;
+  --gold-soft: #4d3a1e;
+  --coral: #d08468;
+  --sage: #7d927f;
+  --sky: #7d9aa3;
+  --violet: #968aa9;
+  --line: rgba(243, 223, 194, 0.15);
+  --glass-rgb: 34, 25, 19;
+  --tint-rgb: 33, 24, 18;
+  --gold-rgb: 77, 58, 30;
+  --ink-fill: #5b3f2a;
+  --shadow-sm: 0 6px 18px rgba(0, 0, 0, 0.4);
+  --shadow: 0 20px 55px rgba(0, 0, 0, 0.5);
+  --shadow-lg: 0 35px 90px rgba(0, 0, 0, 0.6);
+  --motion-fast: 240ms;
+  --motion-medium: 480ms;
+  --motion-scene: 1100ms;
+}
+
+:root[data-theme="night"] body,
+:root[data-theme="bedtime"] body {
+  background: var(--cream);
+}
+
+:root[data-theme="night"] ::selection,
+:root[data-theme="bedtime"] ::selection {
+  color: var(--ink-deep);
+  background: var(--gold-soft);
+}
+
+/* Warm, dimmed artwork at night so bright scenes do not glare. */
+:root[data-theme="night"] .story-artwork,
+:root[data-theme="night"] .scene {
+  filter: brightness(0.9) saturate(0.95);
+}
+
+:root[data-theme="bedtime"] .story-artwork,
+:root[data-theme="bedtime"] .scene {
+  filter: brightness(0.74) saturate(0.78) sepia(0.2);
+}
+
+/* Cards that are dark in the day theme stay dark with light text. */
+:root[data-theme="night"] .bible-content-note > span,
+:root[data-theme="bedtime"] .bible-content-note > span {
+  color: var(--gold);
+}
+:root[data-theme="night"] .rail-note-icon,
+:root[data-theme="bedtime"] .rail-note-icon {
+  color: #17333c;
+}
+:root[data-theme="night"] .promise-card,
+:root[data-theme="bedtime"] .promise-card {
+  background: linear-gradient(160deg, #0c1a21, #162b34);
+  color: #fff7e6;
+}
+
+/* Bedtime slows ambient and hover motion. */
+:root[data-theme="bedtime"] .mascot,
+:root[data-theme="bedtime"] .loading-orbit {
+  animation-duration: 8s;
+}

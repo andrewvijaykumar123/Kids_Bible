@@ -10,6 +10,9 @@ import {
 } from "react";
 import type { TraditionId, TranslationId } from "@/content/bible/translations";
 import type { AgeId, Profile } from "@/content/types";
+import { applyActivity, dayKey } from "@/lib/gamify";
+import { track } from "@/lib/analytics";
+import { reviewCard } from "@/lib/memory";
 import {
   STORAGE_EVENT,
   clearProfile,
@@ -18,6 +21,8 @@ import {
   readProfile,
   writeProfile,
 } from "@/lib/profile-storage";
+
+const active = (profile: Profile): Profile => applyActivity(profile, dayKey(new Date()));
 
 interface ProfileContextValue {
   profile: Profile | null;
@@ -36,6 +41,9 @@ interface ProfileContextValue {
   setLastBibleReading: (bookSlug: string, chapter: number) => void;
   toggleBibleBookmark: (reference: string) => void;
   setLastStory: (slug: string, page: number) => void;
+  setTheme: (theme: Profile["theme"]) => void;
+  update: (patch: Partial<Pick<Profile, "avatar" | "reading" | "contrast" | "locale" | "nickname">>) => void;
+  reviewVerse: (id: string, correct: boolean) => void;
   reset: () => void;
 }
 
@@ -96,11 +104,12 @@ export function ProfileProvider({ children }: { children: ReactNode }) {
       completeStory: (slug) =>
         commit((current) => {
           if (current.completedStories.includes(slug)) return current;
-          return {
+          track("story_completed", current.ageId);
+          return active({
             ...current,
             completedStories: [...current.completedStories, slug].slice(-400),
             moments: current.moments + 1,
-          };
+          });
         }),
       toggleSavedStory: (slug) =>
         commit((current) => ({
@@ -112,13 +121,13 @@ export function ProfileProvider({ children }: { children: ReactNode }) {
       completeScenario: (id) =>
         commit((current) => {
           if (current.completedScenarios.includes(id)) return current;
-          return {
+          return active({
             ...current,
             completedScenarios: [...current.completedScenarios, id],
             moments: current.moments + 1,
-          };
+          });
         }),
-      addMoment: () => commit((current) => ({ ...current, moments: current.moments + 1 })),
+      addMoment: () => commit((current) => active({ ...current, moments: current.moments + 1 })),
       setAge: (ageId) => commit((current) => ({ ...current, ageId })),
       setTradition: (tradition) => commit((current) => ({ ...current, tradition, bible: null })),
       setBible: (bible) => commit((current) => ({ ...current, bible })),
@@ -132,12 +141,14 @@ export function ProfileProvider({ children }: { children: ReactNode }) {
           lastBibleReading: { bookSlug, chapter, at: new Date().toISOString() },
         })),
       toggleBibleBookmark: (reference) =>
-        commit((current) => ({
-          ...current,
-          bibleBookmarks: current.bibleBookmarks.includes(reference)
-            ? current.bibleBookmarks.filter((item) => item !== reference)
-            : [...current.bibleBookmarks, reference].slice(-200),
-        })),
+        commit((current) =>
+          active({
+            ...current,
+            bibleBookmarks: current.bibleBookmarks.includes(reference)
+              ? current.bibleBookmarks.filter((item) => item !== reference)
+              : [...current.bibleBookmarks, reference].slice(-200),
+          }),
+        ),
       setLastStory: (slug, page) =>
         commit((current) => ({
           ...current,
@@ -147,6 +158,16 @@ export function ProfileProvider({ children }: { children: ReactNode }) {
             at: new Date().toISOString(),
           },
         })),
+      setTheme: (theme) => commit((current) => ({ ...current, theme })),
+      update: (patch) => commit((current) => ({ ...current, ...patch })),
+      reviewVerse: (id, correct) =>
+        commit((current) => {
+          const today = dayKey(new Date());
+          return active({
+            ...current,
+            memory: { ...current.memory, [id]: reviewCard(current.memory[id], correct, today) },
+          });
+        }),
       reset: () => {
         clearProfile();
       },

@@ -23,6 +23,14 @@ export default function PrivacyPage() {
             ads, trackers or public profiles.
           </p>
 
+          <h2>Optional anonymous usage counts</h2>
+          <p>
+            Off unless a grownup turns it on in the grownup space, and only on versions where a counting service is
+            set up. It sends only the name of an activity (for example &ldquo;story finished&rdquo;), the age band and
+            the date. It never sends a name, device, IP address, cookies, text a child typed, or which story was read.
+            Browsers with Do Not Track on are never counted. Turning it off stops it immediately.
+          </p>
+
           <h2>Optional grownup account</h2>
           <p>
             Only a parent or guardian can create one, using an email address and a link we send. If they choose to save

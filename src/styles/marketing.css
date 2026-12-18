@@ -137,7 +137,7 @@
   height: 450px;
   margin: 12px 0 0 20px;
   overflow: hidden;
-  border: 9px solid rgba(255, 253, 248, 0.72);
+  border: 9px solid rgba(var(--glass-rgb), 0.72);
   border-radius: 46% 46% 34% 34% / 38% 38% 24% 24%;
   box-shadow: var(--shadow-lg);
   transform: rotate(1.5deg);
@@ -167,7 +167,7 @@
   padding: 0.95rem 1rem;
   border: 1px solid rgba(255, 255, 255, 0.65);
   border-radius: 22px;
-  background: rgba(255, 253, 248, 0.91);
+  background: rgba(var(--glass-rgb), 0.91);
   box-shadow: 0 22px 55px rgba(23, 51, 60, 0.2);
   backdrop-filter: blur(18px);
   animation: float 7s ease-in-out infinite;
@@ -240,8 +240,8 @@
   height: 26px;
   place-items: center;
   border-radius: 50%;
-  color: var(--white);
-  background: var(--ink);
+  color: #fffdf7;
+  background: var(--ink-fill);
 }
 
 .hero-sticker {

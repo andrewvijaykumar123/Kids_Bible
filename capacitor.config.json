@@ -1,0 +1,12 @@
+{
+  "appId": "in.co.cornerstonetech.kidsbible",
+  "appName": "Kids Bible",
+  "webDir": "public",
+  "server": {
+    "url": "https://kids-bible-eight.vercel.app",
+    "cleartext": false,
+    "allowNavigation": ["kids-bible-eight.vercel.app"]
+  },
+  "ios": { "contentInset": "always", "limitsNavigationsToAppBoundDomains": true },
+  "android": { "allowMixedContent": false }
+}

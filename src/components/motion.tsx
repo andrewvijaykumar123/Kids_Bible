@@ -60,6 +60,36 @@ export function MotionRoot({ children }: { children: ReactNode }) {
     };
   }, [preference]);
 
+  const themePref = profile?.theme ?? "system";
+  useEffect(() => {
+    const root = document.documentElement;
+    const media = window.matchMedia("(prefers-color-scheme: dark)");
+    const apply = () => {
+      root.dataset.theme = themePref === "system" ? (media.matches ? "night" : "day") : themePref;
+    };
+    apply();
+    if (themePref !== "system") return () => { delete root.dataset.theme; };
+    media.addEventListener("change", apply);
+    return () => {
+      media.removeEventListener("change", apply);
+      delete root.dataset.theme;
+    };
+  }, [themePref]);
+
+  const { reading, contrast, locale, ageId } = profile ?? {};
+  useEffect(() => {
+    const root = document.documentElement;
+    const data: Record<string, string | undefined> = { reading, contrast, world: ageId };
+    for (const [key, value] of Object.entries(data)) {
+      if (value) root.dataset[key] = value;
+    }
+    root.lang = locale ?? "en";
+    return () => {
+      for (const key of Object.keys(data)) delete root.dataset[key];
+      root.lang = "en";
+    };
+  }, [reading, contrast, locale, ageId]);
+
   useEffect(() => {
     document.documentElement.dataset.tier = tier;
     return () => {

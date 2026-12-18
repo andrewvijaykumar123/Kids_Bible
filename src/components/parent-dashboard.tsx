@@ -7,6 +7,8 @@ import { useProfile } from "@/components/profile-provider";
 import { ConversationGuides, DataCard } from "@/components/parent-guides";
 import { ExperienceSettings, SafetyExplainer } from "@/components/parent-settings";
 import { ParentAccount } from "@/components/parent-account";
+import { AnalyticsConsent } from "@/components/analytics-consent";
+import { ParentInsights } from "@/components/parent-insights";
 import { STORIES } from "@/content/stories";
 
 export function ParentDashboard() {
@@ -51,7 +53,9 @@ export function ParentDashboard() {
 
       <div className="parent-grid">
         <ExperienceSettings />
+        <ParentInsights />
         <ParentAccount />
+        <AnalyticsConsent />
         <SafetyExplainer />
       </div>
 

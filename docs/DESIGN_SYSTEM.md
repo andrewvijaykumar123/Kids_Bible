@@ -65,6 +65,23 @@ Validate 320, 390, 768, 1024, 1440, 1920, and 2560px; mobile landscape; 200% zoo
 - Never require a swipe; buttons and keyboard navigation are always present.
 - Do not add flashing, repeated confetti, autoplaying sound, or motion that blocks reading.
 
+## Themes
+
+`profile.theme` (`system | day | night | bedtime`) sets `data-theme` on `<html>` from `MotionRoot`. Day tokens live in `base.css`; `src/styles/theme.css` remaps them for night and bedtime (warm, dimmed, slower motion). Never hard-code a light surface: use `--glass-rgb`, `--tint-rgb`, `--gold-rgb` (translucent surfaces) and `--ink-fill` (dark filled controls) so every theme stays legible.
+
+## Worlds, readers and preferences
+
+- `data-world` (the reader's age path) changes corner radii, accent and press feel in `src/styles/worlds.css`. 3 to 5 is rounder and bouncier; 16 to 18 is quieter and hides the mascot.
+- `data-reading="easy"` adds letter, word and line spacing; `data-contrast="high"` removes texture and uses solid borders. Both are set from the profile in `MotionRoot`.
+- Interface strings live in `src/lib/i18n.ts` (English with a Spanish catalog). Add keys to `EN` first; a test fails if an offered locale is missing a key. Story, Bible and companion text are not translated yet.
+- Several readers share a device through `src/lib/family.ts`: the active reader stays in normal profile storage, and the rest are parked and swapped in, so every screen works unchanged.
+
+## Progress and memory verses
+
+- `src/lib/gamify.ts`: forgiving streaks (one grace day, re-earned weekly) and badges. Activity is recorded when a story, topic, or verse is completed. Nothing ranks or shames.
+- `src/lib/memory.ts`: Leitner-box spaced repetition. Higher boxes hide more words; the `/memory` route hosts the trainer.
+- All of it is local-first profile data, parsed defensively in `parseProfile`, so profiles saved earlier upgrade automatically.
+
 ## Adding a new animated surface
 
 1. Start with CSS tokens for hover, press, and simple entrances.

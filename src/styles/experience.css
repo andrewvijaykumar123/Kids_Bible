@@ -161,7 +161,7 @@ body {
 }
 
 .bottom-link .nav-active-surface {
-  background: rgba(237, 226, 207, 0.55);
+  background: rgba(var(--tint-rgb), 0.55);
 }
 
 .rail-link.is-active,
@@ -249,7 +249,7 @@ body {
 }
 
 .hero-art {
-  border-color: rgba(255, 253, 248, 0.86);
+  border-color: rgba(var(--glass-rgb), 0.86);
   box-shadow:
     0 35px 90px rgba(15, 37, 41, 0.22),
     0 0 0 1px rgba(255, 255, 255, 0.3) inset;
@@ -361,7 +361,7 @@ body {
 
 .filter-chip:not(.is-active) {
   border-color: rgba(23, 51, 60, 0.08);
-  background: rgba(255, 253, 248, 0.52);
+  background: rgba(var(--glass-rgb), 0.52);
 }
 
 .filter-chip { scroll-snap-align: start; }
@@ -386,7 +386,7 @@ body {
 .reader-card {
   border-color: rgba(176, 121, 45, 0.16);
   background:
-    linear-gradient(90deg, rgba(237, 226, 207, 0.22), transparent 3%),
+    linear-gradient(90deg, rgba(var(--tint-rgb), 0.22), transparent 3%),
     var(--paper);
 }
 
@@ -431,7 +431,7 @@ body {
 }
 
 .reader-actions {
-  background: linear-gradient(180deg, transparent, rgba(237, 226, 207, 0.08));
+  background: linear-gradient(180deg, transparent, rgba(var(--tint-rgb), 0.08));
 }
 
 .reader-scripture,
@@ -587,7 +587,7 @@ body {
   isolation: isolate;
   background:
     radial-gradient(circle at 100% 0%, rgba(239, 189, 98, 0.08), transparent 9rem),
-    rgba(255, 253, 248, 0.62);
+    rgba(var(--glass-rgb), 0.62);
 }
 
 .rhythm-card::after {
@@ -913,7 +913,7 @@ body {
   position: relative;
   overflow: hidden;
   background:
-    linear-gradient(90deg, rgba(237, 226, 207, 0.2), transparent 2.5%),
+    linear-gradient(90deg, rgba(var(--tint-rgb), 0.2), transparent 2.5%),
     var(--paper);
   animation: paper-edge 420ms var(--ease-out-soft) both;
 }
@@ -939,7 +939,7 @@ body {
 /* Parent controls stay deliberately still and trustworthy. */
 .parent-page { animation: scene-settle 320ms var(--ease-out-soft) both; }
 .parent-stats > div { transition: background var(--motion-fast) ease; }
-.parent-stats > div:hover { background: rgba(237, 226, 207, 0.25); }
+.parent-stats > div:hover { background: rgba(var(--tint-rgb), 0.25); }
 .segmented-control button,
 .parent-age-button { transition: background var(--motion-fast) ease, border-color var(--motion-fast) ease; }
 

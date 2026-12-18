@@ -10,7 +10,7 @@
     max(1.5rem, env(safe-area-inset-left));
   overflow: hidden;
   place-items: center;
-  background: var(--ink);
+  background: var(--ink-fill);
 }
 
 .profile-gate-art { position: absolute; inset: 0; overflow: hidden; }
@@ -145,7 +145,7 @@
   border: 1px solid var(--line);
   border-radius: 50%;
   color: var(--ink-soft);
-  background: rgba(255, 253, 248, 0.76);
+  background: rgba(var(--glass-rgb), 0.76);
   cursor: pointer;
 }
 
@@ -193,7 +193,7 @@
   padding: 0.75rem;
   border: 1px solid rgba(23, 51, 60, 0.09);
   border-radius: 14px;
-  background: rgba(255, 253, 248, 0.72);
+  background: rgba(var(--glass-rgb), 0.72);
   color: var(--ink-soft);
   font-size: 0.82rem;
   line-height: 1.45;

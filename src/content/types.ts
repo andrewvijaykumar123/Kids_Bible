@@ -94,6 +94,26 @@ export interface StoryReading {
 }
 
 export type MotionPreference = "system" | "full" | "reduced" | "off";
+export type ThemePreference = "system" | "day" | "night" | "bedtime";
+export type ReadingMode = "standard" | "easy";
+export type ContrastMode = "standard" | "high";
+export type LocaleId = "en" | "es";
+
+export interface Streak {
+  current: number;
+  best: number;
+  /** Local calendar day (YYYY-MM-DD) of the last activity. */
+  lastDay: string | null;
+  /** Gentle grace days available, so one missed day never resets progress. */
+  grace: number;
+}
+
+export interface MemoryCard {
+  /** Leitner box, 0 (new) to 4 (known well). */
+  box: number;
+  /** Local calendar day (YYYY-MM-DD) the verse is next due. */
+  due: string;
+}
 
 export interface Profile {
   version: 1;
@@ -113,4 +133,14 @@ export interface Profile {
   lastBibleReading: BibleReading | null;
   bibleBookmarks: string[];
   lastStory: StoryReading | null;
+  theme: ThemePreference;
+  avatar: string;
+  /** Easy reading adds generous letter, word and line spacing. */
+  reading: ReadingMode;
+  contrast: ContrastMode;
+  locale: LocaleId;
+  streak: Streak;
+  badges: string[];
+  /** Memory-verse practice state keyed by Scripture id. */
+  memory: Record<string, MemoryCard>;
 }

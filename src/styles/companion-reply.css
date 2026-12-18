@@ -122,8 +122,8 @@
   grid-row: span 2;
   padding: 1.2rem;
   border-radius: 17px;
-  color: var(--white);
-  background: var(--ink);
+  color: #fffdf7;
+  background: var(--ink-fill);
 }
 
 .scripture-card .card-kicker { color: var(--gold); font-size: 0.56rem; }

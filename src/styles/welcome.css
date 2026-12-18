@@ -168,11 +168,11 @@
   transition: border-color 160ms ease, background 160ms ease;
 }
 
-.age-option:hover { background: rgba(237, 226, 207, 0.26); }
+.age-option:hover { background: rgba(var(--tint-rgb), 0.26); }
 
 .age-option.is-selected {
   border-color: rgba(23, 51, 60, 0.48);
-  background: rgba(237, 226, 207, 0.44);
+  background: rgba(var(--tint-rgb), 0.44);
 }
 
 .age-option-years {
@@ -194,7 +194,7 @@
   color: var(--white);
 }
 
-.age-option.is-selected .age-option-check { border-color: var(--ink); background: var(--ink); }
+.age-option.is-selected .age-option-check { border-color: var(--ink); background: var(--ink-fill); }
 
 .welcome-next { width: 100%; margin-top: 0.85rem; }
 

@@ -128,7 +128,7 @@
 .showcase-art-back, .showcase-art-front {
   position: absolute;
   overflow: hidden;
-  border: 7px solid rgba(255, 253, 248, 0.15);
+  border: 7px solid rgba(var(--glass-rgb), 0.15);
   border-radius: 28px;
   box-shadow: 0 28px 60px rgba(5, 18, 21, 0.3);
 }
@@ -161,7 +161,7 @@
   padding: 1.7rem;
   border: 1px solid var(--line);
   border-radius: 22px;
-  background: rgba(255, 253, 248, 0.57);
+  background: rgba(var(--glass-rgb), 0.57);
 }
 
 .feature-icon {

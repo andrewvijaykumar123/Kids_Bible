@@ -89,7 +89,7 @@ html[data-tier="minimal"] .scene * { animation: none !important; }
 .story-map-track::before { content: ""; position: absolute; left: 0; right: 0; top: 1.55rem; height: 3px; background: linear-gradient(90deg, #f0b84a, #d9742b, #7d4aa6); opacity: .35; }
 .era-node { position: relative; display: grid; justify-items: center; gap: .15rem; min-width: 118px; padding: 0 .4rem; border: 0; background: transparent; color: var(--ink); text-align: center; cursor: pointer; scroll-snap-align: start; animation: rise-in .4s both; }
 .era-node strong { font-size: .72rem; line-height: 1.2; } .era-node small { color: var(--ink-soft); font-size: .6rem; }
-.era-dot { display: grid; place-items: center; width: 34px; height: 34px; border: 3px solid #fff; border-radius: 50%; color: #fff; background: var(--ink); font-size: .68rem; font-weight: 900; box-shadow: 0 2px 8px rgba(23, 51, 60, .25); transition: transform .25s cubic-bezier(.3, 1.6, .5, 1), background .2s; }
+.era-dot { display: grid; place-items: center; width: 34px; height: 34px; border: 3px solid #fff; border-radius: 50%; color: #fff; background: var(--ink-fill); font-size: .68rem; font-weight: 900; box-shadow: 0 2px 8px rgba(23, 51, 60, .25); transition: transform .25s cubic-bezier(.3, 1.6, .5, 1), background .2s; }
 .era-node:hover .era-dot { transform: scale(1.12); }
 .era-node.is-active .era-dot { background: #d9742b; transform: scale(1.2); }
 .era-node.is-active strong { color: #b4592a; }

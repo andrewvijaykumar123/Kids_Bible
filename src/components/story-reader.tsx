@@ -13,6 +13,7 @@ import { duckSfx, feedback } from "@/lib/sfx";
 import { useProfile } from "@/components/profile-provider";
 import { StoryArtwork } from "@/components/story-artwork";
 import { Scene } from "@/components/scene/scene";
+import { SceneDiscover } from "@/components/scene-discover";
 import type { SceneSpec } from "@/components/scene/spec";
 import { StoryJourney } from "@/components/story-journey";
 import { getAgeBand } from "@/content/ages";
@@ -168,6 +169,7 @@ export function StoryReader({ story, scene }: { story: Story; scene?: SceneSpec 
               <StoryArtwork art={story.art} title={variant.title} className="reader-art" priority beat={page} />
             )}
           </ViewTransition>
+          {scene && <SceneDiscover spec={scene} />}
           <article className="reader-card">
             <div className="reader-progress">
               <div className="reader-progress-track">
