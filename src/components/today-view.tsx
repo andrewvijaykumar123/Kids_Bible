@@ -10,6 +10,7 @@ import { ContinueCard } from "@/components/continue-card";
 import { Achievements } from "@/components/achievements";
 import { ProgressRing } from "@/components/progress-ring";
 import { StoryArtwork } from "@/components/story-artwork";
+import { BrandMark } from "@/components/brand";
 import { useProfile } from "@/components/profile-provider";
 import { RhythmSection } from "@/components/today-rhythm";
 import { getAgeBand } from "@/content/ages";
@@ -61,7 +62,7 @@ export function TodayView() {
   if (!ready || !profile || !plan) {
     return (
       <div className="content-loading" role="status">
-        <span className="loading-orbit" /> Preparing today…
+        <BrandMark className="brand-loader" /> Preparing today…
       </div>
     );
   }

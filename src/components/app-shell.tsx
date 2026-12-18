@@ -14,7 +14,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { motion } from "motion/react";
 import { useEffect, useState, type ReactNode } from "react";
-import { Brand } from "@/components/brand";
+import { Brand, BrandMark } from "@/components/brand";
 import { Mascot } from "@/components/mascot";
 import { useSoundOn, setSoundOn } from "@/lib/sfx";
 import { OfflineBanner } from "@/components/offline-banner";
@@ -83,7 +83,7 @@ export function AppShell({ children }: { children: ReactNode }) {
   if (!ready && !guestAllowed) {
     return (
       <div className="app-loading" role="status">
-        <span className="loading-orbit" />
+        <BrandMark className="brand-loader" />
         <span>Opening your space…</span>
       </div>
     );

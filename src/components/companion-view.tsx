@@ -19,6 +19,7 @@ import Link from "next/link";
 import { useMemo, useState } from "react";
 import { Stagger, StaggerItem } from "@/components/motion";
 import { CompanionBack, CompanionReplyView } from "@/components/companion-reply";
+import { BrandMark } from "@/components/brand";
 import { useProfile } from "@/components/profile-provider";
 import { getAgeBand } from "@/content/ages";
 import { SCENARIOS } from "@/content/scenarios";
@@ -56,7 +57,7 @@ export function CompanionView({ initialTopic }: { initialTopic?: string }) {
   };
 
   if (!ready || !profile) {
-    return <div className="content-loading" role="status"><span className="loading-orbit" /> Making room…</div>;
+    return <div className="content-loading" role="status"><BrandMark className="brand-loader" /> Making room…</div>;
   }
 
   const age = getAgeBand(profile.ageId);

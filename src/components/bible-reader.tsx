@@ -27,6 +27,7 @@ import { BibleAiStudy } from "@/components/ai/bible-ai-study";
 import { useAiEnabled } from "@/components/ai/use-ai-enabled";
 import { VerseText } from "@/components/bible-verse-text";
 import { useMotionSettings, ReadingProgress } from "@/components/motion";
+import { BrandMark } from "@/components/brand";
 import { useProfile } from "@/components/profile-provider";
 import { AnimatedTitle } from "@/components/titles";
 import { ChapterScrubber } from "@/components/chapter-scrubber";
@@ -702,7 +703,7 @@ function BibleReaderBody({
 
         {loading ? (
           <div className="bible-text-skeleton" role="status">
-            <span className="loading-orbit" />
+            <BrandMark className="brand-loader" />
             <p>Opening {reference}…</p>
             {Array.from({ length: 7 }, (_, index) => (
               <span className="skeleton-line" key={index} />

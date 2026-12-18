@@ -409,8 +409,6 @@ html[data-motion="off"] *::after {
 .brand-mark {
   width: 43px;
   height: 43px;
-  color: var(--ink);
-  filter: drop-shadow(0 4px 9px rgba(23, 51, 60, 0.15));
 }
 
 .brand-copy {

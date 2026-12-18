@@ -1,6 +1,22 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-  <rect width="64" height="64" rx="18" fill="#183640"/>
-  <circle cx="32" cy="26" r="12" fill="#F2C96D"/>
-  <path d="M11 43c6-8 12-9 21-3 9-6 15-5 21 3v11H11V43Z" fill="#FFF9EB"/>
-  <path d="M32 8v6M21 12l3.5 4.5M43 12l-3.5 4.5" stroke="#FFF9EB" stroke-width="3" stroke-linecap="round"/>
+  <defs>
+    <linearGradient id="k-tile" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#34798a"/><stop offset="50%" stop-color="#184653"/><stop offset="100%" stop-color="#0c2028"/></linearGradient><linearGradient id="k-rim" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#ffe8b0" stop-opacity="0.95"/><stop offset="100%" stop-color="#c8923f" stop-opacity="0.6"/></linearGradient><linearGradient id="k-sun" x1="0.2" y1="0" x2="0.8" y2="1"><stop offset="0%" stop-color="#fff3c4"/><stop offset="100%" stop-color="#f3b53f"/></linearGradient><linearGradient id="k-pl" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#ffe6bd"/><stop offset="100%" stop-color="#fffbf0"/></linearGradient><linearGradient id="k-pr" x1="1" y1="0" x2="0" y2="0"><stop offset="0%" stop-color="#ffe6bd"/><stop offset="100%" stop-color="#fffbf0"/></linearGradient>
+    <radialGradient id="k-glow" cx="50%" cy="50%" r="50%"><stop offset="0%" stop-color="#ffd477" stop-opacity="0.75"/><stop offset="100%" stop-color="#ffd477" stop-opacity="0"/></radialGradient>
+    <radialGradient id="k-sheen" cx="28%" cy="18%" r="70%"><stop offset="0%" stop-color="#ffffff" stop-opacity="0.2"/><stop offset="100%" stop-color="#ffffff" stop-opacity="0"/></radialGradient>
+  </defs>
+  <rect width="64" height="64" rx="16" fill="url(#k-tile)"/>
+  <rect width="64" height="64" rx="16" fill="url(#k-sheen)"/>
+    <g transform="translate(32 32) scale(1) translate(-32 -32)">
+      <circle cx="32" cy="40" r="27" fill="url(#k-glow)"/>
+      <g stroke="#ffeab4" stroke-width="2.5" stroke-linecap="round"><line x1="17.32" y1="36.07" x2="14.03" y2="35.19"/><line x1="20.36" y1="30.23" x2="16.83" y2="27.27"/><line x1="25.58" y1="26.22" x2="23.63" y2="22.06"/><line x1="32" y1="24.8" x2="32" y2="18"/><line x1="38.42" y1="26.22" x2="40.37" y2="22.06"/><line x1="43.64" y1="30.23" x2="47.17" y2="27.27"/><line x1="46.68" y1="36.07" x2="49.97" y2="35.19"/></g>
+      <circle cx="32" cy="40" r="10" fill="url(#k-sun)"/>
+      <path d="M32 47.6C26 42.4 16 40.4 6.5 43.6V55.6C16 52.4 27 53.6 32 59C37 53.6 48 52.4 57.5 55.6V43.6C48 40.4 38 42.4 32 47.6Z" fill="#c8964a"/>
+      <path d="M32 46C27 41.8 17 40.6 8 43.6V53.6C17 50.6 27 51.8 32 56.2Z" fill="url(#k-pl)"/>
+      <path d="M32 46C37 41.8 47 40.6 56 43.6V53.6C47 50.6 37 51.8 32 56.2Z" fill="url(#k-pr)"/>
+      <path d="M32 46V56.2" stroke="#cfa862" stroke-width="1.2" stroke-linecap="round"/>
+      <g stroke="#d9b77a" stroke-width="1" stroke-linecap="round" fill="none" opacity="0.7"><path d="M12 47.2C17 45.6 23 46 28 48.4"/><path d="M12 50.2C17 48.6 23 49 28 51.4"/><path d="M52 47.2C47 45.6 41 46 36 48.4"/><path d="M52 50.2C47 48.6 41 49 36 51.4"/></g>
+      <path d="M50 11.2L51.5 15.5L55.8 17L51.5 18.5L50 22.8L48.5 18.5L44.2 17L48.5 15.5Z" fill="#ffeab4"/>
+      <path d="M13.5 16.5L14.4 19L16.9 19.9L14.4 20.8L13.5 23.3L12.6 20.8L10.1 19.9L12.6 19Z" fill="#ffeab4" opacity="0.8"/>
+    </g>
+  <rect x="0.75" y="0.75" width="62.5" height="62.5" rx="15.3" fill="none" stroke="url(#k-rim)" stroke-width="1.5"/>
 </svg>
