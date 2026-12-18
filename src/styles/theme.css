@@ -1,5 +1,5 @@
 /* Themes: day is the default token set in base.css. Night and bedtime remap the semantic tokens. */
-:root[data-theme="night"] {
+:root[data-theme="night"] .app-frame {
   color-scheme: dark;
   --ink: #efe7d6;
   --ink-deep: #fff7e6;
@@ -19,7 +19,7 @@
   --shadow-lg: 0 35px 90px rgba(0, 0, 0, 0.55);
 }
 
-:root[data-theme="bedtime"] {
+:root[data-theme="bedtime"] .app-frame {
   color-scheme: dark;
   --ink: #f3dfc2;
   --ink-deep: #fff0d6;
@@ -47,45 +47,53 @@
   --motion-scene: 1100ms;
 }
 
-:root[data-theme="night"] body,
-:root[data-theme="bedtime"] body {
-  background: var(--cream);
+:root[data-theme="night"] body:has(.app-frame),
+:root[data-theme="bedtime"] body:has(.app-frame) {
+  background: #0f1f27;
 }
 
-:root[data-theme="night"] ::selection,
-:root[data-theme="bedtime"] ::selection {
+:root[data-theme="bedtime"] body:has(.app-frame) {
+  background: #17110d;
+}
+
+.app-frame {
+  color: var(--ink);
+}
+
+:root[data-theme="night"] .app-frame ::selection,
+:root[data-theme="bedtime"] .app-frame ::selection {
   color: var(--ink-deep);
   background: var(--gold-soft);
 }
 
 /* Warm, dimmed artwork at night so bright scenes do not glare. */
-:root[data-theme="night"] .story-artwork,
-:root[data-theme="night"] .scene {
+:root[data-theme="night"] .app-frame .story-artwork,
+:root[data-theme="night"] .app-frame .scene {
   filter: brightness(0.9) saturate(0.95);
 }
 
-:root[data-theme="bedtime"] .story-artwork,
-:root[data-theme="bedtime"] .scene {
+:root[data-theme="bedtime"] .app-frame .story-artwork,
+:root[data-theme="bedtime"] .app-frame .scene {
   filter: brightness(0.74) saturate(0.78) sepia(0.2);
 }
 
 /* Cards that are dark in the day theme stay dark with light text. */
-:root[data-theme="night"] .bible-content-note > span,
-:root[data-theme="bedtime"] .bible-content-note > span {
+:root[data-theme="night"] .app-frame .bible-content-note > span,
+:root[data-theme="bedtime"] .app-frame .bible-content-note > span {
   color: var(--gold);
 }
-:root[data-theme="night"] .rail-note-icon,
-:root[data-theme="bedtime"] .rail-note-icon {
+:root[data-theme="night"] .app-frame .rail-note-icon,
+:root[data-theme="bedtime"] .app-frame .rail-note-icon {
   color: #17333c;
 }
-:root[data-theme="night"] .promise-card,
-:root[data-theme="bedtime"] .promise-card {
+:root[data-theme="night"] .app-frame .promise-card,
+:root[data-theme="bedtime"] .app-frame .promise-card {
   background: linear-gradient(160deg, #0c1a21, #162b34);
   color: #fff7e6;
 }
 
 /* Bedtime slows ambient and hover motion. */
-:root[data-theme="bedtime"] .mascot,
-:root[data-theme="bedtime"] .loading-orbit {
+:root[data-theme="bedtime"] .app-frame .mascot,
+:root[data-theme="bedtime"] .app-frame .loading-orbit {
   animation-duration: 8s;
 }

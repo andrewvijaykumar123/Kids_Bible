@@ -72,7 +72,7 @@ export function WelcomeFlow({ initialAge }: { initialAge?: string }) {
         </aside>
 
         <section className="welcome-panel" aria-labelledby="welcome-title">
-          <div className="stepper" aria-label={`Step ${step} of 2`}>
+          <div className="stepper" role="img" aria-label={`Step ${step} of 2`}>
             <span className={cn(step >= 1 && "is-active")} />
             <span className={cn(step >= 2 && "is-active")} />
           </div>

@@ -384,3 +384,41 @@ html[data-motion="off"] *::after {
   transition: none !important;
   scroll-behavior: auto !important;
 }
+
+/* Brand lockup is shared by marketing, welcome and app pages, so it lives with the base styles. */
+.brand {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  gap: 0.7rem;
+  flex-shrink: 0;
+}
+
+.brand-mark {
+  width: 43px;
+  height: 43px;
+  color: var(--ink);
+  filter: drop-shadow(0 4px 9px rgba(23, 51, 60, 0.15));
+}
+
+.brand-copy {
+  display: flex;
+  flex-direction: column;
+  line-height: 1;
+}
+
+.brand-copy strong {
+  font-family: var(--font-display);
+  font-size: 1.25rem;
+  font-weight: 620;
+  letter-spacing: -0.03em;
+}
+
+.brand-copy small {
+  margin-top: 0.32rem;
+  color: var(--ink-soft);
+  font-size: 0.75rem;
+  font-weight: 800;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+}
