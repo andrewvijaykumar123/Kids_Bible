@@ -35,7 +35,7 @@
   .icon-button,
   .icon-button-light { min-width: 44px; min-height: 44px; }
   .age-chip { min-height: 44px; }
-  .site-footer a { display: inline-flex; align-items: center; min-height: 44px; }
+  .site-footer > div a { display: inline-flex; align-items: center; min-height: 44px; }
   .site-nav > a:not(.button) { display: inline-flex; align-items: center; min-height: 44px; padding-inline: 0.2rem; }
   .mb-all { min-height: 44px; padding-inline: 0.9rem; }
   .swatch {
@@ -73,8 +73,17 @@
   .bible-page .bible-hero { grid-template-columns: minmax(0, 1fr) minmax(270px, 18rem); }
 }
 
-/* ---------- Today ---------- */
-.ach-badges { grid-template-columns: repeat(auto-fill, minmax(min(100%, 9rem), 1fr)); }
+/* ---------- Footer: links never run off the edge and rows stay tight ---------- */
+.marketing .site-footer { grid-template-columns: minmax(0, 1fr) auto; align-items: start; }
+.marketing .site-footer > div { flex-wrap: wrap; justify-content: flex-end; gap: 0 1.4rem; max-width: 100%; }
+.marketing .site-footer > small { text-align: left; }
+
+@media (max-width: 1000px) {
+  .marketing .site-footer { grid-template-columns: minmax(0, 1fr); }
+  .marketing .site-footer > div { grid-column: 1; grid-row: auto; justify-content: flex-start; }
+}
+
+/* ---------- Today ---------- */.ach-badges { grid-template-columns: repeat(auto-fill, minmax(min(100%, 9rem), 1fr)); }
 
 /* ---------- Large screens and TV: sizes follow the root font so nothing is left behind ---------- */
 @media (min-width: 1800px) {
