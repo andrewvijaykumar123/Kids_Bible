@@ -142,11 +142,11 @@
 
 .donation-card {
   display: flex;
-  width: 238px;
+  width: min(284px, 100%);
   flex-direction: column;
   align-items: center;
-  gap: 0.8rem;
-  padding: 0.9rem;
+  gap: 0.9rem;
+  padding: 1rem;
   border: 1px solid var(--line);
   border-radius: 22px;
   background: #fff;
@@ -170,11 +170,14 @@
 }
 
 .donation-details strong {
-  display: inline-flex;
+  display: flex;
+  flex-direction: column;
   align-items: center;
-  gap: 0.35rem;
+  gap: 0.3rem;
   color: var(--ink);
-  font-size: 0.84rem;
+  font-size: 0.95rem;
+  line-height: 1.3;
+  text-align: center;
 }
 
 .donation-upi {
@@ -203,7 +206,7 @@
   }
 
   .donation-card {
-    width: min(230px, 100%);
+    width: min(284px, 100%);
     justify-self: center;
   }
 
