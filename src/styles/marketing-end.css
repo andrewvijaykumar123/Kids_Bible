@@ -60,7 +60,7 @@
   border-radius: 50%;
   color: var(--ink);
   background: var(--gold-soft);
-  font-size: 0.68rem;
+  font-size: 0.82rem;
 }
 
 .install-cta { justify-self: start; margin-top: 1.4rem; }
@@ -85,7 +85,7 @@
 
 .install-visual small {
   color: rgba(255, 255, 255, 0.6);
-  font-size: 0.6rem;
+  font-size: 0.75rem;
   font-weight: 800;
   letter-spacing: 0.15em;
   text-transform: uppercase;
@@ -137,7 +137,7 @@
 .donation-copy .donation-reassurance {
   margin-bottom: 0;
   color: #647578;
-  font-size: 0.72rem;
+  font-size: 0.86rem;
 }
 
 .donation-card {
@@ -174,13 +174,13 @@
   align-items: center;
   gap: 0.35rem;
   color: var(--ink);
-  font-size: 0.7rem;
+  font-size: 0.84rem;
 }
 
 .donation-upi {
   max-width: 100%;
   color: #744a13;
-  font-size: 0.62rem;
+  font-size: 0.75rem;
   font-weight: 850;
   letter-spacing: -0.02em;
   white-space: nowrap;
@@ -188,8 +188,8 @@
 }
 
 .donation-details small {
-  color: #7b898a;
-  font-size: 0.55rem;
+  color: var(--ink-soft);
+  font-size: 0.75rem;
   line-height: 1.45;
 }
 
@@ -223,7 +223,7 @@
   padding: 2.5rem 0;
 }
 
-.site-footer > p { grid-column: 1; margin: 0; color: var(--ink-soft); font-size: 0.7rem; }
+.site-footer > p { grid-column: 1; margin: 0; color: var(--ink-soft); font-size: 0.84rem; }
 .site-footer > div { grid-column: 2; grid-row: 1 / span 2; display: flex; gap: 1.2rem; }
-.site-footer > div a { color: var(--ink-soft); font-size: 0.72rem; font-weight: 750; }
-.site-footer > small { grid-column: 1 / -1; padding-top: 1rem; border-top: 1px solid var(--line); color: #7a898b; font-size: 0.66rem; }
+.site-footer > div a { color: var(--ink-soft); font-size: 0.86rem; font-weight: 750; }
+.site-footer > small { grid-column: 1 / -1; padding-top: 1rem; border-top: 1px solid var(--line); color: var(--ink-soft); font-size: 0.79rem; }

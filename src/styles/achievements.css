@@ -149,7 +149,7 @@ html[data-motion="off"] :is(.ach-garden li, .today-page::after, .content-loading
 }
 
 .ach-badge strong { font-size: 0.8rem; }
-.ach-badge small { color: var(--ink-soft); font-size: 0.68rem; line-height: 1.3; }
+.ach-badge small { color: var(--ink-soft); font-size: 0.82rem; line-height: 1.3; }
 .ach-badge[data-earned="false"] { border-style: dashed; }
 .ach-badge[data-earned="false"] .ach-glyph { color: var(--ink-soft); }
 .ach-badge[data-earned="true"] { background: var(--gold-soft); border-color: var(--gold); }

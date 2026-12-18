@@ -28,12 +28,12 @@
 .progress-ring svg { position: absolute; inset: 0; width: 100%; height: 100%; transform: rotate(-90deg); }
 .progress-track { fill: none; stroke: rgba(23, 51, 60, 0.1); stroke-width: 4; }
 .progress-value { fill: none; stroke: var(--gold); stroke-width: 4; stroke-linecap: round; transition: stroke-dashoffset 500ms ease; }
-.progress-ring > span { position: absolute; inset: 0; display: grid; place-items: center; color: var(--ink); font-size: 0.63rem; font-weight: 900; line-height: 1; }
+.progress-ring > span { position: absolute; inset: 0; display: grid; place-items: center; color: var(--ink); font-size: 0.76rem; font-weight: 900; line-height: 1; }
 
 .today-path > div { display: flex; flex-direction: column; }
-.today-path small { color: var(--ink-soft); font-size: 0.58rem; font-weight: 850; letter-spacing: 0.08em; text-transform: uppercase; }
+.today-path small { color: var(--ink-soft); font-size: 0.75rem; font-weight: 850; letter-spacing: 0.08em; text-transform: uppercase; }
 .today-path strong { font-size: 0.78rem; }
-.today-path span { color: var(--ink-soft); font-size: 0.66rem; }
+.today-path span { color: var(--ink-soft); font-size: 0.79rem; }
 
 .celebration-strip {
   display: flex;
@@ -94,7 +94,7 @@
   border-radius: 999px;
   color: rgba(255, 253, 247, 0.85);
   background: rgba(255, 255, 255, 0.08);
-  font-size: 0.6rem;
+  font-size: 0.75rem;
   font-weight: 850;
   backdrop-filter: blur(8px);
 }
@@ -133,10 +133,10 @@
 }
 
 .promise-card > div { display: flex; align-items: baseline; gap: 0.4rem; }
-.promise-card > div strong { font-size: 0.67rem; letter-spacing: 0.04em; text-transform: uppercase; }
-.promise-card > div span { color: rgba(255, 253, 247, 0.45); font-size: 0.58rem; }
-.promise-card > p { margin: 0.75rem 0 1rem; color: rgba(255, 253, 247, 0.64); font-size: 0.73rem; line-height: 1.55; }
-.promise-card .text-link { margin-top: auto; font-size: 0.72rem; }
+.promise-card > div strong { font-size: 0.8rem; letter-spacing: 0.04em; text-transform: uppercase; }
+.promise-card > div span { color: rgba(255, 253, 247, 0.45); font-size: 0.75rem; }
+.promise-card > p { margin: 0.75rem 0 1rem; color: rgba(255, 253, 247, 0.64); font-size: 0.88rem; line-height: 1.55; }
+.promise-card .text-link { margin-top: auto; font-size: 0.86rem; }
 
 .life-card { padding: 1.4rem; border: 1px solid var(--line); border-radius: 23px; background: var(--paper); }
 .life-card .card-kicker { color: var(--ink-soft); }
@@ -149,7 +149,7 @@
   align-items: center;
   gap: 0.4rem;
   color: var(--ink);
-  font-size: 0.73rem;
+  font-size: 0.88rem;
   font-weight: 850;
 }
 

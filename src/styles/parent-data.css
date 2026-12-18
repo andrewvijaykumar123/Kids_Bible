@@ -11,9 +11,9 @@
   background: rgba(var(--glass-rgb), 0.55);
 }
 
-.guide-grid article > span { color: rgba(23, 51, 60, 0.3); font-family: var(--font-display); font-size: 0.63rem; }
+.guide-grid article > span { color: var(--ink-soft); font-family: var(--font-display); font-size: 0.76rem; }
 .guide-grid h3 { margin: 1rem 0 0.35rem; font-family: var(--font-display); font-size: 1.05rem; font-weight: 570; }
-.guide-grid p { margin: 0; color: var(--ink-soft); font-size: 0.72rem; line-height: 1.5; }
+.guide-grid p { margin: 0; color: var(--ink-soft); font-size: 0.86rem; line-height: 1.5; }
 
 .data-card {
   display: flex;
@@ -28,10 +28,10 @@
 }
 
 .data-card h2 { margin-bottom: 0.3rem; font-size: 1.35rem; }
-.data-card p { max-width: 610px; margin: 0; color: var(--ink-soft); font-size: 0.69rem; line-height: 1.5; }
-.data-card .eyebrow { margin-bottom: 0.4rem; font-size: 0.55rem; }
+.data-card p { max-width: 610px; margin: 0; color: var(--ink-soft); font-size: 0.83rem; line-height: 1.5; }
+.data-card .eyebrow { margin-bottom: 0.4rem; font-size: 0.75rem; }
 .data-actions { display: flex; gap: 0.5rem; flex-shrink: 0; }
-.data-actions .button { min-height: 44px; padding: 0.55rem 0.8rem; font-size: 0.65rem; }
+.data-actions .button { min-height: 44px; padding: 0.55rem 0.8rem; font-size: 0.78rem; }
 
 @media (max-width: 800px) {
   .guide-grid { grid-template-columns: 1fr; }

@@ -69,7 +69,7 @@
   gap: 0.45rem;
   margin: 0.9rem 0 1.2rem;
   color: var(--ink-soft);
-  font-size: 0.68rem;
+  font-size: 0.82rem;
 }
 
 .parent-heading {
@@ -96,7 +96,7 @@
 
 .parent-privacy-seal svg { width: 22px; height: 22px; margin-bottom: 0.55rem; color: #527259; }
 .parent-privacy-seal strong { font-size: 0.76rem; }
-.parent-privacy-seal span { color: var(--ink-soft); font-size: 0.61rem; line-height: 1.4; }
+.parent-privacy-seal span { color: var(--ink-soft); font-size: 0.75rem; line-height: 1.4; }
 
 .parent-stats {
   display: grid;
@@ -111,7 +111,7 @@
 .parent-stats > div { padding: 1rem 1.2rem; border-right: 1px solid var(--line); }
 .parent-stats > div:last-child { border-right: 0; }
 .parent-stats strong { display: block; font-family: var(--font-display); font-size: 1.65rem; font-weight: 520; line-height: 1.1; }
-.parent-stats span { color: var(--ink-soft); font-size: 0.65rem; }
+.parent-stats span { color: var(--ink-soft); font-size: 0.78rem; }
 
 .parent-grid { display: grid; grid-template-columns: 1.02fr 0.98fr; gap: 1rem; }
 
@@ -127,13 +127,13 @@
 .panel-icon svg { width: 19px; height: 19px; }
 .panel-icon.sage { color: #46664c; background: #e0ebdc; }
 .panel-heading h2 { margin-bottom: 0.12rem; font-size: 1.1rem; }
-.panel-heading p { margin: 0; color: var(--ink-soft); font-size: 0.64rem; }
+.panel-heading p { margin: 0; color: var(--ink-soft); font-size: 0.77rem; }
 
 .inline-field { display: flex; gap: 0.45rem; }
 .inline-field .text-input { max-width: 230px; }
-.inline-field .button { min-height: 50px; padding-inline: 0.9rem; font-size: 0.73rem; }
+.inline-field .button { min-height: 50px; padding-inline: 0.9rem; font-size: 0.88rem; }
 .account-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.55rem; max-width: 520px; }
-.account-actions .button { width: 100%; min-height: 50px; padding-inline: 0.9rem; font-size: 0.73rem; white-space: normal; text-align: center; }
+.account-actions .button { width: 100%; min-height: 50px; padding-inline: 0.9rem; font-size: 0.88rem; white-space: normal; text-align: center; }
 @media (max-width: 360px) { .account-actions { grid-template-columns: 1fr; } }
 .parent-age-options { display: grid; grid-template-columns: repeat(5, 1fr); gap: 0.3rem; }
 
@@ -146,7 +146,7 @@
 }
 
 .parent-age-button strong { display: block; font-family: var(--font-display); font-size: 0.8rem; }
-.parent-age-button span { display: block; margin-top: 0.15rem; color: var(--ink-soft); font-size: 0.5rem; }
+.parent-age-button span { display: block; margin-top: 0.15rem; color: var(--ink-soft); font-size: 0.75rem; }
 .parent-age-button.is-active { border-color: var(--ink); background: var(--cream-deep); }
 
 .segmented-control {
@@ -163,17 +163,17 @@
   border-radius: 7px;
   color: var(--ink-soft);
   background: transparent;
-  font-size: 0.64rem;
+  font-size: 0.77rem;
   font-weight: 800;
   cursor: pointer;
 }
 
 .segmented-control button.is-active { color: var(--ink); background: var(--paper); box-shadow: 0 2px 7px rgba(23, 51, 60, 0.08); }
 .motion-control { flex-wrap: wrap; }
-.setting-help { margin: 0.5rem 0 0; color: var(--ink-soft); font-size: 0.64rem; line-height: 1.45; }
+.setting-help { margin: 0.5rem 0 0; color: var(--ink-soft); font-size: 0.77rem; line-height: 1.45; }
 
 .safety-explainer ul { display: grid; gap: 0.8rem; margin: 0; padding: 0; list-style: none; }
-.safety-explainer li { display: flex; align-items: flex-start; gap: 0.55rem; color: var(--ink-soft); font-size: 0.71rem; line-height: 1.5; }
+.safety-explainer li { display: flex; align-items: flex-start; gap: 0.55rem; color: var(--ink-soft); font-size: 0.85rem; line-height: 1.5; }
 .safety-explainer li svg { width: 16px; height: 16px; margin-top: 0.1rem; padding: 3px; border-radius: 50%; color: var(--white); background: #769479; flex-shrink: 0; }
 .safety-explainer li strong { color: var(--ink); }
 
@@ -181,8 +181,8 @@
   margin: 1rem 0 0;
   padding-top: 0.8rem;
   border-top: 1px solid var(--line);
-  color: #7a8889;
-  font-size: 0.62rem;
+  color: var(--ink-soft);
+  font-size: 0.75rem;
   line-height: 1.5;
 }
 

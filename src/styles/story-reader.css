@@ -56,12 +56,12 @@
 .reader-progress { display: flex; align-items: center; gap: 0.75rem; margin-bottom: 1.7rem; }
 .reader-progress-track { height: 3px; flex: 1; overflow: hidden; border-radius: 99px; background: var(--cream-deep); }
 .reader-progress-track span { display: block; height: 100%; border-radius: inherit; background: var(--gold); transition: width 450ms ease; }
-.reader-progress > span { color: var(--ink-soft); font-size: 0.6rem; font-weight: 800; white-space: nowrap; }
+.reader-progress > span { color: var(--ink-soft); font-size: 0.75rem; font-weight: 800; white-space: nowrap; }
 
 .reader-title-row { display: flex; align-items: flex-start; justify-content: space-between; gap: 1.5rem; }
-.reader-title-row .eyebrow { margin-bottom: 0.55rem; font-size: 0.58rem; }
+.reader-title-row .eyebrow { margin-bottom: 0.55rem; font-size: 0.75rem; }
 .reader-title-row h1 { margin-bottom: 0.55rem; font-size: clamp(2rem, 4.5vw, 3.25rem); line-height: 1.03; }
-.reader-scripture { margin: 0; color: var(--ink-soft); font-size: 0.65rem; font-weight: 750; letter-spacing: 0.025em; }
+.reader-scripture { margin: 0; color: var(--ink-soft); font-size: 0.78rem; font-weight: 750; letter-spacing: 0.025em; }
 
 .reader-time {
   display: inline-flex;
@@ -72,7 +72,7 @@
   border: 1px solid var(--line);
   border-radius: 999px;
   color: var(--ink-soft);
-  font-size: 0.6rem;
+  font-size: 0.75rem;
   font-weight: 800;
   white-space: nowrap;
 }
@@ -119,5 +119,5 @@
 @media (max-width: 380px) {
   .reader-topbar { gap: 0.4rem; }
   .reader-top-meta { gap: 0.3rem; }
-  .reader-top-meta .age-chip { padding-inline: 0.5rem; font-size: 0.58rem; }
+  .reader-top-meta .age-chip { padding-inline: 0.5rem; font-size: 0.75rem; }
 }

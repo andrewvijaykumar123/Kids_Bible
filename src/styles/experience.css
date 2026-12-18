@@ -353,9 +353,9 @@ body {
 }
 
 .story-card:hover .story-card-link svg { transform: translate(3px, -2px); }
-.story-card-meta { font-size: 0.66rem; }
+.story-card-meta { font-size: 0.79rem; }
 .story-card p { font-size: 0.82rem; }
-.story-done { font-size: 0.58rem; }
+.story-done { font-size: 0.75rem; }
 
 .filter-chips { scroll-behavior: smooth; }
 
@@ -437,7 +437,7 @@ body {
 .reader-scripture,
 .reader-time,
 .reader-progress > span {
-  font-size: 0.7rem;
+  font-size: 0.84rem;
 }
 
 .journey-stage {

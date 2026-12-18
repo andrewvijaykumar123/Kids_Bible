@@ -20,7 +20,7 @@
   gap: 0.35rem;
   margin-bottom: 1rem;
   color: #966928;
-  font-size: 0.68rem;
+  font-size: 0.82rem;
   font-weight: 900;
   letter-spacing: 0.11em;
   text-transform: uppercase;
@@ -51,7 +51,7 @@
 
 .practice-card { background: #e7eee1; }
 .prayer-card { background: #f5e9cb; }
-.practice-card .card-kicker, .prayer-card .card-kicker { color: #6e5c2d; font-size: 0.6rem; }
+.practice-card .card-kicker, .prayer-card .card-kicker { color: #6e5c2d; font-size: 0.75rem; }
 .practice-card p, .prayer-card p { margin: 0.55rem 0 0; color: #344c42; font-family: var(--font-display); font-size: 0.96rem; line-height: 1.5; }
 
 .journey-stage > .quiet-link { margin-top: 1rem; }
@@ -74,7 +74,7 @@
 }
 
 .quiz-option:hover { background: var(--cream); }
-.quiz-option > span { display: grid; width: 25px; height: 25px; place-items: center; border-radius: 50%; color: var(--ink-soft); background: var(--cream); font-size: 0.6rem; font-weight: 900; flex-shrink: 0; }
+.quiz-option > span { display: grid; width: 25px; height: 25px; place-items: center; border-radius: 50%; color: var(--ink-soft); background: var(--cream); font-size: 0.75rem; font-weight: 900; flex-shrink: 0; }
 .quiz-option.is-selected { border-color: rgba(23, 51, 60, 0.42); background: rgba(var(--tint-rgb), 0.38); }
 .quiz-option.is-correct { border-color: #6d9571; background: #e3eee0; }
 .quiz-option.is-correct > span { color: var(--white); background: #6d9571; }
@@ -89,9 +89,9 @@
 }
 
 .quiz-feedback.is-kind { background: #f4e9ce; }
-.quiz-feedback strong { font-size: 0.74rem; }
+.quiz-feedback strong { font-size: 0.89rem; }
 .quiz-feedback p { margin: 0.25rem 0 0; color: var(--ink-soft); font-size: 0.76rem; line-height: 1.5; }
-.revisit-note { margin: 0.8rem 0 0; color: var(--ink-soft); font-size: 0.68rem; }
+.revisit-note { margin: 0.8rem 0 0; color: var(--ink-soft); font-size: 0.82rem; }
 
 .done-stage { position: relative; overflow: hidden; }
 .done-sunburst {
@@ -119,7 +119,7 @@
   text-align: left;
 }
 .done-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.65rem; }
-.verse-footnote { margin: 1.5rem 0 0; color: #8a9697; font-size: 0.6rem; }
+.verse-footnote { margin: 1.5rem 0 0; color: var(--ink-soft); font-size: 0.75rem; }
 
 @media (max-width: 640px) {
   .journey-stage { margin-top: 0; padding: 1.5rem; border-radius: 20px; }

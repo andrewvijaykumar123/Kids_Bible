@@ -61,7 +61,7 @@
   border-radius: 999px;
   color: var(--age-ink, var(--ink));
   background: rgba(255, 255, 255, 0.58);
-  font-size: 0.67rem;
+  font-size: 0.8rem;
   font-weight: 900;
 }
 
@@ -77,7 +77,7 @@
 .age-meta {
   margin-top: auto;
   color: var(--age-ink, var(--ink-soft));
-  font-size: 0.63rem;
+  font-size: 0.76rem;
   font-weight: 800;
   letter-spacing: 0.04em;
 }

@@ -6,7 +6,7 @@
   background: #d9e8e5;
 }
 
-.story-artwork svg { width: 100%; height: 100%; }
+.story-artwork svg { width: 100%; height: 100%; filter: saturate(1.25) contrast(1.08); }
 .art-sky-top { stop-color: var(--art-sky-top); }
 .art-sky-bottom { stop-color: var(--art-sky-bottom); }
 .art-halo-inner { stop-color: var(--art-halo); stop-opacity: 0.62; }
@@ -149,14 +149,14 @@
   gap: 0.75rem;
   margin-bottom: 0.65rem;
   color: var(--ink-soft);
-  font-size: 0.6rem;
+  font-size: 0.75rem;
   font-weight: 850;
   letter-spacing: 0.06em;
   text-transform: uppercase;
 }
 
 .story-card-meta > span { display: inline-flex; align-items: center; gap: 0.25rem; }
-.story-done { margin-left: auto; padding: 0.18rem 0.4rem; border-radius: 999px; color: #48704d; background: #e0ebdb; font-size: 0.52rem; }
+.story-done { margin-left: auto; padding: 0.18rem 0.4rem; border-radius: 999px; color: #48704d; background: #e0ebdb; font-size: 0.75rem; }
 .story-card h3 { margin-bottom: 0.4rem; font-family: var(--font-display); font-size: 1.34rem; font-weight: 560; line-height: 1.15; }
 .story-card p { margin-bottom: 1rem; color: var(--ink-soft); font-size: 0.77rem; line-height: 1.5; }
 
@@ -166,6 +166,6 @@
   gap: 0.35rem;
   margin-top: auto;
   color: var(--ink);
-  font-size: 0.7rem;
+  font-size: 0.84rem;
   font-weight: 850;
 }

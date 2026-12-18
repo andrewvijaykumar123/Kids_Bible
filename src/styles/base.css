@@ -1,7 +1,7 @@
 :root {
   --ink: #17333c;
   --ink-deep: #10262e;
-  --ink-soft: #34545d;
+  --ink-soft: #2a444d;
   --cream: #f7f1e5;
   --cream-deep: #ede2cf;
   --paper: #fffdf8;
@@ -122,7 +122,7 @@ img, svg { display: block; }
   gap: 0.4rem;
   margin-bottom: 1rem;
   color: var(--ink-soft);
-  font-size: 0.72rem;
+  font-size: 0.86rem;
   font-weight: 850;
   line-height: 1.4;
   letter-spacing: 0.13em;
@@ -260,7 +260,7 @@ img, svg { display: block; }
   color: var(--ink);
   background: transparent;
   font: inherit;
-  font-size: 0.72rem;
+  font-size: 0.86rem;
   font-weight: 850;
   text-align: left;
   text-decoration: underline;
@@ -283,7 +283,7 @@ img, svg { display: block; }
 }
 
 .field-label span {
-  color: #849397;
+  color: var(--ink-soft);
   font-weight: 600;
   letter-spacing: 0;
   text-transform: none;
@@ -293,7 +293,7 @@ img, svg { display: block; }
   display: inline-flex;
   align-items: center;
   gap: 0.4rem;
-  font-size: 0.7rem;
+  font-size: 0.84rem;
   font-weight: 900;
   letter-spacing: 0.1em;
   text-transform: uppercase;

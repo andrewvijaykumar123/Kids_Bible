@@ -33,4 +33,4 @@
 .offline-shell h1, .not-found-shell h1 { margin-bottom: 0.8rem; font-size: clamp(2.3rem, 6vw, 3.6rem); }
 .offline-shell p, .not-found-shell p { max-width: 460px; margin-bottom: 1.4rem; color: var(--ink-soft); font-size: 0.9rem; }
 .offline-shell .brand, .not-found-shell .brand { margin-bottom: 2rem; }
-.offline-note { margin-top: 1.2rem; color: #7f8c8c; font-size: 0.66rem; }
+.offline-note { margin-top: 1.2rem; color: var(--ink-soft); font-size: 0.79rem; }

@@ -72,7 +72,7 @@ html[data-tradition="anglican"] { --gold: #c9b05a; --gold-soft: #ebdca6; --sage:
 .seed-button[aria-expanded="true"] { transform: rotate(135deg) scale(1.05); }
 .seed-petal { position: absolute; z-index: 1; right: 2px; bottom: 2px; width: 52px; height: 52px; border-radius: 50%; display: grid; place-items: center; background: var(--paper); color: var(--ink); box-shadow: var(--depth-2); border: 1px solid var(--line); text-decoration: none; }
 .seed-petal.is-hot, .seed-petal:focus-visible { background: var(--ink-fill); color: #f7f1e5; outline: 3px solid var(--gold); outline-offset: 2px; }
-.seed-petal small { position: absolute; top: calc(100% + 3px); font-size: 0.66rem; font-weight: 800; color: var(--ink); background: var(--paper); border-radius: 999px; padding: 1px 7px; white-space: nowrap; box-shadow: var(--depth-1); }
+.seed-petal small { position: absolute; top: calc(100% + 3px); font-size: 0.79rem; font-weight: 800; color: var(--ink); background: var(--paper); border-radius: 999px; padding: 1px 7px; white-space: nowrap; box-shadow: var(--depth-1); }
 .seed-scrim { position: fixed; inset: 0; z-index: 0; background: rgba(16, 38, 46, 0.35); backdrop-filter: blur(3px); }
 
 .search-scrim { position: fixed; inset: 0; z-index: 90; background: rgba(16, 38, 46, 0.5); backdrop-filter: blur(6px); display: grid; align-items: start; justify-items: center; padding: 12vh 16px 16px; }

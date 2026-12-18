@@ -96,8 +96,8 @@
 }
 
 .install-prompt strong { display: block; font-size: 0.78rem; }
-.install-prompt span { display: block; color: rgba(255, 255, 255, 0.62); font-size: 0.64rem; line-height: 1.35; }
-.install-prompt .text-button { border: 0; color: var(--gold); background: transparent; font-size: 0.72rem; font-weight: 850; cursor: pointer; }
+.install-prompt span { display: block; color: rgba(255, 255, 255, 0.62); font-size: 0.77rem; line-height: 1.35; }
+.install-prompt .text-button { border: 0; color: var(--gold); background: transparent; font-size: 0.86rem; font-weight: 850; cursor: pointer; }
 .install-prompt .icon-button { width: 44px; height: 44px; border-color: rgba(255, 255, 255, 0.1); color: rgba(255, 255, 255, 0.6); background: transparent; }
 
 @media (min-width: 1024px) {
@@ -207,13 +207,13 @@
   border-radius: 50%;
   color: var(--ink);
   background: var(--gold-soft);
-  font-size: 0.72rem;
+  font-size: 0.86rem;
 }
 
 .pwa-install-card .pwa-install-note {
   margin: 1.15rem 0 0;
-  color: #6f7f81;
-  font-size: 0.67rem;
+  color: var(--ink-soft);
+  font-size: 0.8rem;
   font-weight: 800;
   letter-spacing: 0.04em;
   text-transform: uppercase;
