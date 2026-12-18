@@ -170,6 +170,20 @@ export function StoriesView() {
               }}
             />
           </label>
+          <button
+            type="button"
+            className={cn("save-filter", savedOnly && "is-active")}
+            aria-pressed={savedOnly}
+            aria-label="Saved stories"
+            disabled={!profile}
+            title={!profile ? "Choose a path to save stories" : undefined}
+            onClick={() => {
+              setSavedOnly((value) => !value);
+              setPage(0);
+            }}
+          >
+            <Bookmark size={16} fill={savedOnly ? "currentColor" : "none"} aria-hidden="true" /> <span>Saved</span>
+          </button>
           <div className="library-quick-filters">
             <label className="library-select">
               <span>Theme</span>
@@ -245,19 +259,6 @@ export function StoriesView() {
                 <option value="plan">Daily plan</option>
               </select>
             </label>
-            <button
-              type="button"
-              className={cn("save-filter", savedOnly && "is-active")}
-              aria-pressed={savedOnly}
-              disabled={!profile}
-              title={!profile ? "Choose a path to save stories" : undefined}
-              onClick={() => {
-                setSavedOnly((value) => !value);
-                setPage(0);
-              }}
-            >
-              <Bookmark size={16} fill={savedOnly ? "currentColor" : "none"} /> Saved
-            </button>
           </div>
         </div>
       </section>

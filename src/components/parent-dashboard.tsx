@@ -9,7 +9,7 @@ import { ExperienceSettings, SafetyExplainer } from "@/components/parent-setting
 import { ParentAccount } from "@/components/parent-account";
 import { AnalyticsConsent } from "@/components/analytics-consent";
 import { ParentInsights } from "@/components/parent-insights";
-import { STORIES } from "@/content/stories";
+import { LIBRARY_CATALOG } from "@/content/stories/catalog";
 
 export function ParentDashboard() {
   const { profile } = useProfile();
@@ -48,7 +48,7 @@ export function ParentDashboard() {
         <div><strong>{profile.completedStories.length}</strong><span>stories explored</span></div>
         <div><strong>{profile.moments}</strong><span>reflective moments</span></div>
         <div><strong>{profile.savedStories.length}</strong><span>saved stories</span></div>
-        <div><strong>{STORIES.length}</strong><span>in the pilot library</span></div>
+        <div><strong>{LIBRARY_CATALOG.length}</strong><span>stories in the library</span></div>
       </motion.section>
 
       <div className="parent-grid">
