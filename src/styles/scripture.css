@@ -20,10 +20,10 @@
   padding: clamp(1.6rem, 4vw, 3rem);
   overflow: hidden;
   border-radius: 28px;
-  color: var(--white);
+  color: #fffdf7;
   background:
     radial-gradient(circle at 90% 10%, rgba(239, 189, 98, 0.21), transparent 20rem),
-    var(--ink);
+    var(--ink-fill);
   box-shadow: var(--shadow);
 }
 

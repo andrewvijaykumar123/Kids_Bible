@@ -3,30 +3,30 @@
   --radius-sm: 20px;
   --radius: 30px;
   --radius-lg: 44px;
-  --world-accent: var(--coral);
+  --world-accent: #bd4f30;
 }
 
 :root[data-world="6-8"] {
   --radius-sm: 18px;
   --radius: 26px;
   --radius-lg: 38px;
-  --world-accent: var(--gold);
+  --world-accent: #9a5f0c;
 }
 
-:root[data-world="9-12"] { --world-accent: var(--sky); }
+:root[data-world="9-12"] { --world-accent: #2b6f80; }
 
 :root[data-world="13-15"] {
   --radius-sm: 12px;
   --radius: 18px;
   --radius-lg: 28px;
-  --world-accent: var(--violet);
+  --world-accent: #66548f;
 }
 
 :root[data-world="16-18"] {
   --radius-sm: 10px;
   --radius: 14px;
   --radius-lg: 22px;
-  --world-accent: var(--sage);
+  --world-accent: #44704f;
 }
 
 /* Little explorers get bouncier controls; older teens a quieter press. */
@@ -34,7 +34,7 @@
 :root[data-world="6-8"] .button:active { transform: scale(0.94); }
 :root[data-world="16-18"] .mascot { display: none; }
 
-.app-header .age-chip,
+.app-header .age-chip svg,
 .rail-link.is-active svg,
 .bottom-link.is-active svg { color: var(--world-accent, currentColor); }
 

@@ -39,8 +39,7 @@ async function forward(request: NextRequest, context: { params: Promise<{ path: 
       status: upstream.status,
       headers: { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "private, no-store" },
     });
-    const cookie = upstream.headers.get("set-cookie");
-    if (cookie) response.headers.set("set-cookie", cookie);
+    for (const cookie of upstream.headers.getSetCookie()) response.headers.append("set-cookie", cookie);
     return response;
   } catch {
     return NextResponse.json({ error: "Grownup accounts are unavailable right now." }, { status: 502 });

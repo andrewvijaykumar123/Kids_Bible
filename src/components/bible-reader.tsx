@@ -623,7 +623,7 @@ function BibleReaderBody({
 
         <label className="bible-chapter-select">
           <span>Chapter</span>
-          <select value={chapter} onChange={(event) => goToChapter(Number(event.target.value))}>
+          <select aria-label="Chapter" value={chapter} onChange={(event) => goToChapter(Number(event.target.value))}>
             {chapterNumbers.map((number) => (
               <option value={number} key={number}>
                 {number} of {chapterNumbers[chapterNumbers.length - 1]}

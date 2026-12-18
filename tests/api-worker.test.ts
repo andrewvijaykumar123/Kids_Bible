@@ -197,6 +197,17 @@ describe("encrypted profile sync", () => {
   });
 });
 
+describe("routing", () => {
+  it("returns 404 for unknown routes whether or not you are signed in, and 401 for real protected routes", async () => {
+    expect((await call("GET", "/v2/nope")).status).toBe(404);
+    expect((await call("POST", "/v2/nope", {})).status).toBe(404);
+    const cookie = await signIn();
+    expect((await call("GET", "/v2/nope", undefined, cookie)).status).toBe(404);
+    expect((await call("GET", "/v2/sync")).status).toBe(401);
+    expect((await call("GET", "/v2/session")).status).toBe(200);
+  });
+});
+
 describe("account rights and cleanup", () => {
   it("exports and then fully deletes a guardian's data", async () => {
     const cookie = await signIn();

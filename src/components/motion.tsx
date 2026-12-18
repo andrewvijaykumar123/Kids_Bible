@@ -15,7 +15,7 @@ import { useEffect, useSyncExternalStore, type ReactNode } from "react";
 import { useProfile } from "@/components/profile-provider";
 import { feedback, unlockAudio } from "@/lib/sfx";
 import { enableDpadNavigation } from "@/lib/spatial-nav";
-import { computeTier, readDeviceHints, type MotionTier } from "@/lib/tier";
+import { computeTier, isTvDevice, readDeviceHints, type MotionTier } from "@/lib/tier";
 import { cn } from "@/lib/utils";
 
 const EASE = [0.22, 1, 0.36, 1] as const;
@@ -77,6 +77,13 @@ export function MotionRoot({ children }: { children: ReactNode }) {
   }, [themePref]);
 
   const { reading, contrast, locale, ageId } = profile ?? {};
+  useEffect(() => {
+    const root = document.documentElement;
+    if (isTvDevice()) root.dataset.tv = "true";
+    return () => {
+      delete root.dataset.tv;
+    };
+  }, []);
   useEffect(() => {
     const root = document.documentElement;
     const data: Record<string, string | undefined> = { reading, contrast, world: ageId };

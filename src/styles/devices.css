@@ -1,0 +1,117 @@
+/* Device quality layer: loaded last. Fixes found by the multi-device audit (phone, tablet, laptop, desktop, TV). */
+
+/* Decorative circles must never create sideways scrolling. */
+.welcome-shell,
+.marketing {
+  overflow-x: clip;
+}
+
+/* ---------- Floating UI never covers reading content ---------- */
+.app-frame[data-reading="true"] .seed-root { display: none; }
+
+@media (max-width: 1023px) {
+  .app-frame[data-reading="true"] .mascot { display: none; }
+}
+
+/* Bible translation pickers: one compact row instead of two stacked full-width fields. */
+.reading-choices { gap: 0.5rem 0.9rem; margin-block: 0.6rem; }
+.reading-choice,
+.reading-choice:last-child { flex: 1 1 12rem; }
+.reading-choices .reading-choice select { min-height: 44px; font-size: 0.95rem; }
+.reading-choice > span { font-size: 0.78rem; }
+
+@media (max-width: 640px) {
+  .reading-choices { display: grid; grid-template-columns: 1fr 1fr; }
+  .reading-choice { min-width: 0; }
+  .reader-top-meta { flex-wrap: wrap; justify-content: flex-end; gap: 0.4rem; }
+  .reader-topbar .age-chip { display: none; }
+}
+
+/* The picture-discovery panel sits between the art and the card, so the card must not tuck under it. */
+.discover + .reader-card { margin-top: 1rem; }
+
+/* ---------- Touch: every control is at least 44px ---------- */
+@media (pointer: coarse), (max-width: 1023px) {
+  .icon-button,
+  .icon-button-light { min-width: 44px; min-height: 44px; }
+  .age-chip { min-height: 44px; }
+  .site-footer a { display: inline-flex; align-items: center; min-height: 44px; }
+  .site-nav > a:not(.button) { display: inline-flex; align-items: center; min-height: 44px; padding-inline: 0.2rem; }
+  .mb-all { min-height: 44px; padding-inline: 0.9rem; }
+  .swatch {
+    width: 44px;
+    height: 44px;
+    padding: 9px;
+    border: 0;
+    background-clip: content-box;
+    box-shadow: none;
+  }
+  .swatch.is-active { outline: 3px solid var(--ink); outline-offset: -5px; border-radius: 50%; box-shadow: none; }
+}
+
+/* Very narrow phones: the age chip repeats the avatar and would crowd the header. */
+@media (max-width: 380px) {
+  .app-frame .app-header .age-chip { display: none; }
+}
+
+/* ---------- Phone landscape: a slim nav so content has room ---------- */
+@media (max-height: 540px) and (orientation: landscape) and (max-width: 1023px) {
+  .app-frame .app-header { padding-block: 0.4rem; }
+  .app-frame .app-main { padding-top: 0.5rem; padding-bottom: calc(68px + env(safe-area-inset-bottom)); }
+  .app-frame .bottom-nav { padding: 0.25rem; }
+  .app-frame .bottom-link { flex-direction: row; gap: 0.4rem; min-height: 44px; font-size: 0.8rem; }
+  .app-frame .seed-root { bottom: calc(76px + env(safe-area-inset-bottom)); }
+  .mascot { display: none; }
+  .reader-page .reader-card { margin-top: 0.75rem; }
+}
+
+/* ---------- Cards and heroes keep their text inside at every size ---------- */
+.story-card .story-card-meta { flex-wrap: wrap; gap: 0.35rem 0.7rem; }
+.story-card .story-done { margin-left: 0; }
+
+@media (min-width: 901px) {
+  .bible-page .bible-hero { grid-template-columns: minmax(0, 1fr) minmax(270px, 18rem); }
+}
+
+/* ---------- Today ---------- */
+.ach-badges { grid-template-columns: repeat(auto-fill, minmax(min(100%, 9rem), 1fr)); }
+
+/* ---------- Large screens and TV: sizes follow the root font so nothing is left behind ---------- */
+@media (min-width: 1800px) {
+  :root { --page-width: min(76rem, calc(100vw - 4rem)); }
+  .marketing .hero { min-height: 43rem; }
+  .marketing .hero-copy h1 { max-width: 42rem; font-size: clamp(3.4rem, 4.6vw, 5.2rem); }
+  .marketing .hero-lead { max-width: 35rem; }
+  .marketing .hero-art { height: 28rem; }
+  .marketing .hero-moment-card { width: min(20rem, 78%); }
+  .marketing .donation-card { flex-basis: 18rem; width: min(18rem, 100%); }
+}
+
+:root[data-tv="true"] { --page-width: min(76rem, calc(100vw - 4rem)); }
+
+/* ---------- TV (remote control, ten-foot UI) ---------- */
+:root[data-tv="true"] :is(a, button, select, input, textarea, summary, [tabindex], [role="button"]):focus-visible {
+  outline: 5px solid var(--gold);
+  outline-offset: 5px;
+  box-shadow: 0 0 0 11px rgba(var(--gold-rgb), 0.55);
+}
+
+:root[data-tv="true"] :is(.button, .rail-link, .bottom-link, .icon-button, .chapter-step, .quiz-option, .scramble-tile, .memory-item, .discover-chip) {
+  min-height: 56px;
+}
+
+:root[data-tv="true"] .app-main { padding-inline: max(2rem, 5vw); }
+:root[data-tv="true"] .seed-root,
+:root[data-tv="true"] .install-prompt { display: none; }
+
+@media (max-width: 1199px) {
+  :root[data-tv="true"] { font-size: 18px; }
+}
+
+/* A TV at 960px wide still gets the side rail instead of a phone-style bottom bar. */
+@media (min-width: 900px) and (max-width: 1023px) {
+  :root[data-tv="true"] .app-header,
+  :root[data-tv="true"] .bottom-nav { display: none; }
+  :root[data-tv="true"] .desktop-rail { display: flex; }
+  :root[data-tv="true"] .app-main { width: auto; margin-left: calc(1.4rem + 205px); }
+}

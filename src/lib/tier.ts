@@ -37,12 +37,27 @@ interface NavigatorHints {
   connection?: { saveData?: boolean };
 }
 
+export const TV_USER_AGENT =
+  /Tizen|Web0S|webOS|SMART-?TV|SmartTV|HbbTV|AppleTV|GoogleTV|Android ?TV|CrKey|BRAVIA|VIDAA|NetCast|Roku|AFT[A-Z]|AquosBrowser|Viera|PhilipsTV/iu;
+
+/** Smart TVs often report a small viewport, so the browser string counts as well as the screen shape. */
+export function detectTv(userAgent: string, wideAndPointerless: boolean): boolean {
+  return wideAndPointerless || TV_USER_AGENT.test(userAgent);
+}
+
 export function readDeviceHints(): Pick<TierInput, "saveData" | "memoryGb" | "cores" | "tv"> {
   const nav = navigator as Navigator & NavigatorHints;
   return {
     saveData: Boolean(nav.connection?.saveData),
     memoryGb: typeof nav.deviceMemory === "number" ? nav.deviceMemory : null,
     cores: typeof nav.hardwareConcurrency === "number" ? nav.hardwareConcurrency : null,
-    tv: window.matchMedia("(min-width: 1200px) and (hover: none), (min-width: 1200px) and (pointer: none)").matches,
+    tv: isTvDevice(),
   };
+}
+
+export function isTvDevice(): boolean {
+  return detectTv(
+    navigator.userAgent,
+    window.matchMedia("(min-width: 1200px) and (hover: none), (min-width: 1200px) and (pointer: none)").matches,
+  );
 }

@@ -48,10 +48,10 @@
   padding: 1.35rem;
   overflow: hidden;
   border-radius: 24px;
-  color: var(--white);
+  color: #fffdf7;
   background:
     radial-gradient(circle at 90% 10%, rgba(239, 189, 98, 0.28), transparent 9rem),
-    var(--ink);
+    var(--ink-fill);
   box-shadow: var(--shadow-sm);
 }
 

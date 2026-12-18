@@ -39,7 +39,7 @@ export default function SearchPalette({ onClose }: { onClose: () => void }) {
   return (
     <div className="search-scrim" onPointerDown={(event) => event.target === event.currentTarget && onClose()}>
       <motion.div
-        className="search-box"
+        className="palette-box"
         role="dialog"
         aria-modal="true"
         aria-label="Search"

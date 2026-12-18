@@ -49,6 +49,7 @@ export function Achievements() {
         <Link className="button button-soft" href="/scramble">Verse scramble</Link>
         <Link className="button button-soft" href="/devotion">Family devotion</Link>
       </div>
+      {gardenSlots(profile.completedStories.length).some((kind) => kind !== "empty") && (
       <ul className="ach-garden" aria-label={`Your garden: ${profile.completedStories.length} stories grown`}>
         {gardenSlots(profile.completedStories.length).map((kind, i) => (
           <li key={i} data-kind={kind} aria-hidden="true">
@@ -56,6 +57,7 @@ export function Achievements() {
           </li>
         ))}
       </ul>
+      )}
       <ul className="ach-badges" aria-label={`${earned.size} of ${BADGES.length} badges earned`}>
         {BADGES.map((badge) => {
           const has = earned.has(badge.id);

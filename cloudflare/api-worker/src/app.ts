@@ -116,6 +116,11 @@ async function authenticate(request: Request, deps: Deps, now: Date): Promise<Gu
   return row ? { id: String(row.id), email: String(row.email), sessionId: String(row.session_id) } : null;
 }
 
+const ROUTES = new Set([
+  "GET /v2/session", "POST /v2/auth/request", "POST /v2/auth/verify", "POST /v2/auth/logout",
+  "GET /v2/sync", "PUT /v2/sync", "GET /v2/account/export", "DELETE /v2/account",
+]);
+
 export async function handle(request: Request, deps: Deps): Promise<Response> {
   const { db, config } = deps;
   if (!config.pepper || !config.syncKey) return fail("Service is not configured.", 503);
@@ -127,6 +132,9 @@ export async function handle(request: Request, deps: Deps): Promise<Response> {
   const method = request.method;
 
   if (path === "/health" && method === "GET") return json({ status: "ok" });
+
+  // Unknown routes are 404 for everyone; only real routes reveal whether you are signed in.
+  if (!ROUTES.has(`${method} ${path}`)) return fail("Not found.", 404);
 
   // Cookie-authenticated, state-changing calls must come from our own site.
   if (method !== "GET" && request.headers.get("origin") !== config.appOrigin) {

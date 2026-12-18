@@ -115,10 +115,10 @@
   flex-direction: column;
   padding: 1.5rem;
   border-radius: 25px;
-  color: var(--white);
+  color: #fffdf7;
   background:
     radial-gradient(circle at 100% 0%, rgba(239, 189, 98, 0.2), transparent 14rem),
-    var(--ink);
+    var(--ink-fill);
 }
 
 .promise-card .card-kicker { color: rgba(255, 253, 247, 0.62); }

@@ -41,6 +41,10 @@ function isNavActive(pathname: string, href: string): boolean {
   return pathname === href || pathname.startsWith(`${href}/`);
 }
 
+function isReadingRoute(pathname: string): boolean {
+  return /^\/(stories\/|bible\/[^/]|quiz|memory|scramble|bedtime|devotion)/u.test(pathname);
+}
+
 function isPublicJourney(pathname: string): boolean {
   return (
     pathname === "/stories" ||
@@ -89,7 +93,7 @@ export function AppShell({ children }: { children: ReactNode }) {
   const age = getAgeBand(profile?.ageId ?? "9-12");
 
   return (
-    <div className="app-frame">
+    <div className="app-frame" data-reading={isReadingRoute(pathname) ? "true" : undefined}>
       <header className={cn("app-header", scrolled && "is-scrolled")}>
         <Brand />
         <div className="app-header-right">
