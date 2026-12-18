@@ -103,7 +103,7 @@ body {
   bottom: -40%;
   left: -70%;
   width: 40%;
-  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.24), transparent);
+  background: linear-gradient(90deg, transparent, rgba(var(--glass-rgb), 0.24), transparent);
   transform: skewX(-18deg);
   transition: left 520ms var(--ease-out-soft);
   pointer-events: none;
@@ -136,8 +136,7 @@ body {
 
 /* Stable app shell with a moving light for the current destination. */
 .app-frame {
-  background:
-    radial-gradient(circle at 92% -4%, rgba(239, 189, 98, 0.18), transparent 27rem),
+  background: radial-gradient(circle at 92% -4%, rgba(239, 189, 98, 0.18), transparent 27rem),
     radial-gradient(circle at 4% 58%, rgba(141, 188, 199, 0.11), transparent 22rem),
     var(--cream);
 }
@@ -225,8 +224,7 @@ body {
   position: absolute;
   inset: 0;
   z-index: 2;
-  background:
-    linear-gradient(115deg, rgba(255, 255, 255, 0.12), transparent 34%),
+  background: linear-gradient(115deg, rgba(var(--glass-rgb), 0.12), transparent 34%),
     linear-gradient(0deg, rgba(12, 34, 38, 0.1), transparent 38%);
   pointer-events: none;
 }
@@ -360,7 +358,7 @@ body {
 .filter-chips { scroll-behavior: smooth; }
 
 .filter-chip:not(.is-active) {
-  border-color: rgba(23, 51, 60, 0.08);
+  border-color: var(--line);
   background: rgba(var(--glass-rgb), 0.52);
 }
 
@@ -385,8 +383,7 @@ body {
 
 .reader-card {
   border-color: rgba(176, 121, 45, 0.16);
-  background:
-    linear-gradient(90deg, rgba(var(--tint-rgb), 0.22), transparent 3%),
+  background: linear-gradient(90deg, rgba(var(--tint-rgb), 0.22), transparent 3%),
     var(--paper);
 }
 
@@ -475,8 +472,7 @@ body {
 }
 
 .done-stage {
-  background:
-    radial-gradient(circle at 50% 0%, rgba(239, 189, 98, 0.24), transparent 23rem),
+  background: radial-gradient(circle at 50% 0%, rgba(239, 189, 98, 0.24), transparent 23rem),
     var(--paper);
 }
 
@@ -585,8 +581,7 @@ body {
 
 .rhythm-card {
   isolation: isolate;
-  background:
-    radial-gradient(circle at 100% 0%, rgba(239, 189, 98, 0.08), transparent 9rem),
+  background: radial-gradient(circle at 100% 0%, rgba(239, 189, 98, 0.08), transparent 9rem),
     rgba(var(--glass-rgb), 0.62);
 }
 
@@ -610,9 +605,8 @@ body {
 /* Age selection reveals a different landscape, not a different app. */
 .welcome-aside {
   transition: background var(--motion-scene) ease, color var(--motion-scene) ease;
-  background:
-    radial-gradient(circle at 82% 18%, rgba(255, 255, 255, 0.42), transparent 14rem),
-    linear-gradient(160deg, var(--age-tint), #ebe0cc);
+  background: radial-gradient(circle at 82% 18%, rgba(var(--glass-rgb), 0.42), transparent 14rem),
+    linear-gradient(160deg, var(--age-tint), var(--tint-cream));
 }
 
 .welcome-aside::before {
@@ -620,8 +614,7 @@ body {
   position: absolute;
   inset: 0;
   z-index: 0;
-  background:
-    radial-gradient(circle at 60% 68%, rgba(239, 189, 98, 0.3), transparent 10rem),
+  background: radial-gradient(circle at 60% 68%, rgba(239, 189, 98, 0.3), transparent 10rem),
     linear-gradient(180deg, transparent 55%, rgba(23, 51, 60, 0.08));
   pointer-events: none;
 }
@@ -641,7 +634,7 @@ body {
   z-index: -1;
   width: 170px;
   height: 170px;
-  border: 1px solid rgba(23, 51, 60, 0.06);
+  border: 1px solid var(--line);
   border-radius: 50%;
 }
 
@@ -730,8 +723,7 @@ body {
 /* Scripture and study surfaces feel illuminated, but never busy. */
 .scripture-emblem {
   position: relative;
-  background:
-    radial-gradient(circle at 35% 25%, rgba(255, 255, 255, 0.7), transparent 45%),
+  background: radial-gradient(circle at 35% 25%, rgba(var(--glass-rgb), 0.7), transparent 45%),
     var(--gold-soft);
 }
 
@@ -739,7 +731,7 @@ body {
   content: "";
   position: absolute;
   inset: 10px;
-  border: 1px solid rgba(23, 51, 60, 0.08);
+  border: 1px solid var(--line);
   border-radius: 50%;
 }
 
@@ -799,8 +791,7 @@ body {
 }
 
 .verse-tile.is-selected {
-  background:
-    linear-gradient(180deg, rgba(239, 189, 98, 0.09), transparent 38%),
+  background: linear-gradient(180deg, rgba(239, 189, 98, 0.09), transparent 38%),
     var(--paper);
 }
 
@@ -912,8 +903,7 @@ body {
 .bible-paper {
   position: relative;
   overflow: hidden;
-  background:
-    linear-gradient(90deg, rgba(var(--tint-rgb), 0.2), transparent 2.5%),
+  background: linear-gradient(90deg, rgba(var(--tint-rgb), 0.2), transparent 2.5%),
     var(--paper);
   animation: paper-edge 420ms var(--ease-out-soft) both;
 }
@@ -951,7 +941,7 @@ body {
     left: 50%;
     width: min(540px, calc(100% - 2rem));
     padding: 0.4rem;
-    border: 1px solid rgba(23, 51, 60, 0.11);
+    border: 1px solid var(--line);
     border-radius: 22px;
     box-shadow: 0 16px 44px rgba(20, 43, 45, 0.16);
     transform: translateX(-50%);

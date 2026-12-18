@@ -49,9 +49,10 @@
   .swatch.is-active { outline: 3px solid var(--ink); outline-offset: -5px; border-radius: 50%; box-shadow: none; }
 }
 
-/* Very narrow phones: the age chip repeats the avatar and would crowd the header. */
-@media (max-width: 380px) {
+/* Phones: the header holds the brand plus three controls; the age chip lives in Grownups and the avatar page. */
+@media (max-width: 599px) {
   .app-frame .app-header .age-chip { display: none; }
+  .app-frame .app-header-right { gap: 0.25rem; }
 }
 
 /* ---------- Phone landscape: a slim nav so content has room ---------- */

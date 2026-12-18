@@ -4,6 +4,7 @@ import "@/styles/marketing.css";
 import "@/styles/story-art.css";
 import "@/styles/responsive.css";
 import { Brand } from "@/components/brand";
+import { ThemeToggle } from "@/components/theme-toggle";
 import { ReadingProgress } from "@/components/motion";
 import { DonationSection } from "@/components/landing/donation";
 import { LandingHero } from "@/components/landing/hero";
@@ -27,6 +28,7 @@ export default function LandingPage() {
           <a href="#ages">Every age</a>
           <a href="#stories">Stories</a>
           <a href="#safe">Safety</a>
+          <ThemeToggle />
           <Link className="button button-ghost button-small" href="/welcome">
             Begin <ArrowRight size={16} aria-hidden="true" />
           </Link>

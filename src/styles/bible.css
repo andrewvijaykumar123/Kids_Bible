@@ -14,8 +14,7 @@
   padding: clamp(1.5rem, 4vw, 3rem);
   border: 1px solid var(--line);
   border-radius: 32px;
-  background:
-    radial-gradient(circle at 80% 15%, rgba(239, 189, 98, 0.24), transparent 17rem),
+  background: radial-gradient(circle at 80% 15%, rgba(239, 189, 98, 0.24), transparent 17rem),
     linear-gradient(135deg, rgba(var(--glass-rgb), 0.96), rgba(var(--tint-rgb), 0.62));
   box-shadow: var(--shadow-sm);
 }
@@ -27,7 +26,7 @@
   bottom: -112px;
   width: 250px;
   height: 250px;
-  border: 1px solid rgba(23, 51, 60, 0.08);
+  border: 1px solid var(--line);
   border-radius: 50%;
   pointer-events: none;
 }
@@ -49,8 +48,7 @@
   overflow: hidden;
   border-radius: 24px;
   color: #fffdf7;
-  background:
-    radial-gradient(circle at 90% 10%, rgba(239, 189, 98, 0.28), transparent 9rem),
+  background: radial-gradient(circle at 90% 10%, rgba(239, 189, 98, 0.28), transparent 9rem),
     var(--ink-fill);
   box-shadow: var(--shadow-sm);
 }
@@ -65,14 +63,14 @@
   line-height: 1;
 }
 
-.bible-card-kicker { color: var(--gold); font-size: 0.75rem; font-weight: 900; letter-spacing: 0.12em; text-transform: uppercase; }
+.bible-card-kicker { color: #f6cd69; font-size: 0.75rem; font-weight: 900; letter-spacing: 0.12em; text-transform: uppercase; }
 .bible-hero-card > strong { margin-top: 0.75rem; font-family: var(--font-display); font-size: 4.4rem; font-weight: 500; line-height: 0.8; }
-.bible-hero-card > span:not(.bible-card-kicker) { margin-top: 0.2rem; color: rgba(255, 253, 247, 0.68); font-size: 0.84rem; font-weight: 800; letter-spacing: 0.05em; text-transform: uppercase; }
+.bible-hero-card > span:not(.bible-card-kicker) { margin-top: 0.2rem; color: rgba(255, 253, 247, 0.8); font-size: 0.84rem; font-weight: 800; letter-spacing: 0.05em; text-transform: uppercase; }
 .bible-card-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 0.7rem; margin-top: 1.25rem; padding-top: 1rem; border-top: 1px solid rgba(255, 255, 255, 0.14); }
 .bible-card-stats div { display: flex; flex-direction: column; }
 .bible-card-stats b { font-family: var(--font-display); font-size: 1.2rem; font-weight: 500; }
-.bible-card-stats span { color: rgba(255, 253, 247, 0.52); font-size: 0.75rem; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase; }
-.bible-hero-card p { position: relative; z-index: 1; margin: 1rem 0 0; color: rgba(255, 253, 247, 0.45); font-size: 0.75rem; line-height: 1.5; }
+.bible-card-stats span { color: rgba(255, 253, 247, 0.8); font-size: 0.75rem; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase; }
+.bible-hero-card p { position: relative; z-index: 1; margin: 1rem 0 0; color: rgba(255, 253, 247, 0.8); font-size: 0.75rem; line-height: 1.5; }
 
 .bible-guidance {
   display: grid;
@@ -86,8 +84,8 @@
   box-shadow: var(--shadow-sm);
 }
 
-.bible-guidance[data-tier="little"] { background: linear-gradient(135deg, #fffaf0, #f8dfaa); }
-.bible-guidance-icon { display: grid; width: 48px; height: 48px; place-items: center; border-radius: 15px; color: #8a5a1c; background: var(--gold-soft); }
+.bible-guidance[data-tier="little"] { background: linear-gradient(135deg, var(--paper), var(--tint-gold)); }
+.bible-guidance-icon { display: grid; width: 48px; height: 48px; place-items: center; border-radius: 15px; color: var(--on-gold); background: var(--gold-soft); }
 .bible-guidance .eyebrow { margin-bottom: 0.25rem; font-size: 0.75rem; }
 .bible-guidance h2 { margin-bottom: 0.3rem; font-size: clamp(1.2rem, 2vw, 1.55rem); }
 .bible-guidance p { margin: 0; color: var(--ink-soft); font-size: 0.78rem; line-height: 1.55; }
@@ -98,7 +96,7 @@
 .bible-bookmarks .section-heading h2 { margin: 0; font-size: 1.3rem; }
 .bookmark-row { display: flex; flex-wrap: wrap; gap: 0.45rem; }
 .bookmark-chip { display: inline-flex; align-items: center; gap: 0.35rem; padding: 0.55rem 0.8rem; border: 1px solid var(--line); border-radius: 999px; background: rgba(var(--glass-rgb), 0.72); font-size: 0.86rem; font-weight: 800; }
-.bookmark-chip:hover { border-color: rgba(23, 51, 60, 0.34); background: var(--paper); }
+.bookmark-chip:hover { border-color: var(--line); background: var(--paper); }
 
 .bible-library { padding: clamp(1.1rem, 3vw, 1.8rem); border: 1px solid var(--line); border-radius: 28px; background: rgba(var(--glass-rgb), 0.72); }
 .bible-library-heading { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 1rem; }
@@ -130,7 +128,7 @@
   transition: transform 160ms ease, border-color 160ms ease, box-shadow 160ms ease;
 }
 
-.book-tile:hover { transform: translateY(-2px); border-color: rgba(23, 51, 60, 0.3); box-shadow: var(--shadow-sm); }
+.book-tile:hover { transform: translateY(-2px); border-color: var(--line); box-shadow: var(--shadow-sm); }
 .book-tile-number { color: var(--ink-soft); font-family: var(--font-display); font-size: 0.79rem; }
 .book-tile-body { display: flex; min-width: 0; flex: 1; flex-direction: column; }
 .book-tile-body strong { overflow: hidden; font-size: 0.78rem; font-weight: 850; text-overflow: ellipsis; white-space: nowrap; }
@@ -143,12 +141,12 @@
   gap: 1rem;
   align-items: start;
   padding: 1.15rem 1.3rem;
-  border: 1px dashed rgba(23, 51, 60, 0.22);
+  border: 1px dashed var(--line);
   border-radius: 22px;
   background: rgba(var(--tint-rgb), 0.42);
 }
 
-.bible-grown-up-icon { padding: 0.35rem 0.6rem; border-radius: 999px; color: #7d541b; background: var(--gold-soft); font-size: 0.75rem; font-weight: 900; letter-spacing: 0.07em; text-transform: uppercase; white-space: nowrap; }
+.bible-grown-up-icon { padding: 0.35rem 0.6rem; border-radius: 999px; color: var(--on-gold); background: var(--gold-soft); font-size: 0.75rem; font-weight: 900; letter-spacing: 0.07em; text-transform: uppercase; white-space: nowrap; }
 .bible-grown-up-note h2 { margin-bottom: 0.3rem; font-size: 1.1rem; }
 .bible-grown-up-note p { margin: 0; color: var(--ink-soft); font-size: 0.89rem; line-height: 1.6; }
 
@@ -169,8 +167,7 @@
   padding: clamp(1.2rem, 3vw, 2rem);
   border: 1px solid var(--line);
   border-radius: 27px;
-  background:
-    radial-gradient(circle at 92% 14%, rgba(239, 189, 98, 0.24), transparent 14rem),
+  background: radial-gradient(circle at 92% 14%, rgba(239, 189, 98, 0.24), transparent 14rem),
     var(--paper);
   box-shadow: var(--shadow-sm);
 }
@@ -225,15 +222,15 @@
 .bible-before .eyebrow { margin-bottom: 0.3rem; font-size: 0.75rem; }
 .bible-before > p { margin: 0; color: var(--ink-soft); font-size: 0.79rem; line-height: 1.6; }
 .bible-content-note { border: 1px solid rgba(176, 121, 45, 0.24); background: rgba(var(--gold-rgb), 0.34); }
-.bible-content-note > span { color: #8a5a1c; font-size: 0.75rem; font-weight: 900; letter-spacing: 0.08em; text-transform: uppercase; }
+.bible-content-note > span { color: var(--on-gold); font-size: 0.75rem; font-weight: 900; letter-spacing: 0.08em; text-transform: uppercase; }
 .bible-content-note p { margin: 0.3rem 0 0; color: var(--ink-soft); font-size: 0.86rem; line-height: 1.55; }
 
-.together-badge { display: inline-flex; align-items: center; gap: 0.3rem; margin-bottom: 0.6rem; padding: 0.32rem 0.55rem; border-radius: 999px; color: #744a13; background: var(--gold-soft); font-size: 0.75rem; font-weight: 900; letter-spacing: 0.04em; }
+.together-badge { display: inline-flex; align-items: center; gap: 0.3rem; margin-bottom: 0.6rem; padding: 0.32rem 0.55rem; border-radius: 999px; color: var(--on-gold); background: var(--gold-soft); font-size: 0.75rem; font-weight: 900; letter-spacing: 0.04em; }
 
 .bible-paper {
   position: relative;
   padding: clamp(1.15rem, 3.5vw, 2.6rem);
-  border: 1px solid rgba(23, 51, 60, 0.11);
+  border: 1px solid var(--line);
   border-radius: 28px;
   background: var(--paper);
   box-shadow: 0 20px 55px rgba(27, 48, 47, 0.08);
@@ -265,9 +262,9 @@
   transition: background 160ms ease;
 }
 .bible-verse.is-speaking { background: rgba(var(--gold-rgb), 0.55); box-shadow: -6px 0 0 rgba(var(--gold-rgb), 0.55); }
-.verse-number { position: relative; min-width: 44px; min-height: 44px; padding: 0.18rem 0.2rem 0 0; border: 0; color: #85581c; background: transparent; font-size: 0.75rem; font-weight: 900; line-height: 2.05; text-align: right; cursor: pointer; }
-.verse-number:hover { color: #9b4a38; }
-.verse-body { color: #294750; font-size: clamp(1.02rem, 1.55vw, 1.13rem); line-height: 1.85; letter-spacing: -0.002em; }
+.verse-number { position: relative; min-width: 44px; min-height: 44px; padding: 0.18rem 0.2rem 0 0; border: 0; color: var(--on-gold); background: transparent; font-size: 0.75rem; font-weight: 900; line-height: 2.05; text-align: right; cursor: pointer; }
+.verse-number:hover { color: var(--on-rose); }
+.verse-body { color: var(--ink); font-size: clamp(1.02rem, 1.55vw, 1.13rem); line-height: 1.85; letter-spacing: -0.002em; }
 
 .bible-reader[data-tier="little"] .bible-text { max-width: 680px; }
 .bible-reader[data-tier="little"] .bible-verse { grid-template-columns: 2.75rem minmax(0, 1fr); gap: 0.45rem; margin-bottom: 1.15rem; }
@@ -275,11 +272,11 @@
 .bible-reader[data-tier="little"] .verse-number { font-size: 0.75rem; line-height: 2.2; }
 
 .glossary-word { display: inline; padding: 0; border: 0; border-bottom: 1.5px dotted #b07a32; color: inherit; background: transparent; font: inherit; line-height: inherit; cursor: pointer; }
-.glossary-word:hover { color: #8a5a1c; background: rgba(var(--gold-rgb), 0.55); }
+.glossary-word:hover { color: var(--on-gold); background: rgba(var(--gold-rgb), 0.55); }
 
-.chapter-glossary { margin-top: 0.8rem; padding-top: 0.7rem; border-top: 1px solid rgba(23, 51, 60, 0.12); }
+.chapter-glossary { margin-top: 0.8rem; padding-top: 0.7rem; border-top: 1px solid var(--line); }
 .chapter-glossary summary { color: var(--ink); font-size: 0.79rem; font-weight: 850; cursor: pointer; }
-.chapter-glossary summary span { display: inline-grid; min-width: 18px; height: 18px; margin-left: 0.25rem; place-items: center; border-radius: 999px; color: #744a13; background: var(--gold-soft); font-size: 0.75rem; }
+.chapter-glossary summary span { display: inline-grid; min-width: 18px; height: 18px; margin-left: 0.25rem; place-items: center; border-radius: 999px; color: var(--on-gold); background: var(--gold-soft); font-size: 0.75rem; }
 .chapter-glossary-list { display: grid; gap: 0.35rem; max-height: 220px; margin-top: 0.55rem; overflow: auto; padding-right: 0.25rem; }
 .chapter-glossary-list button { padding: 0.55rem 0.65rem; border: 1px solid var(--line); border-radius: 11px; text-align: left; background: rgba(var(--glass-rgb), 0.68); cursor: pointer; }
 .chapter-glossary-list button:hover { background: var(--paper); }
@@ -295,7 +292,7 @@
 .bible-pager { display: grid; grid-template-columns: 1fr 1fr; gap: 0.6rem; }
 .bible-pager-button { display: flex; align-items: center; gap: 0.5rem; padding: 0.7rem 0.8rem; border: 1px solid var(--line); border-radius: 14px; text-align: left; background: var(--paper); cursor: pointer; }
 .bible-pager-button.is-next { justify-content: flex-end; text-align: right; }
-.bible-pager-button:hover:not(:disabled) { border-color: rgba(23, 51, 60, 0.34); background: var(--cream); }
+.bible-pager-button:hover:not(:disabled) { border-color: var(--line); background: var(--cream); }
 .bible-pager-button span { display: flex; flex-direction: column; min-width: 0; }
 .bible-pager-button small { color: var(--ink-soft); font-size: 0.75rem; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase; }
 .bible-pager-button strong { overflow: hidden; font-size: 0.84rem; text-overflow: ellipsis; white-space: nowrap; }
@@ -326,13 +323,13 @@
   gap: 0.75rem;
   align-items: start;
   padding: 1rem;
-  border: 1px solid rgba(23, 51, 60, 0.16);
+  border: 1px solid var(--line);
   border-radius: 20px;
   background: var(--paper);
   box-shadow: var(--shadow-lg);
   animation: fade-up 180ms ease both;
 }
-.glossary-panel-icon { display: grid; width: 38px; height: 38px; place-items: center; border-radius: 12px; color: #744a13; background: var(--gold-soft); }
+.glossary-panel-icon { display: grid; width: 38px; height: 38px; place-items: center; border-radius: 12px; color: var(--on-gold); background: var(--gold-soft); }
 .glossary-panel .eyebrow { margin-bottom: 0.2rem; font-size: 0.75rem; }
 .glossary-panel h2 { margin-bottom: 0.25rem; font-size: 1.25rem; }
 .glossary-panel p { margin: 0; color: var(--ink-soft); font-size: 0.86rem; line-height: 1.55; }

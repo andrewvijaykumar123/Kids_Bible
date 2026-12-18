@@ -1,5 +1,7 @@
-/* Themes: day is the default token set in base.css. Night and bedtime remap the semantic tokens. */
-:root[data-theme="night"] .app-frame {
+/* Themes: day is the default token set in base.css. Night and bedtime remap the semantic tokens for every page. */
+:root[data-theme="day"] { color-scheme: light; }
+
+:root[data-theme="night"] {
   color-scheme: dark;
   --ink: #efe7d6;
   --ink-deep: #fff7e6;
@@ -11,6 +13,16 @@
   --gold-soft: #5a4a24;
   --line: rgba(239, 231, 214, 0.16);
   --glass-rgb: 22, 43, 52;
+  --cream-rgb: 15, 31, 39;
+  --tint-sage: #223a31;
+  --tint-gold: #4a3d1f;
+  --tint-sky: #1f3d48;
+  --tint-rose: #4a2d28;
+  --tint-cream: #1e3540;
+  --accent-text: #f08c72;
+  --on-gold: #f3cf8a;
+  --on-sage: #bfe0c8;
+  --on-rose: #f2b7ab;
   --tint-rgb: 21, 48, 58;
   --gold-rgb: 90, 74, 36;
   --ink-fill: #2b5967;
@@ -19,7 +31,7 @@
   --shadow-lg: 0 35px 90px rgba(0, 0, 0, 0.55);
 }
 
-:root[data-theme="bedtime"] .app-frame {
+:root[data-theme="bedtime"] {
   color-scheme: dark;
   --ink: #f3dfc2;
   --ink-deep: #fff0d6;
@@ -36,6 +48,16 @@
   --violet: #968aa9;
   --line: rgba(243, 223, 194, 0.15);
   --glass-rgb: 34, 25, 19;
+  --cream-rgb: 23, 17, 13;
+  --tint-sage: #2a342b;
+  --tint-gold: #46351b;
+  --tint-sky: #26363a;
+  --tint-rose: #432b25;
+  --tint-cream: #2b2018;
+  --accent-text: #e8a08a;
+  --on-gold: #f0cc88;
+  --on-sage: #c4dcc7;
+  --on-rose: #f0b9ac;
   --tint-rgb: 33, 24, 18;
   --gold-rgb: 77, 58, 30;
   --ink-fill: #5b3f2a;
@@ -47,53 +69,103 @@
   --motion-scene: 1100ms;
 }
 
-:root[data-theme="night"] body:has(.app-frame),
-:root[data-theme="bedtime"] body:has(.app-frame) {
-  background: #0f1f27;
-}
-
-:root[data-theme="bedtime"] body:has(.app-frame) {
-  background: #17110d;
-}
-
-.app-frame {
-  color: var(--ink);
-}
-
-:root[data-theme="night"] .app-frame ::selection,
-:root[data-theme="bedtime"] .app-frame ::selection {
+:root[data-theme="night"] ::selection,
+:root[data-theme="bedtime"] ::selection {
   color: var(--ink-deep);
   background: var(--gold-soft);
 }
 
 /* Warm, dimmed artwork at night so bright scenes do not glare. */
-:root[data-theme="night"] .app-frame .story-artwork,
-:root[data-theme="night"] .app-frame .scene {
+:root[data-theme="night"] .story-artwork,
+:root[data-theme="night"] .scene {
   filter: brightness(0.9) saturate(0.95);
 }
 
-:root[data-theme="bedtime"] .app-frame .story-artwork,
-:root[data-theme="bedtime"] .app-frame .scene {
+:root[data-theme="bedtime"] .story-artwork,
+:root[data-theme="bedtime"] .scene {
   filter: brightness(0.74) saturate(0.78) sepia(0.2);
 }
 
 /* Cards that are dark in the day theme stay dark with light text. */
-:root[data-theme="night"] .app-frame .bible-content-note > span,
-:root[data-theme="bedtime"] .app-frame .bible-content-note > span {
+:root[data-theme="night"] .bible-content-note > span,
+:root[data-theme="bedtime"] .bible-content-note > span {
   color: var(--gold);
 }
-:root[data-theme="night"] .app-frame .rail-note-icon,
-:root[data-theme="bedtime"] .app-frame .rail-note-icon {
+:root[data-theme="night"] .rail-note-icon,
+:root[data-theme="bedtime"] .rail-note-icon {
   color: #17333c;
 }
-:root[data-theme="night"] .app-frame .promise-card,
-:root[data-theme="bedtime"] .app-frame .promise-card {
+:root[data-theme="night"] .promise-card,
+:root[data-theme="bedtime"] .promise-card {
   background: linear-gradient(160deg, #0c1a21, #162b34);
   color: #fff7e6;
 }
 
 /* Bedtime slows ambient and hover motion. */
-:root[data-theme="bedtime"] .app-frame .mascot,
-:root[data-theme="bedtime"] .app-frame .loading-orbit {
+:root[data-theme="bedtime"] .mascot,
+:root[data-theme="bedtime"] .loading-orbit {
   animation-duration: 8s;
+}
+
+/* ---------- Light/dark switch ---------- */
+.theme-toggle {
+  display: inline-grid;
+  place-items: center;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+
+.theme-toggle-track {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 56px;
+  height: 30px;
+  padding: 0 8px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  color: var(--ink);
+  background: rgba(var(--glass-rgb), 0.9);
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.08);
+}
+
+.theme-toggle-track svg { position: relative; z-index: 1; }
+
+.theme-toggle-thumb {
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--gold);
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.3);
+  transition: transform 220ms var(--motion-ease);
+}
+
+.theme-toggle[data-on="true"] .theme-toggle-thumb { transform: translateX(26px); }
+.theme-toggle-sun { color: #3b2a05; }
+.theme-toggle[data-on="true"] .theme-toggle-sun { color: var(--ink-soft); }
+.theme-toggle[data-on="true"] .theme-toggle-moon { color: #3b2a05; }
+.theme-toggle[data-on="false"] .theme-toggle-moon { color: var(--ink-soft); }
+
+.rail-theme { display: flex; align-items: center; justify-content: space-between; gap: 0.6rem; margin: 0 0.3rem 0.7rem; color: var(--ink-soft); font-size: 0.85rem; font-weight: 750; }
+.welcome-header-right { display: flex; align-items: center; gap: 0.8rem; }
+.site-nav .theme-toggle { margin-left: -0.4rem; }
+
+@media (prefers-reduced-motion: reduce) { .theme-toggle-thumb { transition: none; } }
+html[data-motion="reduced"] .theme-toggle-thumb, html[data-motion="off"] .theme-toggle-thumb { transition: none; }
+/* Surfaces that must stay white (the UPI QR code has to be scannable) keep dark-on-light text in every theme. */
+.donation-card {
+  --ink: #17333c;
+  --ink-soft: #34545d;
+  --on-gold: #744a13;
+  --line: rgba(23, 51, 60, 0.13);
+  color: #17333c;
+  background: #fff;
 }

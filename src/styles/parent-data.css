@@ -24,7 +24,7 @@
   padding: 1.3rem;
   border: 1px solid var(--line);
   border-radius: 20px;
-  background: #eee5d4;
+  background: var(--tint-cream);
 }
 
 .data-card h2 { margin-bottom: 0.3rem; font-size: 1.35rem; }

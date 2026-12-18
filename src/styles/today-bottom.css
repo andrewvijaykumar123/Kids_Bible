@@ -20,7 +20,7 @@
 }
 
 .rhythm-card:hover { transform: translateY(-4px); background: var(--paper); }
-.rhythm-card svg { width: 25px; height: 25px; margin-bottom: 1.5rem; color: #9c6b2a; }
+.rhythm-card svg { width: 25px; height: 25px; margin-bottom: 1.5rem; color: var(--on-gold); }
 .rhythm-number { position: absolute; top: 1rem; right: 1rem; color: var(--ink-soft); font-family: var(--font-display); font-size: 0.78rem; }
 .rhythm-card h3 { margin-bottom: 0.35rem; font-size: 1rem; }
 .rhythm-card p { margin: 0; color: var(--ink-soft); font-size: 0.75rem; line-height: 1.5; }
@@ -33,7 +33,7 @@
   padding: 1rem 1.2rem;
   border: 1px solid rgba(137, 165, 141, 0.36);
   border-radius: 19px;
-  background: #e6eee1;
+  background: var(--tint-sage);
 }
 
 .daily-action-icon {
@@ -42,7 +42,7 @@
   height: 38px;
   place-items: center;
   border-radius: 12px;
-  color: var(--white);
+  color: var(--on-dark);
   background: #769479;
   flex-shrink: 0;
 }

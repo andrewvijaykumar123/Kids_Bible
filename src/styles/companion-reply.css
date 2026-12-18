@@ -6,8 +6,7 @@
   overflow: hidden;
   border: 1px solid var(--line);
   border-radius: 28px;
-  background:
-    radial-gradient(circle at 100% 0%, var(--topic-soft), transparent 23rem),
+  background: radial-gradient(circle at 100% 0%, var(--topic-soft), transparent 23rem),
     var(--paper);
   box-shadow: var(--shadow-sm);
 }
@@ -72,7 +71,7 @@
 
 .reply-empathy {
   margin-bottom: 0.9rem;
-  color: #294850;
+  color: var(--ink);
   font-family: var(--font-display);
   font-size: clamp(1.05rem, 2vw, 1.28rem);
   line-height: 1.55;
@@ -104,8 +103,8 @@
   padding: 0.9rem;
   border: 1px solid rgba(154, 75, 58, 0.2);
   border-radius: 14px;
-  color: #743b30;
-  background: #fae7df;
+  color: var(--on-rose);
+  background: var(--tint-rose);
 }
 
 .trusted-adult-banner svg { flex-shrink: 0; }
@@ -128,12 +127,12 @@
 
 .scripture-card .card-kicker { color: var(--gold); font-size: 0.75rem; }
 .scripture-card blockquote { margin: 1rem 0; font-family: var(--font-display); font-size: 1.02rem; font-style: italic; line-height: 1.48; }
-.scripture-card > strong { color: rgba(255, 253, 247, 0.55); font-size: 0.75rem; font-weight: 800; letter-spacing: 0.03em; }
+.scripture-card > strong { color: rgba(255, 253, 247, 0.8); font-size: 0.75rem; font-weight: 800; letter-spacing: 0.03em; }
 .next-step-card, .reply-guidance .prayer-card { padding: 1rem; border-radius: 17px; }
-.next-step-card { background: #e6eee1; }
-.reply-guidance .prayer-card { background: #f3e7c9; }
-.next-step-card .card-kicker, .reply-guidance .prayer-card .card-kicker { font-size: 0.75rem; color: #715e35; }
-.next-step-card p, .reply-guidance .prayer-card p { margin: 0.45rem 0 0; color: #344c42; font-size: 0.76rem; line-height: 1.5; }
+.next-step-card { background: var(--tint-sage); }
+.reply-guidance .prayer-card { background: var(--tint-gold); }
+.next-step-card .card-kicker, .reply-guidance .prayer-card .card-kicker { font-size: 0.75rem; color: var(--on-gold); }
+.next-step-card p, .reply-guidance .prayer-card p { margin: 0.45rem 0 0; color: var(--on-sage); font-size: 0.76rem; line-height: 1.5; }
 
 .reply-actions {
   display: flex;
@@ -152,8 +151,8 @@
   margin-top: 0.8rem;
   padding: 0.65rem 0.8rem;
   border-radius: 11px;
-  color: #4b674f;
-  background: #e5eee1;
+  color: var(--on-sage);
+  background: var(--tint-sage);
   font-size: 0.84rem;
   font-weight: 750;
   animation: fade-up 260ms ease both;

@@ -63,18 +63,18 @@
 .profile-gate-card .product-signature {
   margin-top: 1.4rem;
   border-top-color: rgba(255, 255, 255, 0.14);
-  color: rgba(255, 253, 247, 0.55);
+  color: rgba(255, 253, 247, 0.8);
 }
 
 .profile-gate-card .product-signature .signature-product,
 .profile-gate-card .product-signature strong {
-  color: var(--white);
+  color: var(--on-dark);
 }
 
 .profile-gate-card .product-signature .signature-contact {
-  color: rgba(255, 253, 247, 0.55);
+  color: rgba(255, 253, 247, 0.8);
 }
 
 .profile-gate-card .product-signature .signature-contact a {
-  color: var(--white);
+  color: var(--on-dark);
 }

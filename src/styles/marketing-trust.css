@@ -40,7 +40,7 @@
 .companion-response {
   padding: 1.4rem;
   border-radius: 22px;
-  background: linear-gradient(145deg, #e0ecea, #ecf3ee);
+  background: linear-gradient(145deg, var(--tint-sky), var(--tint-sage));
 }
 
 .companion-response h3 {
@@ -55,7 +55,7 @@
 .companion-response blockquote {
   margin: 1rem 0 0;
   padding-top: 1rem;
-  border-top: 1px solid rgba(23, 51, 60, 0.12);
+  border-top: 1px solid var(--line);
   font-family: var(--font-display);
   font-size: 0.96rem;
   font-style: italic;
@@ -96,7 +96,7 @@
   height: 18px;
   padding: 3px;
   border-radius: 50%;
-  color: var(--white);
+  color: var(--on-dark);
   background: var(--sage);
   flex-shrink: 0;
 }
@@ -111,7 +111,7 @@
   overflow: hidden;
   border-radius: var(--radius-lg);
   text-align: center;
-  background: #eee1ca;
+  background: var(--tint-cream);
 }
 
 .verse-mark {

@@ -19,7 +19,7 @@
   margin-bottom: 1.2rem;
   place-items: center;
   border-radius: 21px;
-  color: var(--ink);
+  color: var(--on-gold);
   background: var(--gold-soft);
 }
 
@@ -91,10 +91,10 @@
   padding: 1rem;
   border: 1px solid rgba(137, 165, 141, 0.3);
   border-radius: 18px;
-  background: #e8efe3;
+  background: var(--tint-sage);
 }
 
-.parent-privacy-seal svg { width: 22px; height: 22px; margin-bottom: 0.55rem; color: #527259; }
+.parent-privacy-seal svg { width: 22px; height: 22px; margin-bottom: 0.55rem; color: var(--on-sage); }
 .parent-privacy-seal strong { font-size: 0.76rem; }
 .parent-privacy-seal span { color: var(--ink-soft); font-size: 0.75rem; line-height: 1.4; }
 
@@ -123,9 +123,9 @@
 }
 
 .panel-heading { display: flex; align-items: center; gap: 0.75rem; margin-bottom: 1rem; }
-.panel-icon { display: grid; width: 40px; height: 40px; place-items: center; border-radius: 12px; color: #815c22; background: var(--gold-soft); }
+.panel-icon { display: grid; width: 40px; height: 40px; place-items: center; border-radius: 12px; color: var(--on-gold); background: var(--gold-soft); }
 .panel-icon svg { width: 19px; height: 19px; }
-.panel-icon.sage { color: #46664c; background: #e0ebdc; }
+.panel-icon.sage { color: var(--on-sage); background: var(--tint-sage); }
 .panel-heading h2 { margin-bottom: 0.12rem; font-size: 1.1rem; }
 .panel-heading p { margin: 0; color: var(--ink-soft); font-size: 0.77rem; }
 
@@ -174,7 +174,7 @@
 
 .safety-explainer ul { display: grid; gap: 0.8rem; margin: 0; padding: 0; list-style: none; }
 .safety-explainer li { display: flex; align-items: flex-start; gap: 0.55rem; color: var(--ink-soft); font-size: 0.85rem; line-height: 1.5; }
-.safety-explainer li svg { width: 16px; height: 16px; margin-top: 0.1rem; padding: 3px; border-radius: 50%; color: var(--white); background: #769479; flex-shrink: 0; }
+.safety-explainer li svg { width: 16px; height: 16px; margin-top: 0.1rem; padding: 3px; border-radius: 50%; color: var(--on-dark); background: #769479; flex-shrink: 0; }
 .safety-explainer li strong { color: var(--ink); }
 
 .safety-limits {

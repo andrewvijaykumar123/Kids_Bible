@@ -162,7 +162,7 @@
   cursor: pointer;
 }
 
-.save-filter.is-active { color: var(--ink); background: var(--gold-soft); }
+.save-filter.is-active { color: var(--on-gold); background: var(--gold-soft); }
 .testament-filter { padding-left: 0.45rem; border-left: 1px solid var(--line); }
 
 .story-pagination {
@@ -198,8 +198,7 @@
   overflow: hidden;
   border: 1px solid rgba(239, 189, 98, 0.38);
   border-radius: 22px;
-  background:
-    radial-gradient(circle at 8% 30%, rgba(239, 189, 98, 0.17), transparent 18rem),
+  background: radial-gradient(circle at 8% 30%, rgba(239, 189, 98, 0.17), transparent 18rem),
     rgba(var(--glass-rgb), 0.72);
   box-shadow: var(--shadow-sm);
   transition: transform var(--motion-medium) var(--motion-ease),
@@ -218,7 +217,7 @@
 }
 
 .continue-reading-copy { display: grid; gap: 0.15rem; min-width: 0; }
-.continue-reading-copy .eyebrow { margin: 0; color: #966720; }
+.continue-reading-copy .eyebrow { margin: 0; color: var(--on-gold); }
 .continue-reading-copy strong {
   overflow: hidden;
   font-family: var(--font-display);
@@ -253,7 +252,7 @@
   padding: 2rem;
   place-items: center;
   align-content: center;
-  border: 1px dashed rgba(23, 51, 60, 0.22);
+  border: 1px dashed var(--line);
   border-radius: 24px;
   text-align: center;
   background: rgba(var(--glass-rgb), 0.4);
@@ -271,7 +270,7 @@
   padding: 0.9rem 1rem;
   border-radius: 15px;
   color: var(--ink-soft);
-  background: #ede5d5;
+  background: var(--tint-cream);
 }
 
 .library-note > span {
@@ -280,7 +279,7 @@
   height: 27px;
   place-items: center;
   border-radius: 8px;
-  color: #805b24;
+  color: var(--on-gold);
   background: var(--gold-soft);
   flex-shrink: 0;
 }

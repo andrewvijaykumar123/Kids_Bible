@@ -16,6 +16,8 @@ import { useProfile } from "@/components/profile-provider";
 import { feedback, unlockAudio } from "@/lib/sfx";
 import { enableDpadNavigation } from "@/lib/spatial-nav";
 import { computeTier, isTvDevice, readDeviceHints, type MotionTier } from "@/lib/tier";
+import { resolveTheme } from "@/lib/theme";
+import { useStoredTheme } from "@/lib/use-theme";
 import { cn } from "@/lib/utils";
 
 const EASE = [0.22, 1, 0.36, 1] as const;
@@ -60,22 +62,20 @@ export function MotionRoot({ children }: { children: ReactNode }) {
     };
   }, [preference]);
 
-  const themePref = profile?.theme ?? "system";
+  const profileTheme = profile?.theme;
+  const storedTheme = useStoredTheme();
   useEffect(() => {
     const root = document.documentElement;
     const media = window.matchMedia("(prefers-color-scheme: dark)");
     const apply = () => {
-      root.dataset.theme = themePref === "system" ? (media.matches ? "night" : "day") : themePref;
+      const theme = resolveTheme(storedTheme, profileTheme, media.matches);
+      root.dataset.theme = theme;
+      root.style.colorScheme = theme === "day" ? "light" : "dark";
     };
     apply();
-    if (themePref !== "system") return () => { delete root.dataset.theme; };
     media.addEventListener("change", apply);
-    return () => {
-      media.removeEventListener("change", apply);
-      delete root.dataset.theme;
-    };
-  }, [themePref]);
-
+    return () => media.removeEventListener("change", apply);
+  }, [storedTheme, profileTheme]);
   const { reading, contrast, locale, ageId } = profile ?? {};
   useEffect(() => {
     const root = document.documentElement;

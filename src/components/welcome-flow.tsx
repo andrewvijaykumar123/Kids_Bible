@@ -2,6 +2,7 @@
 
 import { ArrowLeft, ArrowRight, Check, LockKeyhole, Sparkles } from "lucide-react";
 import Link from "next/link";
+import { ThemeToggle } from "@/components/theme-toggle";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { motion } from "motion/react";
@@ -38,7 +39,10 @@ export function WelcomeFlow({ initialAge }: { initialAge?: string }) {
     <main className="welcome-shell" id="main-content">
       <header className="welcome-header">
         <Brand />
-        <Link className="quiet-link" href="/">Not now</Link>
+        <div className="welcome-header-right">
+            <ThemeToggle />
+            <Link className="quiet-link" href="/">Not now</Link>
+          </div>
       </header>
 
       <div className="welcome-grid">
@@ -49,7 +53,7 @@ export function WelcomeFlow({ initialAge }: { initialAge?: string }) {
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: reduce ? 0 : 0.36, ease: EASE_OUT }}
           >
-            <span className="eyebrow eyebrow-light">Your path</span>
+            <span className="eyebrow">Your path</span>
             <p className="welcome-years">{selected.years}</p>
             <h1>{selected.name}</h1>
             <p>{selected.description}</p>

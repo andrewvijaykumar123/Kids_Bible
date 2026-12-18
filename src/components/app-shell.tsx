@@ -18,6 +18,7 @@ import { Brand } from "@/components/brand";
 import { Mascot } from "@/components/mascot";
 import { useSoundOn, setSoundOn } from "@/lib/sfx";
 import { OfflineBanner } from "@/components/offline-banner";
+import { ThemeToggle } from "@/components/theme-toggle";
 import { SeedLauncher } from "@/components/seed-launcher";
 import { PageTransition, useMotionSettings } from "@/components/motion";
 import { ProductSignature } from "@/components/product-signature";
@@ -97,6 +98,7 @@ export function AppShell({ children }: { children: ReactNode }) {
       <header className={cn("app-header", scrolled && "is-scrolled")}>
         <Brand />
         <div className="app-header-right">
+          <ThemeToggle />
           <button
             type="button"
             className="icon-button sound-toggle"
@@ -141,6 +143,10 @@ export function AppShell({ children }: { children: ReactNode }) {
             );
           })}
         </nav>
+        <div className="rail-theme">
+          <span>Dark mode</span>
+          <ThemeToggle />
+        </div>
         <div className="rail-note">
           <span className="rail-note-icon">
             <Sparkles size={16} aria-hidden="true" />

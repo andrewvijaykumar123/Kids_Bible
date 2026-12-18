@@ -4,8 +4,7 @@
   padding: 0 1.25rem 2rem;
   padding: env(safe-area-inset-top) max(1.25rem, env(safe-area-inset-right))
     calc(2rem + env(safe-area-inset-bottom)) max(1.25rem, env(safe-area-inset-left));
-  background:
-    radial-gradient(circle at 85% 8%, rgba(239, 189, 98, 0.19), transparent 22rem),
+  background: radial-gradient(circle at 85% 8%, rgba(239, 189, 98, 0.19), transparent 22rem),
     var(--cream);
 }
 
@@ -39,7 +38,7 @@
   min-height: 100%;
   padding: clamp(1.8rem, 4vw, 3.2rem);
   overflow: hidden;
-  background: linear-gradient(160deg, var(--age-tint), #ede2cf);
+  background: linear-gradient(160deg, var(--age-tint), var(--tint-cream));
 }
 
 .welcome-aside h1 {
@@ -68,7 +67,7 @@
   z-index: 2;
   margin: 0;
   padding-top: 1.2rem;
-  border-top: 1px solid rgba(23, 51, 60, 0.13);
+  border-top: 1px solid var(--line);
   font-family: var(--font-display);
   font-size: 0.9rem;
   font-style: italic;
@@ -111,7 +110,7 @@
   position: absolute;
   top: 10px;
   right: 40px;
-  color: var(--coral);
+  color: var(--accent-text);
   font-size: 1.5rem;
 }
 
@@ -171,7 +170,7 @@
 .age-option:hover { background: rgba(var(--tint-rgb), 0.26); }
 
 .age-option.is-selected {
-  border-color: rgba(23, 51, 60, 0.48);
+  border-color: var(--line);
   background: rgba(var(--tint-rgb), 0.44);
 }
 
@@ -191,7 +190,7 @@
   place-items: center;
   border: 1px solid var(--line);
   border-radius: 50%;
-  color: var(--white);
+  color: var(--on-dark);
 }
 
 .age-option.is-selected .age-option-check { border-color: var(--ink); background: var(--ink-fill); }
@@ -205,10 +204,10 @@
   padding: 0.85rem;
   border-radius: 14px;
   color: var(--ink-soft);
-  background: #eaf0e7;
+  background: var(--tint-sage);
 }
 
-.privacy-note svg { flex-shrink: 0; color: #57775c; }
+.privacy-note svg { flex-shrink: 0; color: var(--on-sage); }
 .privacy-note p { margin: 0; font-size: 0.76rem; line-height: 1.55; }
 
 .consent-row {
@@ -245,7 +244,7 @@
   cursor: pointer;
 }
 
-.form-error { margin-top: 0.7rem; color: #943c35; font-size: 0.78rem; font-weight: 750; }
+.form-error { margin-top: 0.7rem; color: var(--on-rose); font-size: 0.78rem; font-weight: 750; }
 
 @media (max-width: 760px) {
   .welcome-shell { padding-inline: 0.8rem; }

@@ -9,6 +9,7 @@ import { PwaInstallProvider } from "@/components/pwa-install";
 import { ServiceWorkerRegistration } from "@/components/service-worker-registration";
 import { COMPANY_NAME, PRODUCT_NAME, PRODUCT_TITLE } from "@/lib/brand";
 import { getSiteUrl } from "@/lib/site";
+import { THEME_BOOT_SCRIPT } from "@/lib/theme";
 
 const nunito = localFont({
   src: "../../node_modules/@fontsource-variable/nunito-sans/files/nunito-sans-latin-wght-normal.woff2",
@@ -82,6 +83,9 @@ export const viewport: Viewport = {
 export default function RootLayout({ children }: Readonly<{ children: ReactNode }>) {
   return (
     <html lang="en" suppressHydrationWarning data-scroll-behavior="smooth" className={`${nunito.variable} ${fraunces.variable}`}>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: THEME_BOOT_SCRIPT }} />
+      </head>
       <body>
         <a className="skip-link" href="#main-content">
           Skip to content

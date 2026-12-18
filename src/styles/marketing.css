@@ -4,8 +4,7 @@
 
 .marketing {
   overflow: hidden;
-  background:
-    radial-gradient(circle at 92% 4%, rgba(239, 189, 98, 0.2), transparent 28rem),
+  background: radial-gradient(circle at 92% 4%, rgba(239, 189, 98, 0.2), transparent 28rem),
     radial-gradient(circle at -5% 29%, rgba(141, 188, 199, 0.16), transparent 24rem),
     var(--cream);
 }
@@ -75,7 +74,7 @@
   display: flex;
   flex-wrap: wrap;
   gap: 1rem;
-  color: #647a7e;
+  color: var(--ink-soft);
   font-size: 0.86rem;
   font-weight: 700;
 }
@@ -86,7 +85,7 @@
   gap: 0.3rem;
 }
 
-.hero-trust svg { color: #5c8a69; }
+.hero-trust svg { color: var(--on-sage); }
 
 .hero-stage {
   position: relative;
@@ -154,7 +153,7 @@
   height: 29px;
   place-items: center;
   border-radius: 9px;
-  color: var(--ink);
+  color: var(--on-gold);
   background: var(--gold-soft);
 }
 
@@ -162,8 +161,8 @@
   margin-left: auto;
   padding: 0.16rem 0.45rem;
   border-radius: 999px;
-  color: #615221;
-  background: #f4e4ba;
+  color: var(--on-gold);
+  background: var(--tint-gold);
   font-size: 0.75rem;
 }
 
@@ -216,7 +215,7 @@
   gap: 0.55rem;
   padding: 0.75rem 0.9rem;
   border-radius: 16px;
-  color: var(--ink);
+  color: var(--on-bright);
   background: var(--gold);
   box-shadow: var(--shadow-sm);
   font-size: 0.79rem;

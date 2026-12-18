@@ -11,8 +11,7 @@
     calc(2rem + env(safe-area-inset-bottom))
     max(1.2rem, env(safe-area-inset-left));
   text-align: center;
-  background:
-    radial-gradient(circle at 50% 20%, rgba(239, 189, 98, 0.17), transparent 25rem),
+  background: radial-gradient(circle at 50% 20%, rgba(239, 189, 98, 0.17), transparent 25rem),
     var(--cream);
 }
 
@@ -24,7 +23,7 @@
   margin-bottom: 1.5rem;
   place-items: center;
   border-radius: 50%;
-  color: var(--ink);
+  color: var(--on-gold);
   background: var(--gold-soft);
   box-shadow: 0 0 0 18px rgba(239, 189, 98, 0.14);
 }

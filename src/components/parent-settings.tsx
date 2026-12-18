@@ -8,9 +8,12 @@ import { setSoundOn, useSoundOn } from "@/lib/sfx";
 import { TRADITIONS, TRADITION_IDS } from "@/content/bible/translations";
 import { cn } from "@/lib/utils";
 import { LOCALES } from "@/lib/i18n";
+import { legacyChoice, writeStoredTheme } from "@/lib/theme";
+import { useStoredTheme } from "@/lib/use-theme";
 
 export function ExperienceSettings() {
   const { profile, setAge, setTradition, setNickname, setTypeScale, setMotion, setTheme, update } = useProfile();
+  const stored = useStoredTheme();
   const soundOn = useSoundOn();
   const [nickname, setNicknameValue] = useState(profile?.nickname ?? "");
   const [savedMessage, setSavedMessage] = useState(false);
@@ -123,22 +126,31 @@ export function ExperienceSettings() {
       <div className="segmented-control theme-control" aria-label="Colour theme">
         {([
           ["system", "Follow device"],
-          ["day", "Day"],
-          ["night", "Night"],
+          ["light", "Light"],
+          ["dark", "Dark"],
           ["bedtime", "Bedtime"],
-        ] as const).map(([value, label]) => (
-          <button
-            key={value}
-            type="button"
-            className={cn(profile.theme === value && "is-active")}
-            aria-pressed={profile.theme === value}
-            onClick={() => setTheme(value)}
-          >
-            {label}
-          </button>
-        ))}
-      </div>
-      <p className="setting-help">
+        ] as const).map(([value, label]) => {
+          const active = value === "bedtime" ? profile.theme === "bedtime" : profile.theme !== "bedtime" && (stored ?? legacyChoice(profile.theme) ?? "system") === value;
+          return (
+            <button
+              key={value}
+              type="button"
+              className={cn(active && "is-active")}
+              aria-pressed={active}
+              onClick={() => {
+                if (value === "bedtime") {
+                  setTheme("bedtime");
+                } else {
+                  writeStoredTheme(value);
+                  if (profile.theme !== "system") setTheme("system");
+                }
+              }}
+            >
+              {label}
+            </button>
+          );
+        })}
+      </div>      <p className="setting-help">
         Bedtime uses warm, dim colours and slower, calmer reading for winding down.
       </p>
       <span className="field-label">Easy reading</span>

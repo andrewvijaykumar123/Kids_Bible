@@ -17,7 +17,7 @@ html[data-tradition="anglican"] { --gold: #c9b05a; --gold-soft: #ebdca6; --sage:
 .button { position: relative; isolation: isolate; transition: transform 0.22s var(--ease-spring), box-shadow 0.25s var(--ease-out); }
 .button::after {
   content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; z-index: 1;
-  background: radial-gradient(circle 80px at var(--px, 50%) var(--py, 50%), rgba(255, 255, 255, 0.4), transparent 70%);
+  background: radial-gradient(circle 80px at var(--px, 50%) var(--py, 50%), rgba(var(--glass-rgb), 0.4), transparent 70%);
   opacity: 0; transition: opacity 0.25s;
 }
 .button:hover:not(:disabled)::after { opacity: 1; }
@@ -68,7 +68,7 @@ html[data-tradition="anglican"] { --gold: #c9b05a; --gold-soft: #ebdca6; --sage:
 /* Seed launcher and search palette. */
 .seed-root { position: fixed; right: 16px; bottom: calc(84px + env(safe-area-inset-bottom)); z-index: 60; width: 0; height: 0; }
 @media (min-width: 900px) { .seed-root { right: 28px; bottom: 28px; } }
-.seed-button { position: absolute; z-index: 2; right: 0; bottom: 0; width: 56px; height: 56px; border-radius: 50%; border: 0; cursor: pointer; display: grid; place-items: center; color: var(--ink-deep); background: radial-gradient(circle at 30% 25%, var(--gold-soft), var(--gold)); box-shadow: var(--depth-3), 0 0 0 4px var(--theme-glow); touch-action: none; user-select: none; transition: transform 0.3s var(--ease-spring); }
+.seed-button { position: absolute; z-index: 2; right: 0; bottom: 0; width: 56px; height: 56px; border-radius: 50%; border: 0; cursor: pointer; display: grid; place-items: center; color: var(--on-bright); background: radial-gradient(circle at 30% 25%, var(--gold-soft), var(--gold)); box-shadow: var(--depth-3), 0 0 0 4px var(--theme-glow); touch-action: none; user-select: none; transition: transform 0.3s var(--ease-spring); }
 .seed-button[aria-expanded="true"] { transform: rotate(135deg) scale(1.05); }
 .seed-petal { position: absolute; z-index: 1; right: 2px; bottom: 2px; width: 52px; height: 52px; border-radius: 50%; display: grid; place-items: center; background: var(--paper); color: var(--ink); box-shadow: var(--depth-2); border: 1px solid var(--line); text-decoration: none; }
 .seed-petal.is-hot, .seed-petal:focus-visible { background: var(--ink-fill); color: #f7f1e5; outline: 3px solid var(--gold); outline-offset: 2px; }
