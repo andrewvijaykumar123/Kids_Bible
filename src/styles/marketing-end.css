@@ -75,15 +75,15 @@
   border: 10px solid var(--ink);
   border-radius: 42px;
   color: var(--on-dark);
-  background: radial-gradient(circle at 50% 30%, rgba(239, 189, 98, 0.8), transparent 28%),
-    linear-gradient(160deg, #355b64, var(--ink-fill));
+  background: radial-gradient(circle at 50% 14%, rgba(239, 189, 98, 0.55), transparent 22%),
+    linear-gradient(160deg, #355b64, #17333c);
   box-shadow: var(--shadow-lg);
 }
 
 .install-visual span { font-family: var(--font-display); font-size: 1.55rem; font-weight: 600; }
 
 .install-visual small {
-  color: rgba(255, 255, 255, 0.6);
+  color: rgba(255, 255, 255, 0.85);
   font-size: 0.75rem;
   font-weight: 800;
   letter-spacing: 0.15em;
