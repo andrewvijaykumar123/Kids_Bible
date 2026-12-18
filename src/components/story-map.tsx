@@ -1,6 +1,7 @@
 "use client";
 
 import { Map as MapIcon } from "lucide-react";
+import type { CSSProperties } from "react";
 import { bibleOrderKey } from "@/content/stories/catalog";
 import type { StoryCatalogEntry } from "@/content/stories/catalog-types";
 import { cn } from "@/lib/utils";
@@ -26,6 +27,20 @@ export const ERAS: readonly Era[] = [
   { id: "letters", label: "Letters & Revelation", years: "Romans to Revelation", from: "Romans 1:1", to: "Revelation 99:99" },
 ];
 
+/** One deliberate palette: dawn gold through teal to twilight violet, deep enough for text in the light theme and bright enough on dark. */
+const ERA_TONES: readonly { day: string; night: string }[] = [
+  { day: "#b8741a", night: "#f0b455" },
+  { day: "#a8601f", night: "#ec9d5d" },
+  { day: "#b04a30", night: "#ee8a6e" },
+  { day: "#9a4a56", night: "#e58f9d" },
+  { day: "#7e4f78", night: "#c99bd0" },
+  { day: "#5a5694", night: "#a5a3ee" },
+  { day: "#3f6396", night: "#86b0ee" },
+  { day: "#2b7480", night: "#6fcbd6" },
+  { day: "#2f7a62", night: "#76d1ac" },
+  { day: "#4f7a34", night: "#a3d36f" },
+];
+
 const RANGES = ERAS.map((era) => [era.id, bibleOrderKey(era.from), bibleOrderKey(era.to)] as const);
 
 /** The era a story belongs to; stories outside the 66 books (for example Tobit) have none. */
@@ -48,26 +63,39 @@ export function StoryMap({
     const era = eraOf(story);
     if (era) counts.set(era, (counts.get(era) ?? 0) + 1);
   }
+  const largest = Math.max(1, ...counts.values());
 
   return (
     <section className="story-map" aria-label="Story map: the Bible from Creation to Revelation">
-      <h2><MapIcon size={16} aria-hidden /> Story Map</h2>
+      <header className="story-map-head">
+        <h2><MapIcon size={16} aria-hidden /> Journey through the Bible</h2>
+        <p>Choose a chapter of the story. Tap it again to see everything.</p>
+      </header>
       <ol className="story-map-track">
-        {ERAS.map((era, index) => (
-          <li key={era.id}>
-            <button
-              type="button"
-              className={cn("era-node", active === era.id && "is-active")}
-              aria-pressed={active === era.id}
-              onClick={() => onSelect(active === era.id ? "all" : era.id)}
-              style={{ animationDelay: `${index * 40}ms` }}
-            >
-              <span className="era-dot" aria-hidden>{counts.get(era.id) ?? 0}</span>
-              <strong>{era.label}</strong>
-              <small>{era.years}</small>
-            </button>
-          </li>
-        ))}
+        {ERAS.map((era, index) => {
+          const count = counts.get(era.id) ?? 0;
+          const selected = active === era.id;
+          return (
+            <li key={era.id} style={{ "--era-day": ERA_TONES[index].day, "--era-night": ERA_TONES[index].night } as CSSProperties}>
+              <button
+                type="button"
+                className={cn("era-node", selected && "is-active")}
+                aria-pressed={selected}
+                onClick={() => onSelect(selected ? "all" : era.id)}
+              >
+                <span className="era-index" aria-hidden>{String(index + 1).padStart(2, "0")}</span>
+                <strong className="era-title">{era.label}</strong>
+                <small className="era-years">{era.years}</small>
+                <span className="era-count">
+                  <b>{count}</b> {count === 1 ? "story" : "stories"}
+                </span>
+                <span className="era-share" aria-hidden>
+                  <i style={{ width: `${Math.max(6, Math.round((count / largest) * 100))}%` }} />
+                </span>
+              </button>
+            </li>
+          );
+        })}
       </ol>
     </section>
   );
