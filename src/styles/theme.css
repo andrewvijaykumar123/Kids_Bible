@@ -170,6 +170,13 @@ html[data-motion="reduced"] .theme-toggle-thumb, html[data-motion="off"] .theme-
   color: #17333c;
   background: #fff;
 }
+/* Age-path palettes (shared by the landing cards and the welcome page, so they live here). */
+.age-amber { --age-tint: #f8ebc8; --age-accent: #d79c31; --age-ink: #755113; }
+.age-coral { --age-tint: #f7ddd4; --age-accent: #d1765c; --age-ink: #7a3e2f; }
+.age-sage { --age-tint: #e5ecde; --age-accent: #759477; --age-ink: #3e6343; }
+.age-sky { --age-tint: #dfecef; --age-accent: #6f9eaa; --age-ink: #315c68; }
+.age-violet { --age-tint: #eae3ef; --age-accent: #927da9; --age-ink: #564468; }
+
 /* Age-path palettes: soft pastels by day, deep tinted surfaces with light accents in dark themes. */
 :root[data-theme="night"] .age-amber, :root[data-theme="bedtime"] .age-amber { --age-tint: #3f3418; --age-accent: #d79c31; --age-ink: #f3cf8a; }
 :root[data-theme="night"] .age-coral, :root[data-theme="bedtime"] .age-coral { --age-tint: #46292a; --age-accent: #e08b72; --age-ink: #f5bcae; }

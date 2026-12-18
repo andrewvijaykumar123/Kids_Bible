@@ -82,11 +82,6 @@
   letter-spacing: 0.04em;
 }
 
-.age-amber { --age-tint: #f8ebc8; --age-accent: #d79c31; --age-ink: #755113; }
-.age-coral { --age-tint: #f7ddd4; --age-accent: #d1765c; --age-ink: #7a3e2f; }
-.age-sage { --age-tint: #e5ecde; --age-accent: #759477; --age-ink: #3e6343; }
-.age-sky { --age-tint: #dfecef; --age-accent: #6f9eaa; --age-ink: #315c68; }
-.age-violet { --age-tint: #eae3ef; --age-accent: #927da9; --age-ink: #564468; }
 
 .stories-section {
   width: min(calc(100% - 48px), var(--page-width));
