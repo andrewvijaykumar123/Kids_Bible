@@ -4,6 +4,7 @@ import { isTraditionId, isTranslationId, type TraditionId } from "@/content/bibl
 import type { AgeId, BibleReading, MemoryCard, MotionPreference, Profile, Streak, StoryReading, ThemePreference } from "@/content/types";
 import { AVATARS, isAvatar } from "@/content/avatars";
 import { EMPTY_STREAK } from "@/lib/gamify";
+import { parseActivity, parseJournal, parseLimits, parsePlans, parseReminders, parseUsage } from "@/lib/profile-extras";
 import { QUIZ_KEY } from "@/lib/quiz";
 
 export const PROFILE_KEY = "kids-bible:profile:v1";
@@ -39,6 +40,13 @@ export function makeProfile(
     streak: { ...EMPTY_STREAK },
     badges: [],
     memory: {},
+    activity: [],
+    journal: [],
+    plans: {},
+    tourDone: false,
+    reminders: parseReminders(null),
+    limits: parseLimits(null),
+    usage: {},
   };
 }
 
@@ -164,6 +172,13 @@ export function parseProfile(value: unknown): Profile | null {
     streak: streakValue(candidate.streak),
     badges: stringArray(candidate.badges).slice(0, 100),
     memory: memoryValue(candidate.memory),
+    activity: parseActivity(candidate.activity),
+    journal: parseJournal(candidate.journal),
+    plans: parsePlans(candidate.plans),
+    tourDone: candidate.tourDone === true,
+    reminders: parseReminders(candidate.reminders),
+    limits: parseLimits(candidate.limits),
+    usage: parseUsage(candidate.usage),
   };
 }
 

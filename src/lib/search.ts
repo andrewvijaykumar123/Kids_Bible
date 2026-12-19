@@ -14,6 +14,11 @@ const PAGES: readonly SearchHit[] = [
   { id: "p-stories", label: "Stories", hint: "Page", href: "/stories" },
   { id: "p-talk", label: "Talk", hint: "Page", href: "/companion" },
   { id: "p-bible", label: "Bible", hint: "Page", href: "/bible" },
+  { id: "p-journey", label: "My journey", hint: "Page", href: "/journey" },
+  { id: "p-plans", label: "Reading plans", hint: "Page", href: "/plans" },
+  { id: "p-journal", label: "Prayer journal", hint: "Page", href: "/journal" },
+  { id: "p-cards", label: "Verse cards", hint: "Page", href: "/cards" },
+  { id: "p-memory", label: "Memory verses", hint: "Page", href: "/memory" },
   { id: "p-grownups", label: "Grownups", hint: "Page", href: "/parent" },
 ];
 

@@ -7,6 +7,7 @@ import { useMemo, ViewTransition } from "react";
 import { useMotionSettings } from "@/components/motion";
 import { AnimatedTitle } from "@/components/titles";
 import { ContinueCard } from "@/components/continue-card";
+import { TodayExtras } from "@/components/today-extras";
 import { Achievements } from "@/components/achievements";
 import { ProgressRing } from "@/components/progress-ring";
 import { StoryArtwork } from "@/components/story-artwork";
@@ -106,6 +107,8 @@ export function TodayView() {
 
       <ContinueCard />
 
+      <TodayExtras />
+
       <Achievements />
 
       {profile.completedStories.length >= CORE_STORY_DAYS && (
@@ -156,6 +159,9 @@ export function TodayView() {
             </Link>
             <Link className="text-link text-link-light" href="/memory">
               Learn it by heart <ArrowRight size={15} />
+            </Link>
+            <Link className="text-link text-link-light" href={`/cards?verse=${verse.id}`}>
+              Make a verse card <ArrowRight size={15} />
             </Link>
           </motion.article>
 

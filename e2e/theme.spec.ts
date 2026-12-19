@@ -4,7 +4,7 @@ import { seedProfile } from "./helpers";
 
 const ROUTES = [
   "/", "/welcome", "/home", "/stories", "/stories/the-good-shepherd", "/bible", "/bible/genesis", "/companion",
-  "/scripture", "/my-bible", "/parent", "/memory", "/quiz", "/scramble", "/bedtime", "/devotion", "/who", "/privacy", "/offline", "/no-such-page",
+  "/scripture", "/my-bible", "/parent", "/memory", "/quiz", "/scramble", "/journey", "/plans", "/plans/life-of-jesus", "/journal", "/cards", "/bedtime", "/devotion", "/who", "/privacy", "/offline", "/no-such-page",
 ];
 
 async function setTheme(page: Page, mode: "light" | "dark") {

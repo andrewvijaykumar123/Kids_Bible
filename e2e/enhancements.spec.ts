@@ -1,0 +1,87 @@
+import { expect, test } from "@playwright/test";
+import { profile, seedProfile } from "./helpers";
+
+test.describe("enhancements", () => {
+  test.beforeEach(({}, testInfo) => {
+    test.skip(testInfo.project.name !== "desktop-chromium", "feature flows run once");
+  });
+
+  test("a reading plan can be started and ticked off, and shows on Today", async ({ page }) => {
+    await seedProfile(page);
+    await page.goto("/plans");
+    await page.getByRole("link", { name: /Start this plan/ }).first().click();
+    await expect(page).toHaveURL(/\/plans\//);
+    await page.getByRole("button", { name: "Mark done" }).first().click();
+    await expect(page.getByRole("button", { name: "Done" }).first()).toBeVisible();
+    await page.locator(".desktop-rail").getByRole("link", { name: "Today" }).click();
+    await expect(page.locator(".tx-plan")).toContainText("day 2");
+  });
+
+  test("journal notes can be written, answered and deleted", async ({ page }) => {
+    await seedProfile(page);
+    await page.goto("/journal");
+    await page.getByLabel("Your note").fill("Thank you for my family");
+    await page.getByRole("button", { name: "Save note" }).click();
+    await expect(page.locator(".journal-entry")).toContainText("Thank you for my family");
+    await page.getByRole("button", { name: /Mark answered/ }).click();
+    await expect(page.locator(".journal-entry")).toHaveAttribute("data-answered", "true");
+    await page.getByRole("button", { name: "Delete note" }).click();
+    await expect(page.locator(".journal-entry")).toHaveCount(0);
+  });
+
+  test("the journey page shows the streak calendar", async ({ page }) => {
+    await seedProfile(page);
+    await page.goto("/journey");
+    await expect(page.getByRole("heading", { name: /Look how far/ })).toBeVisible();
+    await expect(page.locator(".jy-cell[data-state='off']").first()).toBeVisible();
+  });
+
+  test("a verse card renders and can be saved", async ({ page }) => {
+    await seedProfile(page);
+    await page.goto("/cards?verse=psalm-23");
+    const download = page.waitForEvent("download");
+    await page.getByRole("button", { name: "Save picture" }).click();
+    expect((await download).suggestedFilename()).toBe("psalm-23-verse-card.png");
+  });
+
+  test("the welcome tour runs once and can be operated with the keyboard", async ({ page }) => {
+    await seedProfile(page, { tourDone: false });
+    await page.goto("/home");
+    const tour = page.getByRole("dialog", { name: /Welcome to Kids Bible/ });
+    await expect(tour).toBeVisible({ timeout: 10_000 });
+    for (let i = 0; i < 4; i += 1) await page.keyboard.press("Enter");
+    await expect(page.getByRole("heading", { name: "Go and wonder" })).toBeVisible();
+    await page.keyboard.press("Enter");
+    await expect(page.locator(".tour")).toHaveCount(0);
+    const saved = await page.evaluate(() => JSON.parse(window.localStorage.getItem("kids-bible:profile:v1") ?? "{}").tourDone);
+    expect(saved).toBe(true);
+  });
+
+  test("the rest screen appears during quiet hours but never blocks Talk", async ({ page }) => {
+    await seedProfile(page, {
+      limits: { minutes: 0, quietFrom: "00:00", quietTo: "23:59" },
+    } as never);
+    await page.goto("/home");
+    await expect(page.getByRole("dialog", { name: /quiet time/i })).toBeVisible();
+    await page.getByRole("link", { name: /talk to someone/i }).click();
+    await expect(page).toHaveURL(/\/companion/);
+    await expect(page.locator(".rest-gate")).toHaveCount(0);
+  });
+
+  test("the whole-story audio control and sleep timer are offered", async ({ page }) => {
+    await seedProfile(page);
+    await page.addInitScript(() => {
+      Object.defineProperty(window, "speechSynthesis", {
+        value: { speaking: false, pending: false, getVoices: () => [], cancel() {}, speak() {}, resume() {}, pause() {} },
+        configurable: true,
+      });
+    });
+    await page.goto("/stories/the-good-shepherd");
+    await expect(page.getByRole("button", { name: /Listen to the whole story/ })).toBeVisible();
+    await expect(page.getByLabel("Sleep timer")).toBeVisible();
+  });
+});
+
+test("profile fixture keeps tour off by default", () => {
+  expect(profile().tourDone).toBe(true);
+});

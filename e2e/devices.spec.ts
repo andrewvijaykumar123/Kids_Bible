@@ -5,7 +5,7 @@ import { seedProfile } from "./helpers";
 
 const ROUTES = [
   "/", "/welcome", "/home", "/stories", "/stories/the-good-shepherd", "/bible", "/bible/genesis",
-  "/companion", "/my-bible", "/parent", "/memory", "/quiz", "/scramble", "/bedtime", "/devotion", "/who", "/privacy",
+  "/companion", "/my-bible", "/parent", "/memory", "/quiz", "/scramble", "/journey", "/plans", "/plans/life-of-jesus", "/journal", "/cards", "/bedtime", "/devotion", "/who", "/privacy",
 ];
 
 // The matrix drives its own viewports, so it only needs to run once.

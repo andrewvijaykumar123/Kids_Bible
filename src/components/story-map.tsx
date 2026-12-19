@@ -28,7 +28,7 @@ export const ERAS: readonly Era[] = [
 ];
 
 /** One deliberate palette: dawn gold through teal to twilight violet, deep enough for text in the light theme and bright enough on dark. */
-const ERA_TONES: readonly { day: string; night: string }[] = [
+export const ERA_TONES: readonly { day: string; night: string }[] = [
   { day: "#b8741a", night: "#f0b455" },
   { day: "#a8601f", night: "#ec9d5d" },
   { day: "#b04a30", night: "#ee8a6e" },

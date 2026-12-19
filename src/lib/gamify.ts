@@ -85,7 +85,8 @@ export function newBadges(profile: Profile): string[] {
 /** Applies today's activity: updates the streak and awards any new badges. */
 export function applyActivity(profile: Profile, today: string): Profile {
   const streak = recordStreak(profile.streak, today);
-  const next = streak === profile.streak ? profile : { ...profile, streak };
+  let next = streak === profile.streak ? profile : { ...profile, streak };
+  if (!next.activity.includes(today)) next = { ...next, activity: [...next.activity, today].sort().slice(-120) };
   const earned = newBadges(next);
   return earned.length ? { ...next, badges: [...next.badges, ...earned] } : next;
 }

@@ -94,6 +94,42 @@ export interface StoryReading {
 }
 
 export type MotionPreference = "system" | "full" | "reduced" | "off";
+export type JournalKind = "prayer" | "thanks" | "wonder";
+
+export interface JournalEntry {
+  id: string;
+  kind: JournalKind;
+  text: string;
+  /** ISO timestamp. */
+  at: string;
+  answered: boolean;
+  /** Optional linked verse reference, for example "Psalm 23:1". */
+  ref: string;
+}
+
+export interface PlanProgress {
+  /** Local day (YYYY-MM-DD) the plan was started. */
+  startedOn: string;
+  /** Completed day numbers, 1-based. */
+  done: number[];
+}
+
+export interface ReminderSettings {
+  enabled: boolean;
+  /** Local time, HH:MM. */
+  time: string;
+  /** Days of the week, 0 = Sunday. */
+  days: number[];
+}
+
+export interface LimitSettings {
+  /** Minutes per day; 0 means no limit. */
+  minutes: number;
+  /** Quiet hours as HH:MM; both empty means off. */
+  quietFrom: string;
+  quietTo: string;
+}
+
 export type ThemePreference = "system" | "day" | "night" | "bedtime";
 export type ReadingMode = "standard" | "easy";
 export type ContrastMode = "standard" | "high";
@@ -143,4 +179,13 @@ export interface Profile {
   badges: string[];
   /** Memory-verse practice state keyed by Scripture id. */
   memory: Record<string, MemoryCard>;
+  /** Local days with activity, newest last (most recent 120). */
+  activity: string[];
+  journal: JournalEntry[];
+  plans: Record<string, PlanProgress>;
+  tourDone: boolean;
+  reminders: ReminderSettings;
+  limits: LimitSettings;
+  /** Active minutes per local day (most recent 30 days). */
+  usage: Record<string, number>;
 }

@@ -1,6 +1,6 @@
 "use client";
 
-import { BookOpenText, HeartHandshake, Home, LibraryBig, Play, Search, ShieldCheck, Sprout } from "lucide-react";
+import { BookOpenText, HeartHandshake, Home, LibraryBig, Map, Play, Search, ShieldCheck, Sprout } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
 import dynamic from "next/dynamic";
 import { useRouter } from "next/navigation";
@@ -54,6 +54,7 @@ export function SeedLauncher() {
     { id: "stories", label: "Stories", href: "/stories", icon: LibraryBig, ring: 1 },
     { id: "talk", label: "Talk", href: "/companion", icon: HeartHandshake, ring: 1 },
     { id: "bible", label: "Bible", href: "/bible", icon: BookOpenText, ring: 1 },
+    { id: "journey", label: "Journey", href: "/journey", icon: Map, ring: 1 },
     { id: "grownups", label: "Grownups", href: "/parent", icon: ShieldCheck, ring: 1 },
   ];
 
@@ -102,7 +103,7 @@ export function SeedLauncher() {
           )}
           {open &&
             petals.map((petal, index) => {
-              const ring = petal.ring === 0 ? { count: 3, radius: 96, offset: 0 } : { count: 4, radius: 178, offset: 3 };
+              const ring = petal.ring === 0 ? { count: 3, radius: 96, offset: 0 } : { count: 5, radius: 178, offset: 3 };
               const pos = arc(index - ring.offset, ring.count, ring.radius);
               const Icon = petal.icon;
               return (

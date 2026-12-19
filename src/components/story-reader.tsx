@@ -16,6 +16,7 @@ import { Scene } from "@/components/scene/scene";
 import { SceneDiscover } from "@/components/scene-discover";
 import type { SceneSpec } from "@/components/scene/spec";
 import { StoryJourney } from "@/components/story-journey";
+import { StoryAudio } from "@/components/story-audio";
 import { getAgeBand } from "@/content/ages";
 import type { Story } from "@/content/types";
 import { EASE_OUT, pageTurnOffset, storyTransitionName } from "@/lib/motion";
@@ -219,6 +220,21 @@ export function StoryReader({ story, scene }: { story: Story; scene?: SceneSpec 
                 )}
               </p>
             </motion.div>
+
+            {voiceReady && (
+              <StoryAudio
+                title={variant.title}
+                pages={variant.pages}
+                page={page}
+                rate={Math.min(settings.rate, age.speechRate + 0.15)}
+                voiceUri={settings.voiceUri}
+                onPage={(next) => {
+                  setDirection(1);
+                  setPage(next);
+                }}
+                onDone={() => setPhase("journey")}
+              />
+            )}
 
             <div className="reader-actions">
               {voiceReady && (

@@ -2,6 +2,7 @@
 
 import { BookHeart, Check, Eye, RotateCcw } from "lucide-react";
 import { useMemo, useState } from "react";
+import Link from "next/link";
 import { useProfile } from "@/components/profile-provider";
 import { getAgeBand } from "@/content/ages";
 import { SCRIPTURES } from "@/content/scriptures";
@@ -164,6 +165,7 @@ export function MemoryTrainer() {
                 <button type="button" className="button button-soft" onClick={reset}>
                   <RotateCcw size={16} aria-hidden="true" /> Try again
                 </button>
+                <Link className="button button-soft" href={`/cards?verse=${current.id}`}>Make a card</Link>
               </div>
             </div>
           )}

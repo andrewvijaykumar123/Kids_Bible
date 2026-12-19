@@ -9,6 +9,7 @@ import { ExperienceSettings, SafetyExplainer } from "@/components/parent-setting
 import { ParentAccount } from "@/components/parent-account";
 import { AnalyticsConsent } from "@/components/analytics-consent";
 import { ParentInsights } from "@/components/parent-insights";
+import { FamilyTools } from "@/components/family-tools";
 import { LIBRARY_CATALOG } from "@/content/stories/catalog";
 
 export function ParentDashboard() {
@@ -53,6 +54,7 @@ export function ParentDashboard() {
 
       <div className="parent-grid">
         <ExperienceSettings />
+        <FamilyTools />
         <ParentInsights />
         <ParentAccount />
         <AnalyticsConsent />

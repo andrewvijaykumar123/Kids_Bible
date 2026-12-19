@@ -20,6 +20,8 @@ import { useSoundOn, setSoundOn } from "@/lib/sfx";
 import { OfflineBanner } from "@/components/offline-banner";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { SeedLauncher } from "@/components/seed-launcher";
+import { RestGate, ReminderRunner } from "@/components/family-guard";
+import { Tour } from "@/components/tour";
 import { PageTransition, useMotionSettings } from "@/components/motion";
 import { ProductSignature } from "@/components/product-signature";
 import { useProfile } from "@/components/profile-provider";
@@ -186,6 +188,13 @@ export function AppShell({ children }: { children: ReactNode }) {
       <SeedLauncher />
       <Mascot />
       <OfflineBanner />
+      {profile && (
+        <>
+          <ReminderRunner />
+          <Tour />
+          <RestGate />
+        </>
+      )}
     </div>
   );
 }

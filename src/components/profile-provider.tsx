@@ -43,6 +43,8 @@ interface ProfileContextValue {
   setLastStory: (slug: string, page: number) => void;
   setTheme: (theme: Profile["theme"]) => void;
   update: (patch: Partial<Pick<Profile, "avatar" | "reading" | "contrast" | "locale" | "nickname">>) => void;
+  /** Apply any change to the profile; pass `counts` when it is real reading/learning activity. */
+  mutate: (change: (current: Profile) => Profile, counts?: boolean) => void;
   reviewVerse: (id: string, correct: boolean) => void;
   reset: () => void;
 }
@@ -160,6 +162,8 @@ export function ProfileProvider({ children }: { children: ReactNode }) {
         })),
       setTheme: (theme) => commit((current) => ({ ...current, theme })),
       update: (patch) => commit((current) => ({ ...current, ...patch })),
+      mutate: (change, counts) =>
+        commit((current) => (counts ? applyActivity(change(current), dayKey(new Date())) : change(current))),
       reviewVerse: (id, correct) =>
         commit((current) => {
           const today = dayKey(new Date());

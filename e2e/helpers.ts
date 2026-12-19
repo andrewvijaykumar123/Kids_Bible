@@ -18,6 +18,7 @@ export interface TestProfile {
   lastBibleReading: { bookSlug: string; chapter: number; at: string } | null;
   bibleBookmarks: string[];
   lastStory: { slug: string; page: number; at: string } | null;
+  tourDone?: boolean;
 }
 
 export function profile(overrides: Partial<TestProfile> = {}): TestProfile {
@@ -35,6 +36,7 @@ export function profile(overrides: Partial<TestProfile> = {}): TestProfile {
     lastBibleReading: null,
     bibleBookmarks: ["genesis:1"],
     lastStory: null,
+    tourDone: true,
     ...overrides,
   };
 }
