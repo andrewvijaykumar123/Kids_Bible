@@ -116,7 +116,7 @@ html[data-tier="minimal"] .bible-paper[data-turn] { animation-name: reader-fade;
 .seg-row button { min-height: 40px; padding: .3rem .75rem; border: 1px solid var(--line); border-radius: 999px; color: var(--ink); background: transparent; font-size: 0.86rem; font-weight: 700; cursor: pointer; }
 .seg-row button.is-active { color: #fff; border-color: var(--ink); background: var(--ink-fill); }
 .check-row, .select-row { display: flex; align-items: center; gap: .55rem; font-size: .78rem; }
-.select-row { justify-content: space-between; } .select-row select { min-height: 40px; max-width: 60%; border: 1px solid var(--line); border-radius: 10px; background: transparent; color: inherit; }
+.select-row { flex-wrap: wrap; justify-content: space-between; } .select-row select { min-height: 40px; flex: 1 1 100%; max-width: 100%; text-overflow: clip; border: 1px solid var(--line); border-radius: 10px; background: transparent; color: inherit; }
 .note-input { width: 100%; padding: .75rem; border: 1px solid var(--line); border-radius: 14px; background: transparent; color: inherit; font: inherit; resize: vertical; }
 .word-search { display: flex; align-items: center; gap: .5rem; padding: .3rem .4rem .3rem .75rem; border: 1px solid var(--line); border-radius: 999px; }
 .word-search input { flex: 1; min-width: 0; border: 0; outline: 0; background: transparent; color: inherit; font: inherit; }

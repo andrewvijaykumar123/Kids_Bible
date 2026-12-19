@@ -17,12 +17,15 @@
 .reading-choices { gap: 0.5rem 0.9rem; margin-block: 0.6rem; }
 .reading-choice,
 .reading-choice:last-child { flex: 1 1 12rem; }
-.reading-choices .reading-choice select { min-height: 44px; font-size: 0.95rem; }
+.reading-choices .reading-choice select { min-height: 44px; font-size: 0.95rem; text-overflow: clip; }
 .reading-choice > span { font-size: 0.78rem; }
+.reading-choice:last-child { flex: 1 1 24rem; }
+.reading-full-name { font-size: 0.85rem; font-weight: 700; color: var(--ink-soft); overflow-wrap: anywhere; }
 
 @media (max-width: 640px) {
   .reading-choices { display: grid; grid-template-columns: 1fr 1fr; }
   .reading-choice { min-width: 0; }
+  .reading-choice:last-child { grid-column: 1 / -1; }
   .reader-top-meta { flex-wrap: wrap; justify-content: flex-end; gap: 0.4rem; }
   .reader-topbar .age-chip { display: none; }
 }

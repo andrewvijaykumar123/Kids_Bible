@@ -114,6 +114,7 @@ export function ReadingChoices() {
             <option value={id} key={id}>{TRANSLATIONS[id].name}</option>
           ))}
         </select>
+        <small className="reading-full-name">{TRANSLATIONS[selected].name} ({TRANSLATIONS[selected].abbreviation})</small>
       </label>
     </div>
   );

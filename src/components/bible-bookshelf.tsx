@@ -63,8 +63,9 @@ export function BibleBookshelf() {
     () => canon.map((item) => getBibleBook(item.slug)).filter((book): book is BibleBook => Boolean(book)),
     [canon],
   );
-  const standardAbbr = TRANSLATIONS[translationFor(tradition, "new", "standard", bible)].abbreviation;
-  const simpleAbbr = TRANSLATIONS[translationFor(tradition, "new", "simple")].abbreviation;
+  const standardTr = TRANSLATIONS[translationFor(tradition, "new", "standard", bible)];
+  const standardAbbr = standardTr.abbreviation;
+  const simpleTr = TRANSLATIONS[translationFor(tradition, "new", "simple")];
   const canonChapters = canon.reduce((sum, item) => sum + item.chapters, 0);
   const prayer = prayerFor(tradition, prayerDay);
 
@@ -175,7 +176,7 @@ export function BibleBookshelf() {
               <span>public domain</span>
             </div>
           </div>
-          <p>{standardAbbr} for 13 to 18, {simpleAbbr} for 3 to 12</p>
+          <p>{standardTr.name} for 13 to 18, {simpleTr.name} for 3 to 12</p>
         </aside>
       </motion.section>
 

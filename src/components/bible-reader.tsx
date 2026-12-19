@@ -696,8 +696,8 @@ function BibleReaderBody({
           </div>
           <span className="bible-paper-translation">
             {simpleReading && simpleMatch
-              ? `${TRANSLATIONS[simpleId].abbreviation}, Simple`
-              : TRANSLATIONS[standardId].abbreviation}
+              ? `${TRANSLATIONS[simpleId].name}, Simple`
+              : TRANSLATIONS[standardId].name}
           </span>
         </header>
 
