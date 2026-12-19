@@ -107,8 +107,8 @@
   align-items: center;
   justify-content: center;
   gap: clamp(1.5rem, 4vw, 3.5rem);
-  width: min(calc(100% - 48px), 960px);
-  margin: 0 auto 5rem;
+  width: min(calc(100% - 48px), 1020px);
+  margin: clamp(2.5rem, 6vw, 5rem) auto 5rem;
   padding: clamp(1.5rem, 4vw, 2.8rem);
   border: 1px solid rgba(176, 121, 45, 0.22);
   border-radius: 30px;
@@ -118,7 +118,7 @@
 }
 
 .donation-copy {
-  flex: 1 1 320px;
+  flex: 1 1 380px;
   min-width: 0;
 }
 
@@ -127,6 +127,7 @@
   margin-bottom: 0.9rem;
   font-size: clamp(2rem, 4vw, 3.1rem);
   line-height: 1;
+  text-wrap: balance;
 }
 
 .donation-copy > p {
@@ -203,7 +204,7 @@
 @media (max-width: 720px) {
   .donation-section {
     gap: 1.4rem;
-    width: min(calc(100% - 32px), 960px);
+    width: min(calc(100% - 32px), 1020px);
     padding: 1.35rem;
     border-radius: 24px;
   }
