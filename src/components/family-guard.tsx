@@ -145,7 +145,7 @@ export function ReminderRunner() {
         window.localStorage.setItem(LAST_REMINDER_KEY, reminderStamp(date));
         new Notification("Kids Bible", {
           body: "Your quiet moment is ready. Come and read a story together.",
-          icon: "/icons/icon-192.png",
+          icon: "/icons/icon-192-v3.png",
           tag: "kb-daily",
         });
       } catch {
