@@ -5,6 +5,7 @@ import Link from "next/link";
 import { motion } from "motion/react";
 import { useMemo, useState } from "react";
 import { Stagger, StaggerItem, useMotionSettings } from "@/components/motion";
+import { SagaShelf } from "@/components/saga-shelf";
 import { StoryCard } from "@/components/story-card";
 import { useProfile } from "@/components/profile-provider";
 import { getAgeBand } from "@/content/ages";
@@ -147,6 +148,8 @@ export function StoriesView() {
           </Link>
         </motion.div>
       )}
+
+      <SagaShelf completed={profile?.completedStories ?? []} />
 
       <StoryMap
         stories={library}

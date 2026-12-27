@@ -6,7 +6,7 @@ import { useMotionTier } from "@/components/motion";
 import { hasWebGL2, isTvDevice } from "@/lib/tier";
 import { backdropFor } from "@/cinema/backdrops";
 import type { CinemaEngine, Quality } from "@/cinema/engine";
-import { setStageLive, useFeature } from "@/cinema/store";
+import { setStageControl, setStageLive, useFeature } from "@/cinema/store";
 
 const noop = () => () => {};
 
@@ -37,6 +37,7 @@ export function CinemaStage() {
   const tv = useSyncExternalStore(noop, isTvDevice, () => false);
   const pathname = usePathname();
   const dark = useDarkTheme();
+  const hour = useSyncExternalStore(noop, () => new Date().getHours(), () => 12);
   const feature = useFeature();
   const host = useRef<HTMLDivElement>(null);
   const engine = useRef<CinemaEngine | null>(null);
@@ -44,7 +45,7 @@ export function CinemaStage() {
   const [ready, setReady] = useState(0);
   const [visible, setVisible] = useState(false);
   const allowed = webgl && (tier === "full" || (tier === "lite" && tv)) && quality !== "off";
-  const place = backdropFor(pathname, dark);
+  const place = backdropFor(pathname, dark, hour);
   const scene = feature ?? place;
   const film = feature?.film ?? false;
   const sceneKey = scene.key;
@@ -65,7 +66,9 @@ export function CinemaStage() {
             () => setQuality(level === "high" ? "medium" : level === "medium" ? "low" : "off"),
             () => setQuality("off"),
           );
-          engine.current = made;
+          const active = made;
+          engine.current = active;
+          setStageControl({ turn: active.turn.bind(active), watchPins: (watch) => { active.onPins = watch; } });
           setReady((value) => value + 1);
         })
         .catch((error: unknown) => {
@@ -78,9 +81,11 @@ export function CinemaStage() {
       window.clearTimeout(start);
       made?.dispose();
       engine.current = null;
+      setStageControl(null);
       setStageLive(false);
       setVisible(false);
       delete document.documentElement.dataset.cinema;
+      delete document.documentElement.dataset.sky;
     };
   }, [allowed, quality]);
 
@@ -106,6 +111,7 @@ export function CinemaStage() {
         return;
       }
       document.documentElement.dataset.cinema = "on";
+      document.documentElement.dataset.sky = latest.current.spec.sky;
       setStageLive(true);
       setVisible(true);
     }, 260);
@@ -124,6 +130,14 @@ export function CinemaStage() {
   useEffect(() => {
     engine.current?.setMode({ ambient: !film, still: false });
   }, [film, ready]);
+
+  const sound = feature?.sound ?? "off";
+  useEffect(() => engine.current?.setSound(sound), [sound, ready]);
+  const calm = feature?.calm ?? false;
+  useEffect(() => {
+    engine.current?.setCalm(calm);
+    if (calm) document.documentElement.dataset.sky = "gold";
+  }, [calm, ready]);
 
   return (
     <div className="cinema-stage" data-visible={visible || undefined} data-mode={film ? "film" : feature ? "feature" : "ambient"} aria-hidden="true">

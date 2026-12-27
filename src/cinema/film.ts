@@ -1,6 +1,6 @@
 import type { FigKind, PropId, SceneSpec } from "@/components/scene/spec";
 
-export type Move = "poster" | "crane" | "track" | "aerial" | "low" | "behind" | "push" | "orbit" | "two";
+export type Move = "poster" | "crane" | "track" | "aerial" | "low" | "behind" | "push" | "orbit" | "two" | "free";
 
 export interface Shot {
   move: Move;
@@ -12,7 +12,11 @@ export interface Shot {
 export interface FilmLine extends Shot {
   page: number;
   text: string;
+  /** From this line on, the storm has passed. */
+  calm: boolean;
 }
+
+const PEACE = /\bbe still\b|\bcalm(?:ed|s)?\b|\bstillness\b|(?:rain|storm|wind|waters?|flood) (?:had |has )?(?:stop|ceas|end|die|went down|goes? down|dropp|sank|recede)|\bdry (?:land|ground)\b|\brainbow\b|\bQuiet!/iu;
 
 const PROP_WORDS: Record<PropId, RegExp> = {
   ark: /\bark\b|boat/i, rainbow: /rainbow|bow in/i, tablets: /command|law|tablet|stone/i, staff: /staff|rod\b/i, harp: /harp|sing|sang|song|music|psalm/i,
@@ -55,10 +59,13 @@ export function buildFilm(spec: SceneSpec, pages: readonly string[], slug: strin
   const h = hash(slug);
   const film: FilmLine[] = [];
   const used = new Map<number, number>();
+  const stormy = spec.sky === "storm" || spec.fx.includes("rain");
+  let calm = false;
   pages.forEach((page, pageIndex) => {
     splitLines(page).forEach((text, i) => {
       const n = film.length;
       const last = film[n - 1];
+      calm ||= stormy && n > 0 && PEACE.test(text);
       let shot: Shot;
       const prop = spec.props.findIndex((id, p) => PROP_WORDS[id].test(text) && last?.prop !== p && (used.get(p) ?? 0) < 3);
       const figure = spec.figs.findIndex(([kind], f) => FIGURE_WORDS[kind]?.test(text) && last?.figure !== f);
@@ -72,7 +79,7 @@ export function buildFilm(spec: SceneSpec, pages: readonly string[], slug: strin
         shot = cycle[(n + h) % cycle.length];
         if (last && last.move === shot.move) shot = cycle[(n + h + 1) % cycle.length];
       }
-      film.push({ ...shot, page: pageIndex, text });
+      film.push({ ...shot, page: pageIndex, text, calm });
     });
   });
   return film;

@@ -5,6 +5,7 @@ import {
   detectSafetyConcern,
   estimateNeurons,
   estimateTokensFromMessages,
+  guardPassed,
   maxTokensFor,
   outputSchemaFor,
   parseAiPayload,
@@ -213,8 +214,7 @@ async function runGuard(env: Env, text: string): Promise<{ safe: boolean; neuron
       max_tokens: 20,
       temperature: 0,
     })) as { response?: unknown; usage?: Record<string, number> };
-    const verdict = String(response.response ?? "").toLowerCase();
-    return { safe: !verdict.includes("unsafe"), neurons: actualNeurons(model, response.usage, 30) };
+    return { safe: guardPassed(response.response), neurons: actualNeurons(model, response.usage, 30) };
   } catch {
     return { safe: false, neurons: 0 };
   }

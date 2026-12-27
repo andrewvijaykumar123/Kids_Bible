@@ -69,8 +69,7 @@
   --motion-scene: 1100ms;
 }
 
-:root[data-theme="night"] ::selection,
-:root[data-theme="bedtime"] ::selection {
+:root:is([data-theme="night"],[data-theme="bedtime"]) ::selection {
   color: var(--ink-deep);
   background: var(--gold-soft);
 }
@@ -87,16 +86,13 @@
 }
 
 /* Cards that are dark in the day theme stay dark with light text. */
-:root[data-theme="night"] .bible-content-note > span,
-:root[data-theme="bedtime"] .bible-content-note > span {
+:root:is([data-theme="night"],[data-theme="bedtime"]) .bible-content-note > span {
   color: var(--gold);
 }
-:root[data-theme="night"] .rail-note-icon,
-:root[data-theme="bedtime"] .rail-note-icon {
+:root:is([data-theme="night"],[data-theme="bedtime"]) .rail-note-icon {
   color: #17333c;
 }
-:root[data-theme="night"] .promise-card,
-:root[data-theme="bedtime"] .promise-card {
+:root:is([data-theme="night"],[data-theme="bedtime"]) .promise-card {
   background: linear-gradient(160deg, #0c1a21, #162b34);
   color: #fff7e6;
 }
@@ -160,7 +156,7 @@
 .page-theme-toggle { display: flex; justify-content: flex-end; width: min(100%, 1100px); margin: 0 auto; padding-top: 0.5rem; }
 
 @media (prefers-reduced-motion: reduce) { .theme-toggle-thumb { transition: none; } }
-html[data-motion="reduced"] .theme-toggle-thumb, html[data-motion="off"] .theme-toggle-thumb { transition: none; }
+html:is([data-motion="reduced"],[data-motion="off"]) .theme-toggle-thumb { transition: none; }
 /* Surfaces that must stay white (the UPI QR code has to be scannable) keep dark-on-light text in every theme. */
 .donation-card {
   --ink: #17333c;
@@ -178,22 +174,22 @@ html[data-motion="reduced"] .theme-toggle-thumb, html[data-motion="off"] .theme-
 .age-violet { --age-tint: #eae3ef; --age-accent: #927da9; --age-ink: #564468; }
 
 /* Age-path palettes: soft pastels by day, deep tinted surfaces with light accents in dark themes. */
-:root[data-theme="night"] .age-amber, :root[data-theme="bedtime"] .age-amber { --age-tint: #3f3418; --age-accent: #d79c31; --age-ink: #f3cf8a; }
-:root[data-theme="night"] .age-coral, :root[data-theme="bedtime"] .age-coral { --age-tint: #46292a; --age-accent: #e08b72; --age-ink: #f5bcae; }
-:root[data-theme="night"] .age-sage, :root[data-theme="bedtime"] .age-sage { --age-tint: #26382b; --age-accent: #8fb893; --age-ink: #c2e3ca; }
-:root[data-theme="night"] .age-sky, :root[data-theme="bedtime"] .age-sky { --age-tint: #213b45; --age-accent: #7fb2c0; --age-ink: #bddde8; }
-:root[data-theme="night"] .age-violet, :root[data-theme="bedtime"] .age-violet { --age-tint: #35304a; --age-accent: #a995c4; --age-ink: #d8cbec; }
+:root:is([data-theme="night"],[data-theme="bedtime"]) .age-amber { --age-tint: #3f3418; --age-accent: #d79c31; --age-ink: #f3cf8a; }
+:root:is([data-theme="night"],[data-theme="bedtime"]) .age-coral { --age-tint: #46292a; --age-accent: #e08b72; --age-ink: #f5bcae; }
+:root:is([data-theme="night"],[data-theme="bedtime"]) .age-sage { --age-tint: #26382b; --age-accent: #8fb893; --age-ink: #c2e3ca; }
+:root:is([data-theme="night"],[data-theme="bedtime"]) .age-sky { --age-tint: #213b45; --age-accent: #7fb2c0; --age-ink: #bddde8; }
+:root:is([data-theme="night"],[data-theme="bedtime"]) .age-violet { --age-tint: #35304a; --age-accent: #a995c4; --age-ink: #d8cbec; }
 /* Companion topic palettes: deep tinted surfaces with light accents in dark themes. */
-:root[data-theme="night"] .topic-sky, :root[data-theme="bedtime"] .topic-sky { --topic-soft: #1f3b45; --topic-ink: #bfe0ea; }
-:root[data-theme="night"] .topic-coral, :root[data-theme="bedtime"] .topic-coral { --topic-soft: #46292a; --topic-ink: #f6c0b2; }
-:root[data-theme="night"] .topic-violet, :root[data-theme="bedtime"] .topic-violet { --topic-soft: #35304a; --topic-ink: #d9cdee; }
-:root[data-theme="night"] .topic-ember, :root[data-theme="bedtime"] .topic-ember { --topic-soft: #46301f; --topic-ink: #f6c8a4; }
-:root[data-theme="night"] .topic-gold, :root[data-theme="bedtime"] .topic-gold { --topic-soft: #43391b; --topic-ink: #f5d58f; }
-:root[data-theme="night"] .topic-mint, :root[data-theme="bedtime"] .topic-mint { --topic-soft: #26382b; --topic-ink: #c4e4cb; }
-:root[data-theme="night"] .topic-blue, :root[data-theme="bedtime"] .topic-blue { --topic-soft: #23374a; --topic-ink: #c3d9ee; }
-:root[data-theme="night"] .topic-amber, :root[data-theme="bedtime"] .topic-amber { --topic-soft: #453620; --topic-ink: #f3cf9c; }
-:root[data-theme="night"] .topic-teal, :root[data-theme="bedtime"] .topic-teal { --topic-soft: #1f3b38; --topic-ink: #bfe6df; }
-:root[data-theme="night"] .topic-indigo, :root[data-theme="bedtime"] .topic-indigo { --topic-soft: #2c3150; --topic-ink: #d0d5f0; }
+:root:is([data-theme="night"],[data-theme="bedtime"]) .topic-sky { --topic-soft: #1f3b45; --topic-ink: #bfe0ea; }
+:root:is([data-theme="night"],[data-theme="bedtime"]) .topic-coral { --topic-soft: #46292a; --topic-ink: #f6c0b2; }
+:root:is([data-theme="night"],[data-theme="bedtime"]) .topic-violet { --topic-soft: #35304a; --topic-ink: #d9cdee; }
+:root:is([data-theme="night"],[data-theme="bedtime"]) .topic-ember { --topic-soft: #46301f; --topic-ink: #f6c8a4; }
+:root:is([data-theme="night"],[data-theme="bedtime"]) .topic-gold { --topic-soft: #43391b; --topic-ink: #f5d58f; }
+:root:is([data-theme="night"],[data-theme="bedtime"]) .topic-mint { --topic-soft: #26382b; --topic-ink: #c4e4cb; }
+:root:is([data-theme="night"],[data-theme="bedtime"]) .topic-blue { --topic-soft: #23374a; --topic-ink: #c3d9ee; }
+:root:is([data-theme="night"],[data-theme="bedtime"]) .topic-amber { --topic-soft: #453620; --topic-ink: #f3cf9c; }
+:root:is([data-theme="night"],[data-theme="bedtime"]) .topic-teal { --topic-soft: #1f3b38; --topic-ink: #bfe6df; }
+:root:is([data-theme="night"],[data-theme="bedtime"]) .topic-indigo { --topic-soft: #2c3150; --topic-ink: #d0d5f0; }
 
 /* The word being read aloud sits on a bright gold highlight, so its text must be dark in every theme. */
 .saying-word, .bible-reader .saying-word { color: #0f2229; background: #f2c14e; box-shadow: 0 0 0 0.1em #f2c14e; }

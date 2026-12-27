@@ -1,6 +1,8 @@
 import { useSyncExternalStore } from "react";
 import type { SceneSpec } from "@/components/scene/spec";
+import type { CinemaEngine } from "@/cinema/engine";
 import type { Shot } from "@/cinema/film";
+import type { SoundLevel } from "@/cinema/score";
 
 export interface Feature {
   spec: SceneSpec;
@@ -8,6 +10,9 @@ export interface Feature {
   key: string;
   shot: Shot;
   film: boolean;
+  sound?: SoundLevel;
+  /** The storm in this scene has passed. */
+  calm?: boolean;
 }
 
 let feature: Feature | null = null;
@@ -26,6 +31,13 @@ function subscribe(listener: () => void) {
 export function setFeature(next: Feature | null): void {
   feature = next;
   emit();
+}
+
+type Control = { turn: CinemaEngine["turn"]; watchPins: (watch: CinemaEngine["onPins"]) => void };
+let control: Control | null = null;
+export const stageControl = () => control;
+export function setStageControl(next: Control | null): void {
+  control = next;
 }
 
 export function setStageLive(next: boolean): void {

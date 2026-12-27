@@ -1,4 +1,4 @@
-const VERSION = "kids-bible-v23";
+const VERSION = "kids-bible-v24";
 const SHELL_CACHE = `${VERSION}-shell`;
 const PAGES_CACHE = `${VERSION}-pages`;
 const ASSETS_CACHE = `${VERSION}-assets`;
@@ -57,15 +57,21 @@ async function fetchWithTimeout(request) {
   }
 }
 
-async function networkFirstPage(request) {
+async function networkFirstPage(request, event) {
   const cache = await caches.open(PAGES_CACHE);
-  try {
-    const response = await fetchWithTimeout(request);
+  // A saved page opens whatever link led to it, for example one that starts the film.
+  const saved = async () => (await cache.match(request)) || (await caches.match(request, { ignoreSearch: true }));
+  const fresh = fetchWithTimeout(request).then(async (response) => {
     if (response.ok) await cache.put(request, response.clone());
     return response;
+  });
+  // On a very slow connection, show the saved page after three seconds and refresh it in the background.
+  const slow = new Promise((resolve) => setTimeout(resolve, 3000)).then(saved);
+  event.waitUntil(fresh.catch(() => {}));
+  try {
+    return (await Promise.race([fresh, slow])) || (await fresh);
   } catch {
-    const cached = await cache.match(request);
-    return cached || (await caches.match(request)) || (await caches.match("/offline"));
+    return (await saved()) || (await caches.match("/offline"));
   }
 }
 
@@ -110,7 +116,7 @@ self.addEventListener("fetch", (event) => {
   }
 
   if (request.mode === "navigate") {
-    event.respondWith(networkFirstPage(request));
+    event.respondWith(networkFirstPage(request, event));
     return;
   }
 

@@ -201,7 +201,11 @@ function veil(seed: number, length: number): BufferGeometry {
 export interface Person {
   group: Group;
   height: number;
-  tick: (time: number) => void;
+  /** Direction to look in, relative to the body; null looks around naturally. */
+  gaze: number | null;
+  /** 1 while this person is the one the story is about. */
+  lively: number;
+  tick: (time: number, delta: number) => void;
 }
 
 function cloth(color: string, glow = 0): MeshStandardMaterial {
@@ -250,12 +254,14 @@ export function makePerson(kind: FigKind, seed: number, detail: number, trait?: 
     faceMaterial.emissiveIntensity = 0.06;
   }
   add(headGeometry(kind, skin, hair, detail, trait === "young"), faceMaterial, head);
+  const lids: Mesh[] = [];
   for (const side of [-1, 1]) {
     const eye = add(new SphereGeometry(0.0108, 14, 12), plain("#cfc6b8", 0.3), head);
     eye.position.set(side * 0.031, 0.169, 0.0735);
     const lid = add(new SphereGeometry(0.0121, 16, 10, 0, Math.PI * 2, 0, Math.PI * 0.42), plain(skin, 0.7), head);
     lid.position.copy(eye.position);
     lid.rotation.x = 0.42;
+    lids.push(lid);
     const iris = add(new SphereGeometry(0.0064, 10, 8), plain("#24150d", 0.12), head);
     iris.position.set(side * 0.0305, 0.168, 0.0788);
   }
@@ -329,17 +335,28 @@ export function makePerson(kind: FigKind, seed: number, detail: number, trait?: 
   body.scale.setScalar(scale * (trait === "giant" ? 1.6 : 1));
   if (kind === "child") head.scale.setScalar(1.24);
   const phase = next() * 6;
-  return {
+  let energy = 0;
+  const person: Person = {
     group,
+    gaze: null,
+    lively: 0,
     height: 1.82 * scale * (trait === "giant" ? 1.6 : 1),
-    tick: (time) => {
+    tick: (time, delta) => {
       const t = time + phase;
+      const ease = 1 - Math.exp(-delta * 2.2);
+      energy += (person.lively - energy) * ease;
       body.position.y = Math.sin(t * 1.5) * 0.004 + (kind === "angel" ? 0.12 + Math.sin(t * 0.9) * 0.05 : 0);
       body.rotation.z = Math.sin(t * 0.55) * 0.012;
-      head.rotation.y = (noise(t * 0.22, seed % 97) - 0.5) * 0.7;
+      const wander = (noise(t * 0.22, seed % 97) - 0.5) * (person.gaze === null ? 0.7 : 0.16);
+      const turn = Math.max(-0.95, Math.min(0.95, person.gaze ?? 0)) + wander;
+      head.rotation.y = delta ? head.rotation.y + (turn - head.rotation.y) * ease : wander;
       head.rotation.x = (noise(t * 0.2, 9 + (seed % 89)) - 0.45) * 0.22;
-      arms[1].arm.rotation.x = Math.sin(t * 0.8) * 0.05 * (1 + reach);
-      arms[0].arm.rotation.x = Math.sin(t * 0.7 + 2) * 0.04 * (1 + reach);
+      // A quick blink every few seconds.
+      const blink = Math.max(0, 1 - Math.abs(((t * 0.27) % 1) - 0.5) * 48);
+      for (const lid of lids) lid.rotation.x = 0.42 + blink * 0.95;
+      arms[1].arm.rotation.x = Math.sin(t * 0.8) * 0.05 * (1 + reach) - energy * (0.24 + Math.sin(t * 1.7) * 0.13);
+      arms[0].arm.rotation.x = Math.sin(t * 0.7 + 2) * 0.04 * (1 + reach) - energy * (0.1 + Math.sin(t * 1.3 + 1) * 0.08);
     },
   };
+  return person;
 }

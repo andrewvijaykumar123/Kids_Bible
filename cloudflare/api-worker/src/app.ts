@@ -56,6 +56,14 @@ async function digest(pepper: string, value: string): Promise<string> {
   return toHex(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(`${pepper}:${value}`)));
 }
 
+/** Compares secrets without revealing, through timing, how much of a guess was right. */
+function sameSecret(left: string, right: string): boolean {
+  if (left.length !== right.length) return false;
+  let difference = 0;
+  for (let i = 0; i < left.length; i += 1) difference |= left.charCodeAt(i) ^ right.charCodeAt(i);
+  return difference === 0;
+}
+
 function randomToken(bytes = 32): string {
   return Buffer.from(crypto.getRandomValues(new Uint8Array(bytes))).toString("base64url");
 }
@@ -64,6 +72,17 @@ async function syncKey(config: AppConfig): Promise<CryptoKey> {
   const raw = Buffer.from(config.syncKey, "base64");
   if (raw.length !== 32) throw new Error("SYNC_KEY must be 32 bytes, base64 encoded.");
   return crypto.subtle.importKey("raw", raw, "AES-GCM", false, ["encrypt", "decrypt"]);
+}
+
+async function readSync(db: Db, config: AppConfig, guardianId: string): Promise<{ version: number; data: unknown }> {
+  const row = (await db.execute("SELECT version, iv, ciphertext FROM sync_blob WHERE guardian_id = ?", [guardianId])).rows[0];
+  if (!row) return { version: 0, data: null };
+  const plain = await crypto.subtle.decrypt(
+    { name: "AES-GCM", iv: Buffer.from(String(row.iv), "base64") },
+    await syncKey(config),
+    Buffer.from(String(row.ciphertext), "base64"),
+  );
+  return { version: Number(row.version), data: JSON.parse(new TextDecoder().decode(plain)) };
 }
 
 function cookieValue(request: Request, name: string): string | null {
@@ -142,7 +161,7 @@ export async function handle(request: Request, deps: Deps): Promise<Response> {
   }
 
   const trustedProxy =
-    Boolean(config.proxyKey) && request.headers.get("x-kb-proxy-key") === config.proxyKey;
+    Boolean(config.proxyKey) && sameSecret(request.headers.get("x-kb-proxy-key") ?? "", config.proxyKey ?? "");
   const clientIp =
     (trustedProxy ? request.headers.get("x-kb-client-ip") : null) ?? request.headers.get("cf-connecting-ip") ?? "unknown";
   const ipKey = await digest(config.pepper, clientIp);
@@ -214,14 +233,7 @@ export async function handle(request: Request, deps: Deps): Promise<Response> {
     if (!guardian) return fail("Please sign in as a grown-up.", 401);
 
     if (path === "/v2/sync" && method === "GET") {
-      const row = (await db.execute("SELECT version, iv, ciphertext FROM sync_blob WHERE guardian_id = ?", [guardian.id])).rows[0];
-      if (!row) return json({ version: 0, data: null });
-      const plain = await crypto.subtle.decrypt(
-        { name: "AES-GCM", iv: Buffer.from(String(row.iv), "base64") },
-        await syncKey(config),
-        Buffer.from(String(row.ciphertext), "base64"),
-      );
-      return json({ version: Number(row.version), data: JSON.parse(new TextDecoder().decode(plain)) });
+      return json(await readSync(db, config, guardian.id));
     }
 
     if (path === "/v2/sync" && method === "PUT") {
@@ -251,11 +263,15 @@ export async function handle(request: Request, deps: Deps): Promise<Response> {
 
     if (path === "/v2/account/export" && method === "GET") {
       const consents = (await db.execute("SELECT scope, policy_version, granted_at FROM consent_grant WHERE guardian_id = ?", [guardian.id])).rows;
-      return json({ email: guardian.email, consents });
+      // An export is everything held about the family, including the synced profile.
+      const { data: profile } = await readSync(db, config, guardian.id);
+      return json({ email: guardian.email, consents, profile });
     }
 
     if (path === "/v2/account" && method === "DELETE") {
+      // Each table is cleared by name: cascading deletes only run where the database enforces foreign keys.
       await db.batch([
+        ...["sync_blob", "consent_grant", "auth_challenge", "session"].map((table) => ({ sql: `DELETE FROM ${table} WHERE guardian_id = ?`, args: [guardian.id] })),
         { sql: "DELETE FROM guardian WHERE id = ?", args: [guardian.id] },
         { sql: "INSERT INTO audit_event (id, action, created_at) VALUES (?, 'account_deleted', ?)", args: [crypto.randomUUID(), nowIso] },
       ]);
@@ -268,7 +284,7 @@ export async function handle(request: Request, deps: Deps): Promise<Response> {
   }
 }
 
-/** Removes expired or spent security records. Safe to run repeatedly. */
+/** Removes expired or spent security records and unconfirmed emails. Safe to run repeatedly. */
 export async function purgeExpired(db: Db, now = new Date()): Promise<void> {
   const nowIso = now.toISOString();
   const dayAgo = new Date(now.getTime() - 86_400_000).toISOString();
@@ -276,5 +292,10 @@ export async function purgeExpired(db: Db, now = new Date()): Promise<void> {
     { sql: "DELETE FROM auth_challenge WHERE expires_at < ? OR used_at < ?", args: [nowIso, dayAgo] },
     { sql: "DELETE FROM session WHERE expires_at < ? OR revoked_at < ?", args: [nowIso, dayAgo] },
     { sql: "DELETE FROM rate_event WHERE created_at < ?", args: [dayAgo] },
+    // An email typed in but never confirmed is not kept.
+    {
+      sql: "DELETE FROM guardian WHERE created_at < ? AND id NOT IN (SELECT guardian_id FROM consent_grant) AND id NOT IN (SELECT guardian_id FROM auth_challenge)",
+      args: [dayAgo],
+    },
   ]);
 }

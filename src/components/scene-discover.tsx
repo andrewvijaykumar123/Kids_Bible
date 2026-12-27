@@ -8,7 +8,7 @@ import { emitMascot } from "@/lib/mascot-bus";
 import { cn } from "@/lib/utils";
 
 /** Tap an object from the picture to find out how it connects to the Bible. */
-export function SceneDiscover({ spec }: { spec: SceneSpec }) {
+export function SceneDiscover({ spec, onPick }: { spec: SceneSpec; onPick: (prop: number | undefined) => void }) {
   const props = [...new Set(spec.props)].slice(0, 6);
   const [open, setOpen] = useState<string | null>(null);
   if (props.length === 0) return null;
@@ -26,6 +26,7 @@ export function SceneDiscover({ spec }: { spec: SceneSpec }) {
               aria-pressed={open === id}
               onClick={() => {
                 setOpen(open === id ? null : id);
+                onPick(open === id ? undefined : spec.props.indexOf(id));
                 emitMascot("point");
               }}
             >

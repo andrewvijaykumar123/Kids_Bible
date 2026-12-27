@@ -1,6 +1,6 @@
 import {
-  ACESFilmicToneMapping, Color, DirectionalLight, FogExp2, Group, HalfFloatType, HemisphereLight, Mesh, type Material, type Object3D, PCFSoftShadowMap, PerspectiveCamera, PMREMGenerator, Scene,
-  type Texture, Vector2, Vector3, WebGLRenderer, WebGLRenderTarget,
+  ACESFilmicToneMapping, Color, DepthTexture, DirectionalLight, FogExp2, Group, HalfFloatType, HemisphereLight, type LineBasicMaterial, type LineSegments, Mesh, type Material, type Object3D, PCFSoftShadowMap, PerspectiveCamera, PMREMGenerator, PointLight, Scene,
+  type ShaderMaterial, type Texture, Vector2, Vector3, WebGLRenderer, WebGLRenderTarget,
 } from "three";
 import { EffectComposer } from "three/examples/jsm/postprocessing/EffectComposer.js";
 import { OutputPass } from "three/examples/jsm/postprocessing/OutputPass.js";
@@ -8,12 +8,15 @@ import { RenderPass } from "three/examples/jsm/postprocessing/RenderPass.js";
 import { UnrealBloomPass } from "three/examples/jsm/postprocessing/UnrealBloomPass.js";
 import type { SceneSpec } from "@/components/scene/spec";
 import type { Shot } from "@/cinema/film";
+import { LensPass } from "@/cinema/lens";
 import {
   clock, groundHeight, LIGHTS, makeDust, makeEmbers, makeGrass, makeGround, makeRain, makeRays, makeRocks, makeSky, makeSparkles, makeWater, sunDirection, type Weather,
 } from "@/cinema/nature";
 import { makePerson, type Person } from "@/cinema/people";
 import { makePlace } from "@/cinema/places";
 import { boat as makeBoat, makeProp, type Prop } from "@/cinema/props";
+import { Score, type SoundLevel } from "@/cinema/score";
+import { audioOutput } from "@/lib/sfx";
 
 export type Quality = "high" | "medium" | "low";
 
@@ -53,6 +56,19 @@ interface Stage {
   sun: DirectionalLight;
   power: number;
   indoors: boolean;
+  spec: SceneSpec;
+  sky: ShaderMaterial;
+  rain: LineSegments | null;
+  swell: number;
+  /** 0 in the storm, 1 once it has passed. */
+  peace: number;
+}
+
+/** Where a thing in the scene is on screen, as fractions of its width and height. */
+export interface Pin {
+  x: number;
+  y: number;
+  shown: boolean;
 }
 
 export class CinemaEngine {
@@ -60,6 +76,17 @@ export class CinemaEngine {
   private camera = new PerspectiveCamera(38, 1, 0.1, 900);
   private scene = new Scene();
   private composer: EffectComposer | null = null;
+  private lens: LensPass | null = null;
+  private score: Score | null = null;
+  private sound: SoundLevel = "off";
+  private calm = false;
+  /** A soft light beside the camera, as on a film set, so faces read in dark scenes. */
+  private key = new PointLight("#ffe9cf", 0, 12, 1.6);
+  /** Look-around position: turn, tilt and distance. */
+  private free = { turn: 0.35, tilt: 0.24, far: 1 };
+  private pin = new Vector3();
+  private tone = new Color();
+  onPins: ((pins: Pin[]) => void) | null = null;
   private stage: Stage | null = null;
   private environment: Texture | null = null;
   private job = 0;
@@ -89,10 +116,13 @@ export class CinemaEngine {
     this.renderer.shadowMap.type = PCFSoftShadowMap;
     this.renderer.domElement.addEventListener("webglcontextlost", onLost, { once: true });
     host.append(this.renderer.domElement);
+    this.scene.add(this.key);
     if (this.level.post) {
-      const target = new WebGLRenderTarget(4, 4, { type: HalfFloatType, samples: 4 });
+      const target = new WebGLRenderTarget(4, 4, { type: HalfFloatType, samples: 4, depthTexture: new DepthTexture(4, 4) });
       this.composer = new EffectComposer(this.renderer, target);
       this.composer.addPass(new RenderPass(this.scene, this.camera));
+      this.lens = new LensPass(this.camera);
+      this.composer.addPass(this.lens);
       this.composer.addPass(new UnrealBloomPass(new Vector2(4, 4), 0.32, 0.65, 0.92));
       this.composer.addPass(new OutputPass());
     }
@@ -119,7 +149,9 @@ export class CinemaEngine {
 
   private wake = () => {
     cancelAnimationFrame(this.frame);
-    if (document.visibilityState === "visible") {
+    const visible = document.visibilityState === "visible";
+    this.score?.setLevel(visible ? this.sound : "off");
+    if (visible) {
       this.last = performance.now();
       this.frame = requestAnimationFrame(this.loop);
     }
@@ -132,7 +164,47 @@ export class CinemaEngine {
     this.resize();
   }
 
+  setSound(level: SoundLevel) {
+    this.sound = level;
+    if (level === "off") this.score?.setLevel("off");
+    else this.play();
+  }
+
+  private play() {
+    const audio = audioOutput();
+    if (!audio || !this.stage || this.sound === "off") return;
+    if (!this.score) {
+      this.score = new Score(audio.ctx, audio.out, this.stage.spec);
+      if (this.calm) this.score.calm();
+    }
+    this.score.setLevel(this.sound);
+  }
+
+  /** Ends the storm, or brings it back when the film is rewound. */
+  setCalm(calm: boolean) {
+    if (calm === this.calm) return;
+    this.calm = calm;
+    if (calm) this.score?.calm();
+    else {
+      this.score?.dispose();
+      this.score = null;
+      this.play();
+    }
+  }
+
+  /** Looks around by hand; `zoom` above 0 moves closer. */
+  turn(x: number, y: number, zoom: number) {
+    const { free } = this;
+    free.turn += x;
+    free.tilt = Math.max(0.04, Math.min(0.95, free.tilt + y));
+    free.far = Math.max(0.55, Math.min(1.7, free.far * (1 - zoom)));
+  }
+
   setShot(shot: Shot, cut: boolean) {
+    if (shot.move === "free" && (this.shot.move !== "free" || this.shot.prop !== shot.prop)) {
+      const x = this.stage?.props[shot.prop ?? -1]?.at.x ?? 0;
+      this.free = { turn: x > 0 ? -0.3 : 0.35, tilt: 0.24, far: 1 };
+    }
     this.shot = shot;
     this.shotStart = performance.now() / 1000;
     if (cut) this.place(0, 1);
@@ -154,6 +226,8 @@ export class CinemaEngine {
       release(this.stage.root);
       this.stage = null;
     }
+    this.score?.dispose();
+    this.score = null;
     this.scene.add(root);
     // Shaders depend on where they draw, so compile against the same target the film uses.
     this.renderer.setRenderTarget(this.composer?.renderTarget1 ?? null);
@@ -168,6 +242,7 @@ export class CinemaEngine {
     this.stage = stage;
     this.last = performance.now();
     this.setShot(this.shot, true);
+    this.play();
     return true;
   }
 
@@ -243,13 +318,13 @@ export class CinemaEngine {
     const spots = { small: [[2.5, 0.5], [-2.9, 0.9], [4.1, -1.1]], large: [[4.6, -6.6], [-6.2, -8.2], [0.6, -10.5]] };
     let smalls = 0;
     let larges = 0;
-    if (afloat === "boat") {
-      const craft = makeBoat(true);
-      floating!.add(craft.group);
-      props.push({ prop: craft, at: new Vector3() });
-    }
     for (const [index, id] of spec.props.entries()) {
-      if (id === "boat" && afloat === "boat") continue;
+      if (id === "boat" && afloat === "boat") {
+        const craft = makeBoat(true);
+        floating!.add(craft.group);
+        props.push({ prop: craft, at: new Vector3() });
+        continue;
+      }
       if (!(await breathe())) return null;
       // On open water only things of the sky and the ark itself can appear.
       if (afloat && !["ark", "star", "rainbow", "cloud", "dove", "raven"].includes(id)) {
@@ -298,7 +373,8 @@ export class CinemaEngine {
     if (!(await breathe())) return null;
 
     const weather: Weather[] = [];
-    if (spec.fx.includes("rain")) weather.push(makeRain(seed, this.level.drops));
+    const rain = spec.fx.includes("rain") ? makeRain(seed, this.level.drops) : null;
+    if (rain) weather.push(rain);
     if (spec.fx.includes("embers") || spec.sky === "fire") weather.push(makeEmbers(seed, this.level.motes));
     if (spec.fx.includes("sparkles")) weather.push(makeSparkles(seed, this.level.motes));
     if (!wet) weather.push(makeDust(seed, this.level.motes));
@@ -309,13 +385,14 @@ export class CinemaEngine {
     if ((spec.fx.includes("rays") || spec.sky === "gold" || indoors) && !wet) root.add(makeRays(direction, light.sun, 0.09));
     for (const { person } of people) ticks.push(person.tick);
     for (const { prop } of props) if (prop.tick) ticks.push(prop.tick);
-    return { root, people, props, ticks, height, floating, flash: spec.fx.includes("flash"), shake: spec.fx.includes("shake"), sun, power, indoors };
+    return { root, people, props, ticks, height, floating, flash: spec.fx.includes("flash"), shake: spec.fx.includes("shake"), sun, power, indoors, spec, sky: sky.material, rain: (rain?.object as LineSegments | undefined) ?? null, swell: clock.swell.value, peace: 0 };
   }
 
   /** Works out where the camera should be `t` seconds into the shot. */
-  private frameShot(t: number): { at: Vector3; look: Vector3 } {
+  private frameShot(t: number): { at: Vector3; look: Vector3; focus?: Vector3 } {
     const stage = this.stage!;
-    const { move } = this.shot;
+    // Aboard a boat the sail would block a shot past someone's shoulder.
+    const move = stage.floating && this.shot.move === "behind" ? "push" : this.shot.move;
     const ease = 1 - Math.exp(-t * 0.16);
     const lift = stage.floating ? stage.floating.position.y : 0;
     const wide = this.camera.aspect < 0.8 ? 1.28 : 1;
@@ -325,20 +402,31 @@ export class CinemaEngine {
     const v = (x: number, y: number, z: number) => new Vector3(x, y, z);
     let at: Vector3;
     let look: Vector3;
-    if (move === "orbit" && prop) {
+    let focus: Vector3 | undefined;
+    if (move === "free") {
+      const target = this.shot.prop === undefined ? undefined : prop;
+      look = target ? target.at.clone().add(v(0, target.prop.aim, 0)) : v(0, 1.25 * big, -0.5);
+      const r = (target ? target.prop.size * (target.prop.size > 4 ? 1.9 : 3) : 7.4 * big) * wide * this.free.far;
+      const { turn, tilt } = this.free;
+      at = look.clone().add(v(Math.sin(turn) * Math.cos(tilt) * r, Math.sin(tilt) * r, Math.cos(turn) * Math.cos(tilt) * r));
+      if (target) focus = look;
+    } else if (move === "orbit" && prop) {
       const r = prop.prop.size * (prop.prop.size > 4 ? 2.1 : 2.75) * wide;
       const a = (prop.at.x > 0 ? -0.5 : 0.5) + ease * 0.55 * (prop.at.x > 0 ? 1 : -1);
       look = prop.at.clone().add(v(0, prop.prop.aim, 0));
       at = look.clone().add(v(Math.sin(a) * r, Math.max(0.35, prop.prop.size * 0.34), Math.cos(a) * r));
+      focus = look;
     } else if ((move === "push" || move === "behind") && person) {
       const h = person.person.height;
       if (move === "push") {
         const side = person.at.x > 0 ? -1 : 1;
         look = person.at.clone().add(v(0, h * 0.8, 0));
         at = look.clone().add(v(side * (1.15 - ease * 0.5), 0.12, (4 - ease * 1.15) * wide));
+        focus = look;
       } else {
         look = v(person.at.x * 0.3, h * 0.9 + person.at.y + 0.25, -9);
         at = person.at.clone().add(v(1.05 - ease * 0.7, h * 0.92 + 0.14, (3 + ease * 0.4) * wide));
+        focus = person.at.clone().add(v(0, h * 0.9, 0));
       }
     } else if (move === "poster") {
       at = v(-1.6 * big, 1.95 * big, 8.4 * wide * big);
@@ -361,12 +449,13 @@ export class CinemaEngine {
       look = v(0, (2 - ease * 0.6) * big, -2);
     }
     if (stage.floating) {
-      at.y += lift * 0.4 + 0.75;
-      look.y += lift * 0.4 + 0.5;
+      // Close shots ride the waves with the crew; wide shots stay above them.
+      at.y += focus ? lift * 0.85 : lift * 0.4 + 0.75;
+      look.y += focus ? lift * 0.85 : lift * 0.4 + 0.5;
     }
     if (stage.indoors) at.set(Math.max(-6.2, Math.min(6.2, at.x)), Math.min(5.5, at.y), Math.min(8.5, at.z));
     at.y = Math.max(at.y, stage.height(at.x, at.z) + 0.45);
-    return { at, look };
+    return { at, look, focus };
   }
 
   private place(time: number, blend: number) {
@@ -382,6 +471,68 @@ export class CinemaEngine {
       this.camera.position.y += Math.cos(t * 0.9) * shake;
     }
     this.camera.lookAt(this.look);
+    const close = goal.focus && !this.ambient ? 1 : 0;
+    const settle = Math.min(1, blend * 1.4);
+    this.key.position.copy(this.camera.position).add(this.pin.set(-0.5, 0.7, 0));
+    this.key.intensity += ((this.ambient ? 3 : 8) - this.key.intensity) * settle;
+    if (this.lens) {
+      this.lens.blur += (close * 0.013 - this.lens.blur) * settle;
+      if (goal.focus) this.lens.focus += (this.camera.position.distanceTo(goal.focus) - this.lens.focus) * settle;
+    }
+  }
+
+  /** People turn towards whoever the shot is about. */
+  private direct() {
+    const { people } = this.stage!;
+    const star = this.ambient ? undefined : people[this.shot.figure ?? -1];
+    for (const entry of people) {
+      const { person, at } = entry;
+      person.lively = entry === star ? 1 : 0;
+      const turn = star && entry !== star ? Math.atan2(star.at.x - at.x, star.at.z - at.z) - person.group.rotation.y : null;
+      person.gaze = turn === null ? null : Math.atan2(Math.sin(turn), Math.cos(turn));
+    }
+  }
+
+  /** Moves the weather between storm and peace over a few seconds. */
+  private settle(delta: number) {
+    const stage = this.stage!;
+    const goal = this.calm ? 1 : 0;
+    if (stage.peace === goal) return;
+    stage.peace = Math.max(0, Math.min(1, stage.peace + Math.sign(goal - stage.peace) * delta * 0.22));
+    const p = stage.peace * stage.peace * (3 - 2 * stage.peace);
+    const from = LIGHTS[stage.spec.sky];
+    const to = LIGHTS.gold;
+    const u = stage.sky.uniforms;
+    for (const name of ["top", "mid", "low", "cloudLit", "cloudDark"] as const) u[name].value.set(from[name]).lerp(this.tone.set(to[name]), p);
+    u.sunColor.value.set(from.sun).lerp(this.tone.set(to.sun), p);
+    u.clouds.value = from.clouds + (to.clouds - from.clouds) * p;
+    stage.sun.color.copy(u.sunColor.value);
+    stage.power = from.power + (to.power - from.power) * p;
+    const fog = this.scene.fog as FogExp2;
+    fog.color.copy(u.low.value).lerp(u.mid.value, 0.35);
+    fog.density = from.haze + (to.haze - from.haze) * p;
+    this.scene.environmentIntensity = from.fill * (1 + p * 0.7);
+    this.renderer.toneMappingExposure = from.exposure + (to.exposure - from.exposure) * p;
+    clock.swell.value = stage.swell + (0.5 - stage.swell) * p;
+    if (stage.rain) {
+      (stage.rain.material as LineBasicMaterial).opacity = 0.28 * (1 - p);
+      stage.rain.visible = p < 0.99;
+    }
+  }
+
+  private project() {
+    const stage = this.stage!;
+    this.onPins?.(stage.props.map(({ prop, at }, i) => {
+      const id = stage.spec.props[i];
+      const spot = this.pin.copy(at);
+      spot.y += prop.aim + (stage.floating?.position.y ?? 0);
+      spot.project(this.camera);
+      // Things out of view keep their light at the edge of the screen, so nothing is hard to find.
+      const side = spot.z > 1 ? -1 : 1;
+      const edge = (value: number, limit: number) => Math.max(-limit, Math.min(limit, value * side));
+      const sky = stage.indoors && ["star", "rainbow", "cloud"].includes(id);
+      return { x: edge(spot.x, 0.92) / 2 + 0.5, y: 0.5 - edge(spot.y, 0.62) / 2, shown: prop.group.children.length > 0 && !sky };
+    }));
   }
 
   private loop = (now: number) => {
@@ -395,6 +546,8 @@ export class CinemaEngine {
     const time = now / 1000;
     const pace = this.still ? 0 : delta;
     if (!this.still) clock.time.value = time;
+    this.settle(delta);
+    this.direct();
     for (const tick of this.stage.ticks) tick(this.still ? 1 : time, pace);
     if (this.stage.floating && !this.still) {
       const s = clock.swell.value;
@@ -402,9 +555,11 @@ export class CinemaEngine {
       this.stage.floating.rotation.set(Math.sin(time * 0.8) * 0.02 * s, 0, Math.sin(time * 1.05 + 0.8) * 0.027 * s);
     }
     // One slow swell of light about every seven seconds, never a strobe.
-    const bolt = this.stage.flash && !this.still ? Math.max(0, Math.sin(time * 0.9)) ** 60 : 0;
+    const bolt = this.stage.flash && !this.still && !this.calm ? Math.max(0, Math.sin(time * 0.9)) ** 60 : 0;
     this.stage.sun.intensity = this.stage.power * (1 + bolt * 3);
-    this.place(time - this.shotStart, 1 - Math.exp(-delta * 2.4));
+    this.place(time - this.shotStart, 1 - Math.exp(-delta * (this.shot.move === "free" ? 5 : 2.4)));
+    if (this.onPins) this.project();
+    this.score?.tick();
     if (this.composer) this.composer.render(delta);
     else this.renderer.render(this.scene, this.camera);
     this.watch(delta);
@@ -449,6 +604,8 @@ export class CinemaEngine {
     document.removeEventListener("visibilitychange", this.wake);
     this.observer.disconnect();
     if (this.stage) release(this.stage.root);
+    this.score?.dispose();
+    this.lens?.dispose();
     this.environment?.dispose();
     this.composer?.dispose();
     this.renderer.dispose();

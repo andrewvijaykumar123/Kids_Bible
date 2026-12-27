@@ -212,12 +212,23 @@ describe("account rights and cleanup", () => {
   it("exports and then fully deletes a guardian's data", async () => {
     const cookie = await signIn();
     await call("PUT", "/v2/sync", { expectedVersion: 0, data: { ageId: "9-12" } }, cookie);
-    expect(await (await call("GET", "/v2/account/export", undefined, cookie)).json()).toMatchObject({ email: "parent@example.com" });
+    expect(await (await call("GET", "/v2/account/export", undefined, cookie)).json()).toMatchObject({ email: "parent@example.com", profile: { ageId: "9-12" } });
+    // Deletion must be complete even on a database that does not enforce foreign keys.
+    db.raw.exec("PRAGMA foreign_keys = OFF");
 
     expect((await call("DELETE", "/v2/account", undefined, cookie)).status).toBe(200);
     for (const table of ["guardian", "session", "sync_blob", "consent_grant", "auth_challenge"]) expect(count(table), table).toBe(0);
     expect(count("audit_event")).toBeGreaterThan(0);
     expect((await call("GET", "/v2/sync", undefined, cookie)).status).toBe(401);
+  });
+
+  it("forgets an email that was never confirmed, but keeps confirmed families", async () => {
+    await signIn();
+    await call("POST", "/v2/auth/request", { email: "typo@example.com", consent: true });
+    expect(count("guardian")).toBe(2);
+    clock = new Date(clock.getTime() + 2 * 86_400_000);
+    await purgeExpired(db, clock);
+    expect(count("guardian")).toBe(1);
   });
 
   it("purges expired challenges, sessions and rate records", async () => {

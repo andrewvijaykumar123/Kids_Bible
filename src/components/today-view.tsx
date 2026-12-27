@@ -26,7 +26,7 @@ import { setFeature, useStageLive } from "@/cinema/store";
 import { getCatalogStory } from "@/content/stories/catalog";
 import { storyTransitionName } from "@/lib/motion";
 import { useT } from "@/lib/i18n";
-import { clamp } from "@/lib/utils";
+import { clamp, cn } from "@/lib/utils";
 
 
 function previewText(value: string): string {
@@ -120,7 +120,7 @@ export function TodayView() {
       </motion.section>
 
       <section className="today-grid">
-        <motion.article className="today-story" {...enter(0.1)}>
+        <motion.article className={cn("today-story", stageLive && "is-live")} {...enter(0.1)}>
           <ViewTransition
             name={storyTransitionName(plan.story.slug)}
             share="morph"

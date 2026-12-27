@@ -55,6 +55,11 @@ export function unlockAudio(): void {
   master.connect(ctx.destination);
 }
 
+/** The shared audio output for film music, once the visitor has tapped or pressed a key. */
+export function audioOutput(): { ctx: AudioContext; out: AudioNode } | null {
+  return ctx && master ? { ctx, out: master } : null;
+}
+
 /** Lowers effects while narration is playing. */
 export function duckSfx(active: boolean): void {
   duck = active ? 0.25 : 1;

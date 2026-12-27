@@ -332,4 +332,7 @@ export function actualNeurons(
   return estimateNeurons(model, input, output);
 }
 
-
+/** Only a clear "safe" passes. An empty or unreadable verdict counts as unsafe. */
+export function guardPassed(verdict: unknown): boolean {
+  return typeof verdict === "string" && /^\s*safe\b/iu.test(verdict);
+}

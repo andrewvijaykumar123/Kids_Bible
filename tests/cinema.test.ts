@@ -3,7 +3,9 @@ import { CAST_SLUGS } from "@/components/scene/cast";
 import { sceneSpecFor } from "@/components/scene/spec";
 import { backdropFor, litForTheme } from "@/cinema/backdrops";
 import { buildFilm, splitLines } from "@/cinema/film";
+import { ambienceFor, moodFor } from "@/cinema/score";
 import { sculpt } from "@/cinema/sculpt";
+import { nextInSaga, SAGAS } from "@/content/sagas";
 import { AGE_IDS } from "@/content/types";
 import { getStory } from "@/content/stories";
 import { LIBRARY_CATALOG } from "@/content/stories/catalog";
@@ -48,7 +50,46 @@ describe("story films", () => {
   });
 });
 
+describe("storms that pass", () => {
+  const specOf = (slug: string) => sceneSpecFor(LIBRARY_CATALOG.find((item) => item.slug === slug)!);
+
+  it("calms the sea when Jesus speaks, not before, and it stays calm", () => {
+    const film = buildFilm(specOf("jesus-calms-the-storm"), ["Waves broke over the boat. They woke him. “Peace! Be still!” he said. They were amazed."], "jesus-calms-the-storm");
+    expect(film.map((line) => line.calm)).toEqual([false, false, true, true]);
+  });
+
+  it("leaves scenes without a storm alone", () => {
+    expect(buildFilm(specOf("the-good-shepherd"), ["One. Be still. Two."], "the-good-shepherd").some((line) => line.calm)).toBe(false);
+  });
+
+  it("gives storms a tense score with rain, and gentle places birds", () => {
+    const storm = specOf("jesus-calms-the-storm");
+    expect(moodFor(storm)).toBe("tense");
+    expect(ambienceFor(storm)).toMatchObject({ water: 1, rain: 1, birds: false });
+    expect(ambienceFor({ sky: "day", land: "garden", fx: [], props: [] })).toMatchObject({ rain: 0, birds: true, crickets: false });
+  });
+});
+
+describe("film collections", () => {
+  it("uses hand-cast library stories, each in one collection only", () => {
+    const slugs = SAGAS.flatMap((saga) => saga.slugs);
+    expect(new Set(slugs).size).toBe(slugs.length);
+    expect(slugs.filter((slug) => !CAST_SLUGS.includes(slug))).toEqual([]);
+  });
+
+  it("leads from each story to the next and stops at the end", () => {
+    expect(nextInSaga("the-burning-bush")?.slug).toBe("moses-before-pharaoh");
+    expect(nextInSaga("the-ascension")).toBeNull();
+    expect(nextInSaga("not-in-a-saga")).toBeNull();
+  });
+});
+
 describe("3D backdrops", () => {
+  it("follows the real time of day inside the chosen theme", () => {
+    expect([7, 12, 17, 23].map((hour) => backdropFor("/stories", false, hour).spec.sky)).toEqual(["dawn", "day", "gold", "gold"]);
+    expect([7, 18, 23].map((hour) => backdropFor("/stories", true, hour).spec.sky)).toEqual(["night", "dusk", "night"]);
+  });
+
   it("matches the theme and keeps storms away from readable pages", () => {
     for (const path of ["/", "/home", "/bible", "/bible/genesis", "/stories", "/companion", "/parent", "/quiz", "/nowhere"]) {
       expect(backdropFor(path, true).spec.sky).toBe("night");

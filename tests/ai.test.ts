@@ -3,6 +3,7 @@ import {
   buildMessages,
   detectSafetyConcern,
   estimateNeurons,
+  guardPassed,
   maxTokensFor,
   outputSchemaFor,
   parseAiPayload,
@@ -24,6 +25,11 @@ const context: AiContext = {
 };
 
 describe("AI contracts and prompt safety", () => {
+  it("treats anything but a clear safe verdict as unsafe", () => {
+    expect(guardPassed("\n\nsafe")).toBe(true);
+    for (const verdict of ["unsafe\nS1", "", undefined, null, {}]) expect(guardPassed(verdict)).toBe(false);
+  });
+
   it("builds a compact prompt with the age and allowed references", () => {
     const messages = buildMessages(context);
     expect(messages).toHaveLength(2);

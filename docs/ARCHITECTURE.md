@@ -97,13 +97,13 @@ See [AI.md](AI.md) for model selection, quota math, deployment, rotation, and pr
 `public/sw.js` is a deliberately small service worker:
 
 - Pre-caches the marketing shell, offline page, Bible bookshelf, manifest, and icons.
-- Uses network-first navigation with an 8-second timeout and cached/offline fallback.
+- Uses network-first navigation with an 8-second timeout. A saved page is shown after 3 seconds on a slow connection, and offline.
 - Uses cache-first for hashed Next.js assets, scripts, styles, images, fonts, and opened `/bible-data/` and `/bible/` chapter files.
 - Never intercepts `/api/`, `/parent`, or the service worker itself.
 - Deletes caches from older version prefixes during activation.
 - Requests immediate activation through a controlled `SKIP_WAITING` message.
 
-The cache version (`kids-bible-v11`) must be incremented when the cache contract or bundled Bible data changes. The service worker is served with `no-store` so clients can discover updates promptly.
+The cache version (`VERSION` in `public/sw.js`) must be incremented when the cache contract or bundled Bible data changes. The service worker is served with `no-store` so clients can discover updates promptly.
 
 ## Security
 

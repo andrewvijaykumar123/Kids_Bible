@@ -26,7 +26,7 @@
 
 .progress-ring { position: relative; display: grid; width: 58px; height: 58px; place-items: center; flex-shrink: 0; }
 .progress-ring svg { position: absolute; inset: 0; width: 100%; height: 100%; transform: rotate(-90deg); }
-.progress-track { fill: none; stroke: rgba(23, 51, 60, 0.1); stroke-width: 4; }
+.progress-track { fill: none; stroke: var(--line); stroke-width: 4; }
 .progress-value { fill: none; stroke: var(--gold); stroke-width: 4; stroke-linecap: round; transition: stroke-dashoffset 500ms ease; }
 .progress-ring > span { position: absolute; inset: 0; display: grid; place-items: center; color: var(--ink); font-size: 0.76rem; font-weight: 900; line-height: 1; }
 

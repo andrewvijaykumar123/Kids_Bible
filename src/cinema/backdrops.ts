@@ -19,15 +19,23 @@ const PLACES: Array<[RegExp, Omit<Partial<SceneSpec>, "hue">, Shot]> = [
   [/^\/stories/u, { land: "sea", props: ["boat", "net"] }, { move: "track" }],
 ];
 
-/** The living landscape behind each section, matched to the light or dark theme. */
-export function backdropFor(pathname: string, dark: boolean): Backdrop {
-  const [, spec, shot] = PLACES.find(([pattern]) => pattern.test(pathname)) ?? [null, { land: "field", props: ["sheep", "tree"] } as Partial<SceneSpec>, { move: "track" } as Shot];
-  const land = spec.land ?? "field";
-  return { key: `${land}-${spec.props?.join("-")}-${dark ? "night" : "day"}`, spec: { ...base, ...spec, sky: dark ? "night" : "gold", fx: dark ? (spec.fx ?? []).filter((id) => id !== "rays") : (spec.fx ?? []) }, shot };
+/** The sky outside right now: dawn, day, golden afternoon, dusk or night, within the chosen theme. */
+function skyAt(dark: boolean, hour: number | undefined): SceneSpec["sky"] {
+  if (dark) return hour !== undefined && hour >= 17 && hour < 20 ? "dusk" : "night";
+  if (hour === undefined || hour >= 15 || hour < 5) return "gold";
+  return hour < 9 ? "dawn" : "day";
 }
 
-/** Today's story, lit to suit the theme so headings stay readable. */
+/** The living landscape behind each section, matched to the theme and the time of day. */
+export function backdropFor(pathname: string, dark: boolean, hour?: number): Backdrop {
+  const sky = skyAt(dark, hour);
+  const [, spec, shot] = PLACES.find(([pattern]) => pattern.test(pathname)) ?? [null, { land: "field", props: ["sheep", "tree"] } as Partial<SceneSpec>, { move: "track" } as Shot];
+  const land = spec.land ?? "field";
+  return { key: `${land}-${spec.props?.join("-")}-${sky}`, spec: { ...base, ...spec, sky, fx: dark ? (spec.fx ?? []).filter((id) => id !== "rays") : (spec.fx ?? []) }, shot };
+}
+
+/** Today's story, lit to suit the theme so headings stay readable: twilight when dark, so people can still be seen. */
 export function litForTheme(spec: SceneSpec, dark: boolean): SceneSpec {
-  if (dark) return { ...spec, sky: "night", fx: spec.fx.filter((id) => id !== "rain" && id !== "flash" && id !== "shake") };
+  if (dark) return { ...spec, sky: "dusk", fx: spec.fx.filter((id) => id !== "rain" && id !== "flash" && id !== "shake") };
   return { ...spec, sky: ["day", "gold", "dawn", "desert"].includes(spec.sky) ? spec.sky : "gold", fx: spec.fx.filter((id) => id !== "rain" && id !== "flash" && id !== "shake") };
 }

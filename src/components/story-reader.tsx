@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowLeft, ArrowRight, Bookmark, Clock3, Pause, Play, Sparkles } from "lucide-react";
+import { ArrowLeft, ArrowRight, Bookmark, Clock3, Pause, Play, Rotate3d, Sparkles } from "lucide-react";
 import Link from "next/link";
 import { AnimatePresence, motion } from "motion/react";
 import { useCallback, useEffect, useState, useSyncExternalStore, ViewTransition } from "react";
@@ -17,7 +17,8 @@ import type { SceneSpec } from "@/components/scene/spec";
 import { StoryJourney } from "@/components/story-journey";
 import { StoryAudio } from "@/components/story-audio";
 import { StoryPoster } from "@/components/story-poster";
-import { FilmPlayer } from "@/components/film-player";
+import { FilmPlayer, type NextFilm } from "@/components/film-player";
+import { SceneExplorer } from "@/components/scene-explorer";
 import type { Move } from "@/cinema/film";
 import { setFeature, useStageLive } from "@/cinema/store";
 import { getAgeBand } from "@/content/ages";
@@ -46,7 +47,11 @@ function SpokenText({ text, at, end }: { text: string; at: number; end: number }
   );
 }
 
-export function StoryReader({ story, scene }: { story: Story; scene: SceneSpec }) {
+function leaveFullscreen() {
+  if (document.fullscreenElement) void document.exitFullscreen();
+}
+
+export function StoryReader({ story, scene, next }: { story: Story; scene: SceneSpec; next: NextFilm | null }) {
   const { profile, toggleSavedStory, setLastStory } = useProfile();
   const { reduce } = useMotionSettings();
   const activeAgeId = profile?.ageId ?? "9-12";
@@ -70,16 +75,23 @@ export function StoryReader({ story, scene }: { story: Story; scene: SceneSpec }
   const [direction, setDirection] = useState<1 | -1>(1);
   const [filming, setFilming] = useState(false);
   const stageLive = useStageLive();
-  const closeFilm = useCallback(() => setFilming(false), []);
+  const [exploring, setExploring] = useState(false);
+  const [closer, setCloser] = useState<number | undefined>();
+  const closeScene = useCallback(() => setExploring(false), []);
+  const closeFilm = useCallback(() => {
+    leaveFullscreen();
+    setFilming(false);
+  }, []);
   const finishFilm = useCallback(() => {
+    leaveFullscreen();
     setFilming(false);
     setPhase("journey");
   }, []);
 
   useEffect(() => {
-    if (filming) return;
-    setFeature({ spec: scene, key: story.slug, shot: { move: PAGE_MOVES[page % PAGE_MOVES.length] }, film: false });
-  }, [scene, filming, page, story.slug]);
+    if (filming || exploring) return;
+    setFeature({ spec: scene, key: story.slug, shot: closer === undefined ? { move: PAGE_MOVES[page % PAGE_MOVES.length] } : { move: "orbit", prop: closer }, film: false });
+  }, [scene, filming, exploring, closer, page, story.slug]);
   useEffect(() => () => setFeature(null), []);
 
   // "Watch in 3D" links open the film as soon as the stage is ready.
@@ -208,9 +220,12 @@ export function StoryReader({ story, scene }: { story: Story; scene: SceneSpec }
                 <span><Play size={22} fill="currentColor" aria-hidden="true" /></span>
                 <em style={{ fontStyle: "normal", textAlign: "left" }}>Watch the film<small>3D, narrated, with captions</small></em>
               </button>
+              <button type="button" className="film-inside" onClick={() => { narrator.stop(); setExploring(true); }}>
+                <Rotate3d size={22} aria-hidden="true" /> Step inside
+              </button>
             </div>
           )}
-          <SceneDiscover spec={scene} />
+          <SceneDiscover spec={scene} onPick={setCloser} />
           <article className="reader-card">
             <div className="reader-progress">
               <div className="reader-progress-track">
@@ -295,7 +310,7 @@ export function StoryReader({ story, scene }: { story: Story; scene: SceneSpec }
           </article>
         </>
       ) : (
-        <StoryJourney story={story} variant={variant} />
+        <StoryJourney story={story} variant={variant} next={next} />
       )}
         </motion.div>
       </AnimatePresence>
@@ -308,10 +323,12 @@ export function StoryReader({ story, scene }: { story: Story; scene: SceneSpec }
           pages={variant.pages}
           rate={Math.min(settings.rate, age.speechRate + 0.15)}
           voiceUri={settings.voiceUri}
+          next={next}
           onClose={closeFilm}
           onFinish={finishFilm}
         />
       )}
+      {exploring && stageLive && <SceneExplorer slug={story.slug} title={variant.title} spec={scene} onClose={closeScene} />}
     </div>
   );
 }

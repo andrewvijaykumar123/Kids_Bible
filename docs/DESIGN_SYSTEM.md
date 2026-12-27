@@ -108,3 +108,7 @@ Motion tests cover token ordering, easing validity, safe transition names, and d
 - The stage needs real graphics hardware and the `full` motion tier (`lite` is enough on TVs). Everyone else gets the story posters.
 - Posters live in `public/posters/`. After changing a scene, run `node scripts/build-posters.mjs [slug ...]`.
 - Jesus is shown from behind or in profile, never with a detailed face.
+- `lens.ts` adds shallow focus and a colour grade on high-quality devices. `score.ts` plays the music and natural sounds; both are generated on the device.
+- A storm calms from the first line that matches `PEACE` in `film.ts`.
+- Film collections live in `src/content/sagas.ts`. The next film never starts by itself: the child chooses it.
+- The stage sets `data-sky` on `<html>`. Accents use `--scene`, which always takes dark text.

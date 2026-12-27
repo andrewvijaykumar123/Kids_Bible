@@ -1,13 +1,33 @@
 "use client";
 
-import { Captions, CaptionsOff, Pause, Play, SkipBack, SkipForward, Volume2, VolumeX, X } from "lucide-react";
+import { ArrowRight, Captions, CaptionsOff, Maximize, Music, Pause, Play, SkipBack, SkipForward, Volume2, VolumeX, X } from "lucide-react";
+import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { createPortal } from "react-dom";
 import type { SceneSpec } from "@/components/scene/spec";
 import { buildFilm, readSeconds } from "@/cinema/film";
 import { setFeature } from "@/cinema/store";
+import { StoryPoster } from "@/components/story-poster";
 import { narrator } from "@/lib/narrator";
+import { isSoundOn } from "@/lib/sfx";
 import { cn } from "@/lib/utils";
+
+/** The story that follows in the same film collection. */
+export interface NextFilm {
+  slug: string;
+  title: string;
+  saga: string;
+}
+
+/** Fills the whole screen; phones also turn sideways where the browser allows it. */
+function toggleFullscreen() {
+  if (document.fullscreenElement) void document.exitFullscreen();
+  else
+    void document.documentElement
+      .requestFullscreen()
+      .then(() => (screen.orientation as ScreenOrientation & { lock?: (to: string) => Promise<void> }).lock?.("landscape"))
+      .catch(() => {});
+}
 
 interface Props {
   slug: string;
@@ -17,27 +37,33 @@ interface Props {
   pages: readonly string[];
   rate: number;
   voiceUri: string | null;
+  next: NextFilm | null;
   onClose: () => void;
   onFinish: () => void;
 }
 
 /** Plays a story as a full-screen film: one camera shot, caption and spoken line at a time. */
-export function FilmPlayer({ slug, title, scripture, spec, pages, rate, voiceUri, onClose, onFinish }: Props) {
+export function FilmPlayer({ slug, title, scripture, spec, pages, rate, voiceUri, next, onClose, onFinish }: Props) {
   const film = useMemo(() => buildFilm(spec, pages, slug), [spec, pages, slug]);
   const speech = useSyncExternalStore(narrator.subscribe, narrator.getState, narrator.getServerState);
   const [index, setIndex] = useState(0);
   const [playing, setPlaying] = useState(true);
   const [voice, setVoice] = useState(true);
   const [captions, setCaptions] = useState(true);
+  const [music, setMusic] = useState(isSoundOn);
+  const [ended, setEnded] = useState(false);
   const [idle, setIdle] = useState(false);
   const [opening, setOpening] = useState(true);
   const root = useRef<HTMLDivElement>(null);
   const line = film[index];
   const speaking = voice && narrator.supported;
 
+  const talking = speech.status === "playing";
   useEffect(() => {
-    setFeature({ spec, key: slug, shot: { move: line.move, prop: line.prop, figure: line.figure }, film: true });
-  }, [spec, slug, line]);
+    // Music sits under the narrator and rises in the pauses.
+    const sound = !music || !(playing || ended) ? "off" : talking ? "low" : "full";
+    setFeature({ spec, key: slug, shot: { move: line.move, prop: line.prop, figure: line.figure }, film: true, sound, calm: line.calm });
+  }, [spec, slug, line, music, playing, ended, talking]);
 
   useEffect(() => {
     const html = document.documentElement;
@@ -52,6 +78,19 @@ export function FilmPlayer({ slug, title, scripture, spec, pages, rate, voiceUri
       before?.focus?.();
     };
   }, []);
+
+  const finish = useCallback(() => {
+    if (!next) {
+      onFinish();
+      return;
+    }
+    narrator.stop();
+    setPlaying(false);
+    setEnded(true);
+  }, [next, onFinish]);
+  useEffect(() => {
+    if (ended) root.current?.querySelector<HTMLElement>(".film-end a")?.focus();
+  }, [ended]);
 
   const say = useCallback(
     (from: number) => narrator.play(film.map((item, i) => ({ number: i + 1, text: item.text })), from + 1, { rate, voiceUri }),
@@ -75,12 +114,12 @@ export function FilmPlayer({ slug, title, scripture, spec, pages, rate, voiceUri
         if (index + 1 < film.length) setIndex(index + 1);
         else {
           setPlaying(false);
-          onFinish();
+          finish();
         }
       }
     }, 140);
     return () => window.clearInterval(timer);
-  }, [playing, opening, film, index, rate, speaking, onFinish]);
+  }, [playing, opening, film, index, rate, speaking, finish]);
 
   useEffect(() => {
     if (opening) return;
@@ -96,6 +135,7 @@ export function FilmPlayer({ slug, title, scripture, spec, pages, rate, voiceUri
   }, [film.length, playing, say, speaking]);
 
   const toggle = useCallback(() => {
+    if (ended) return;
     if (playing) {
       narrator.stop();
       setPlaying(false);
@@ -104,7 +144,7 @@ export function FilmPlayer({ slug, title, scripture, spec, pages, rate, voiceUri
       if (speaking) say(index);
       setPlaying(true);
     }
-  }, [index, playing, say, speaking]);
+  }, [ended, index, playing, say, speaking]);
 
   useEffect(() => {
     let timer = window.setTimeout(() => setIdle(true), 4200);
@@ -121,7 +161,7 @@ export function FilmPlayer({ slug, title, scripture, spec, pages, rate, voiceUri
         onClose();
       } else if (event.key === "MediaPlayPause" || event.key.toLowerCase() === "k") toggle();
       else if (event.key === "Tab") {
-        const items = [...(root.current?.querySelectorAll<HTMLElement>("button:not(:disabled)") ?? [])];
+        const items = [...(root.current?.querySelectorAll<HTMLElement>("button:not(:disabled), a") ?? [])].filter((item) => item.offsetParent);
         const edge = event.shiftKey ? items[0] : items.at(-1);
         if (document.activeElement === edge) {
           event.preventDefault();
@@ -161,6 +201,7 @@ export function FilmPlayer({ slug, title, scripture, spec, pages, rate, voiceUri
       <header className="film-top">
         <button type="button" className="film-button" onClick={onClose} aria-label="Close film"><X size={22} /></button>
         <p>{title}<small>{scripture}</small></p>
+        {document.fullscreenEnabled && <button type="button" className="film-button film-full" onClick={toggleFullscreen} aria-label="Full screen"><Maximize size={20} /></button>}
       </header>
       {opening && (
         <div className="film-title">
@@ -168,7 +209,17 @@ export function FilmPlayer({ slug, title, scripture, spec, pages, rate, voiceUri
           <h2>{title}</h2>
         </div>
       )}
-      <div className="film-bottom">
+      {ended && next && (
+        <div className="film-end">
+          <small>Next in {next.saga}</small>
+          <Link href={`/stories/${next.slug}?film=1`}>
+            <StoryPoster slug={next.slug} title={next.title} priority />
+            <strong>{next.title} <ArrowRight size={22} aria-hidden="true" /></strong>
+          </Link>
+          <button type="button" className="button" onClick={onFinish}>Pause and wonder first</button>
+        </div>
+      )}
+      <div className="film-bottom" hidden={ended}>
         {captions && !opening && (
           <p className="film-caption" key={index}>
             {active ? (
@@ -192,8 +243,9 @@ export function FilmPlayer({ slug, title, scripture, spec, pages, rate, voiceUri
           }}>{voice ? <Volume2 size={20} /> : <VolumeX size={20} />}</button>
           <button type="button" className="film-button" aria-label="Previous scene" disabled={index === 0} onClick={() => go(index - 1)}><SkipBack size={20} /></button>
           <button type="button" className="film-button film-play" aria-label={playing ? "Pause film" : "Play film"} onClick={toggle}>{playing ? <Pause size={26} /> : <Play size={26} />}</button>
-          <button type="button" className="film-button" aria-label="Next scene" onClick={() => (index + 1 < film.length ? go(index + 1) : onFinish())}><SkipForward size={20} /></button>
+          <button type="button" className="film-button" aria-label="Next scene" onClick={() => (index + 1 < film.length ? go(index + 1) : finish())}><SkipForward size={20} /></button>
           <button type="button" className="film-button" aria-pressed={!captions} aria-label={captions ? "Hide captions" : "Show captions"} onClick={() => setCaptions(!captions)}>{captions ? <Captions size={20} /> : <CaptionsOff size={20} />}</button>
+          <button type="button" className="film-button" aria-pressed={!music} aria-label={music ? "Turn music off" : "Turn music on"} onClick={() => setMusic(!music)}><Music size={20} opacity={music ? 1 : 0.4} /></button>
         </div>
       </div>
     </div>,

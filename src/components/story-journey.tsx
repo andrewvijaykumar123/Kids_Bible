@@ -4,6 +4,7 @@ import { Check, Heart, Sparkles } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
 import { AiStoryWonder } from "@/components/ai/ai-story-wonder";
+import type { NextFilm } from "@/components/film-player";
 import { useProfile } from "@/components/profile-provider";
 import type { Story, StoryVariant } from "@/content/types";
 import { emitMascot } from "@/lib/mascot-bus";
@@ -13,9 +14,11 @@ import { cn } from "@/lib/utils";
 export function StoryJourney({
   story,
   variant,
+  next,
 }: {
   story: Story;
   variant: StoryVariant;
+  next: NextFilm | null;
 }) {
   const { profile, completeStory } = useProfile();
   const [step, setStep] = useState<"reflect" | "quiz" | "done">("reflect");
@@ -114,7 +117,8 @@ export function StoryJourney({
       <blockquote>{variant.practice}</blockquote>
       {profile && <AiStoryWonder storySlug={story.slug} ageId={profile.ageId} />}
       <div className="done-actions">
-        <Link className="button button-primary" href="/companion">Talk about real life</Link>
+        {next && <Link className="button button-primary" href={`/stories/${next.slug}?film=1`}>Next: {next.title}</Link>}
+        <Link className={cn("button", next ? "button-soft" : "button-primary")} href="/companion">Talk about real life</Link>
         <Link className="button button-soft" href="/stories">Choose another story</Link>
       </div>
       <p className="verse-footnote">{story.scripture}, World English Bible</p>

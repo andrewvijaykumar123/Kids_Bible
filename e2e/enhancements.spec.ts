@@ -17,6 +17,25 @@ test.describe("enhancements", () => {
     await expect(page.locator(".tx-plan")).toContainText("day 2");
   });
 
+  test("a film collection opens its next story and leads on to the one after", async ({ page }) => {
+    await seedProfile(page, { completedStories: ["the-birth-of-moses"] });
+    await page.goto("/stories");
+    const card = page.locator(".sagas").getByRole("link", { name: /Out of Egypt/ });
+    await expect(card).toContainText("1 of 8 explored");
+    await card.click();
+    await expect(page).toHaveURL(/the-burning-bush/);
+    const forward = page.getByRole("button", { name: /Next part|Pause and wonder/ });
+    const parts = Number((await page.locator(".reader-progress > span").innerText()).split(" of ")[1]);
+    for (let part = 1; part <= parts; part += 1) {
+      await expect(page.locator(".reader-progress > span")).toHaveText(`Part ${part} of ${parts}`);
+      await forward.click();
+    }
+    await page.getByRole("button", { name: /made space/ }).click();
+    await page.locator(".quiz-option").first().click();
+    await page.getByRole("button", { name: /Finish this moment/ }).click();
+    await expect(page.locator(".done-actions a").first()).toHaveAttribute("href", "/stories/moses-before-pharaoh?film=1");
+  });
+
   test("journal notes can be written, answered and deleted", async ({ page }) => {
     await seedProfile(page);
     await page.goto("/journal");
