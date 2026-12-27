@@ -51,8 +51,53 @@ for (const device of DEVICES) {
   });
 }
 
+test("a large tablet without a mouse is not mistaken for a TV", async ({ browser }) => {
+  const context = await browser.newContext({ viewport: { width: 1376, height: 1032 }, hasTouch: true, isMobile: true });
+  const page = await context.newPage();
+  await seedProfile(page);
+  await page.goto("/home");
+  await expect(page.locator(".seed-button")).toBeVisible();
+  await expect(page.locator("html")).not.toHaveAttribute("data-tv", "true");
+  await context.close();
+});
+
 test.describe("TV remote control", () => {
   test.use({ viewport: { width: 1920, height: 1080 }, userAgent: TV_USER_AGENT_STRING });
+
+  for (const path of ["/stories", "/bible", "/bible/genesis", "/parent", "/my-bible", "/journal", "/cards"]) {
+    test(`the remote can always leave a field on ${path}`, async ({ page }) => {
+      await seedProfile(page, { motion: "off" });
+      await page.goto(path);
+      const fields = page.locator("#main-content").locator("select, input, textarea");
+      await expect(fields.first()).toBeVisible();
+      for (let i = 0; i < (await fields.count()); i += 1) {
+        const field = fields.nth(i);
+        if (!(await field.isVisible())) continue;
+        const before = await field.inputValue();
+        let left = false;
+        for (const key of ["ArrowDown", "ArrowUp"]) {
+          await field.focus();
+          await page.keyboard.press(key);
+          if (!(await field.evaluate((el) => el === document.activeElement))) left = true;
+        }
+        expect(left, `field ${i}`).toBe(true);
+        expect(await field.inputValue(), "passing over a field must not change it").toBe(before);
+      }
+    });
+  }
+
+  test("focus stays by the game when an answer disappears", async ({ page }) => {
+    await seedProfile(page, { motion: "off", ageId: "3-5" });
+    await page.goto("/games/order");
+    const options = page.locator(".quiz-option");
+    await expect(options.first()).toBeVisible();
+    for (let i = 0; i < 3 && (await options.count()) === 3; i += 1) {
+      await options.nth(i).focus();
+      await page.keyboard.press("Enter");
+    }
+    await page.keyboard.press("ArrowDown");
+    await expect(page.locator(".quiz-page .quiz-option:focus, .quiz-page .button:focus")).toHaveCount(1);
+  });
 
   test("arrow keys move focus with a large visible ring, and Back leaves a dialog", async ({ page }) => {
     await seedProfile(page, { motion: "off" });

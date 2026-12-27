@@ -1,6 +1,6 @@
 /* Journey, plans, journal, verse cards, today extras, tour and rest screen. Tokens only, so every rule works in light and dark. */
 
-.jy-page { width: min(100%, 860px); margin: 0 auto; display: grid; gap: 1.25rem; }
+.jy-page { width: min(100%, 53.75rem); margin: 0 auto; display: grid; gap: 1.25rem; }
 .jy-head h1 { margin: 0.3rem 0 0.4rem; }
 .jy-head p { margin: 0 0 0.8rem; color: var(--ink-soft); }
 

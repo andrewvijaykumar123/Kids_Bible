@@ -265,3 +265,68 @@
 
 @media (prefers-reduced-motion: reduce) { .era-node { transition: none; } .era-node:hover { transform: none; } }
 html[data-motion="reduced"] .era-node, html[data-motion="off"] .era-node { transition: none; }
+/* ---------- Touch: iPhone and iPad zoom the whole page when a field is under 16px ---------- */
+@media (pointer: coarse) {
+  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]), select, textarea { font-size: max(1rem, 16px) !important; }
+  .welcome-header .quiet-link { display: inline-flex; align-items: center; justify-content: center; min-width: 44px; min-height: 44px; }
+}
+
+/* ---------- Text stays inside its box on narrow, very wide and TV screens ---------- */
+.welcome-aside h1 { overflow-wrap: break-word; }
+@media (min-width: 1800px) { .welcome-aside h1 { font-size: 3rem; } }
+.book-tile-body span { overflow-wrap: anywhere; }
+.ai-prompt-chips button { max-width: 100%; white-space: normal; overflow-wrap: anywhere; }
+
+/* ---------- Browsers without color-mix (TVs before 2024, iOS 16.1 and older) ---------- */
+@supports not (color: color-mix(in srgb, red 50%, blue)) {
+  body .rest-gate { background: var(--cream); }
+  .saying-word { background: var(--gold-soft); box-shadow: none; }
+  .welcome-aside .orbit-hill-one, .welcome-aside .orbit-hill-two { background: var(--age-accent); }
+  .story-map .era-node.is-active { background: var(--paper); }
+}
+
+@media (max-width: 359px) {
+  .welcome-header .brand-copy small { display: none; }
+  .welcome-header-right { gap: 0.3rem; white-space: nowrap; }
+}
+
+/* ---------- Large screens: icons, rings and switches grow with the text ---------- */
+@media (min-width: 1800px) {
+  :where(svg.lucide[width="12"]) { width: 0.75rem; height: 0.75rem; }
+  :where(svg.lucide[width="13"]) { width: 0.8125rem; height: 0.8125rem; }
+  :where(svg.lucide[width="14"]) { width: 0.875rem; height: 0.875rem; }
+  :where(svg.lucide[width="15"]) { width: 0.9375rem; height: 0.9375rem; }
+  :where(svg.lucide[width="16"]) { width: 1rem; height: 1rem; }
+  :where(svg.lucide[width="17"]) { width: 1.0625rem; height: 1.0625rem; }
+  :where(svg.lucide[width="18"]) { width: 1.125rem; height: 1.125rem; }
+  :where(svg.lucide[width="19"]) { width: 1.1875rem; height: 1.1875rem; }
+  :where(svg.lucide[width="20"]) { width: 1.25rem; height: 1.25rem; }
+  :where(svg.lucide[width="21"]) { width: 1.3125rem; height: 1.3125rem; }
+  :where(svg.lucide[width="22"]) { width: 1.375rem; height: 1.375rem; }
+  :where(svg.lucide[width="24"]) { width: 1.5rem; height: 1.5rem; }
+  :where(svg.lucide[width="26"]) { width: 1.625rem; height: 1.625rem; }
+  :where(svg.lucide[width="28"]) { width: 1.75rem; height: 1.75rem; }
+  :where(svg.lucide[width="30"]) { width: 1.875rem; height: 1.875rem; }
+  :where(svg.lucide[width="34"]) { width: 2.125rem; height: 2.125rem; }
+  .theme-toggle { zoom: 1.35; }
+  .theme-toggle-track svg.lucide { width: 14px; height: 14px; }
+  .progress-ring { width: 3.6rem; height: 3.6rem; }
+  .desktop-rail > .brand .brand-mark { width: 2.1rem; height: 2.1rem; }
+  .app-main .today-page .today-story { min-height: 26rem; }
+}
+@media (min-width: 2400px) { .theme-toggle { zoom: 1.75; } }
+
+/* ---------- Side menu on short screens: small TVs and low laptop windows ---------- */
+@media (min-width: 900px) and (max-height: 640px) {
+  .desktop-rail { top: 0.8rem; bottom: 0.8rem; padding-block: 0.8rem; overflow-y: auto; }
+  .desktop-rail > .brand { margin-block: 0 0.6rem; }
+  .desktop-rail nav { gap: 0.1rem; }
+  .rail-note { display: none; }
+  .rail-theme { margin-block: 0.5rem 0; }
+  :root[data-tv="true"] .rail-link { min-height: 46px; }
+}
+
+/* ---------- Nothing jumps while a page loads ---------- */
+.app-main .content-loading { min-height: 100vh; }
+/* The study help is further down the same page; its shortcut only wrapped the phone toolbar. */
+@media (max-width: 480px) { .reader-topbar .reader-ai-jump { display: none; } }

@@ -20,15 +20,6 @@ interface QuotaEnv {
   AI_PER_CLIENT_DAILY?: string;
 }
 
-const DEFAULT_STATE: QuotaState = {
-  day: "",
-  used: 0,
-  clients: {},
-  features: {},
-  denials: {},
-  failures: {},
-};
-
 function metricFor(state: QuotaState, feature: string): FeatureMetric {
   const key = /^(passage_help|word_help|story_help|companion_followup)$/u.test(feature)
     ? feature
@@ -51,11 +42,19 @@ function today(): string {
   return new Date().toISOString().slice(0, 10);
 }
 
+/** The part of DurableObjectState used here, so the counter can be tested without Cloudflare. */
+interface QuotaStore {
+  storage: {
+    get<T>(key: string): Promise<T | undefined>;
+    put(key: string, value: unknown): Promise<void>;
+  };
+}
+
 export class QuotaDO {
-  private readonly state: DurableObjectState;
+  private readonly state: QuotaStore;
   private readonly env: QuotaEnv;
 
-  constructor(state: DurableObjectState, env: QuotaEnv) {
+  constructor(state: QuotaStore, env: QuotaEnv) {
     this.state = state;
     this.env = env;
   }
@@ -63,7 +62,8 @@ export class QuotaDO {
   private async read(): Promise<QuotaState> {
     const stored = await this.state.storage.get<QuotaState>("quota");
     if (!stored || stored.day !== today()) {
-      return { ...DEFAULT_STATE, day: today(), features: {}, denials: {}, failures: {} };
+      // Fresh objects each time: a shared one would carry counts over into the next day.
+      return { day: today(), used: 0, clients: {}, features: {}, denials: {}, failures: {} };
     }
     return {
       ...stored,

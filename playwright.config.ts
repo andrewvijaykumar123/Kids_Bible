@@ -1,5 +1,8 @@
 import { defineConfig, devices } from "@playwright/test";
 
+// CI installs every engine. Locally, set ALL_BROWSERS=1 after `npx playwright install webkit firefox`.
+const allBrowsers = Boolean(process.env.CI || process.env.ALL_BROWSERS);
+
 export default defineConfig({
   testDir: "./e2e",
   outputDir: "test-results",
@@ -30,5 +33,13 @@ export default defineConfig({
       name: "mobile-chromium",
       use: { ...devices["Pixel 7"] },
     },
+    ...(allBrowsers
+      ? [
+          { name: "iphone-safari", testMatch: "browsers.spec.ts", use: { ...devices["iPhone 15"] } },
+          { name: "ipad-safari", testMatch: "browsers.spec.ts", use: { ...devices["iPad Pro 11 landscape"] } },
+          { name: "desktop-safari", testMatch: "browsers.spec.ts", use: { ...devices["Desktop Safari"] } },
+          { name: "desktop-firefox", testMatch: "browsers.spec.ts", use: { ...devices["Desktop Firefox"] } },
+        ]
+      : []),
   ],
 });

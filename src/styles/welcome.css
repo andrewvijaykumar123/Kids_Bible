@@ -20,7 +20,7 @@
 .welcome-grid {
   display: grid;
   grid-template-columns: 0.9fr 1.1fr;
-  width: min(100%, 1100px);
+  width: min(100%, 68.75rem);
   min-height: 690px;
   margin: 1rem auto 0;
   overflow: hidden;

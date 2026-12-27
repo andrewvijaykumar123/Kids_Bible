@@ -12,11 +12,17 @@ export const TV_USER_AGENT_STRING =
   "Mozilla/5.0 (SMART-TV; Linux; Tizen 6.5) AppleWebKit/537.36 (KHTML, like Gecko) 85.0.4183.93/6.5 TV Safari/537.36";
 
 export const DEVICES: DeviceProfile[] = [
+  { name: "phone-tiny", width: 320, height: 568, touch: true },
+  { name: "fold-cover", width: 344, height: 882, touch: true },
+  { name: "fold-open", width: 884, height: 1104, touch: true },
   { name: "phone-small", width: 360, height: 780, touch: true },
   { name: "phone", width: 390, height: 844, touch: true },
   { name: "phone-landscape", width: 844, height: 390, touch: true },
   { name: "tablet", width: 768, height: 1024, touch: true },
   { name: "tablet-landscape", width: 1024, height: 768, touch: true },
+  { name: "tablet-pro-landscape", width: 1376, height: 1032, touch: true },
+  { name: "ultrawide", width: 3440, height: 1440, touch: false },
+  { name: "tv-540p", width: 960, height: 540, touch: false, userAgent: TV_USER_AGENT_STRING },
   { name: "laptop", width: 1366, height: 768, touch: false },
   { name: "desktop", width: 1920, height: 1080, touch: false },
   { name: "tv-1080p", width: 1920, height: 1080, touch: false, userAgent: TV_USER_AGENT_STRING },
@@ -48,6 +54,8 @@ export async function auditPage(page: Page, touch: boolean): Promise<string[]> {
         const box = el.getBoundingClientRect();
         return (box.width < 40 || box.height < 40) && getComputedStyle(el).display !== "inline";
       });
+      const zooms = controls.filter((el) => /^(?:INPUT|SELECT|TEXTAREA)$/.test(el.tagName) && !/^(?:checkbox|radio)$/.test((el as HTMLInputElement).type) && parseFloat(getComputedStyle(el).fontSize) < 16);
+      if (zooms.length) issues.push(`iPhone zooms in on: ${[...new Set(zooms.map(name))].slice(0, 5).join(", ")}`);
       if (small.length) issues.push(`small touch targets: ${[...new Set(small.map(name))].slice(0, 5).join(", ")}`);
     }
 

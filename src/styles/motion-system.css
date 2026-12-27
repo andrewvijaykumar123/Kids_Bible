@@ -111,10 +111,10 @@ html[data-motion="reduced"] .at-word, html[data-motion="off"] .at-word { opacity
 a:focus-visible, button:focus-visible, select:focus-visible, input:focus-visible, summary:focus-visible, [tabindex]:focus-visible {
   outline: 3px solid var(--gold); outline-offset: 3px; box-shadow: 0 0 0 7px var(--theme-glow);
 }
-@media (min-width: 1200px) and (hover: none), (min-width: 1200px) and (pointer: none) {
-  a:focus-visible, button:focus-visible, select:focus-visible, input:focus-visible { outline-width: 5px; outline-offset: 5px; }
-  .story-card:focus-within { transform: translateY(-8px) scale(1.02); box-shadow: var(--depth-3); }
-  .seed-button { width: 72px; height: 72px; }
+@media (min-width: 1200px) {
+  :root[data-tv="true"] a:focus-visible, :root[data-tv="true"] button:focus-visible, :root[data-tv="true"] select:focus-visible, :root[data-tv="true"] input:focus-visible { outline-width: 5px; outline-offset: 5px; }
+  :root[data-tv="true"] .story-card:focus-within { transform: translateY(-8px) scale(1.02); box-shadow: var(--depth-3); }
+  :root[data-tv="true"] .seed-button { width: 72px; height: 72px; }
 }
 @media (min-width: 2200px) { html { font-size: 26px; } }
 @supports (animation-timeline: view()) {

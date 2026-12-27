@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
+import { THEME_BOOT_SCRIPT } from "../src/lib/theme";
 import { detectTv, TV_USER_AGENT } from "../src/lib/tier";
-import { isBackKey, scoreCandidate, type Box } from "../src/lib/spatial-nav";
+import { fieldKeepsArrow, isBackKey, scoreCandidate, type Box } from "../src/lib/spatial-nav";
 
 describe("TV detection", () => {
   it("recognises smart-TV browsers even on small viewports", () => {
@@ -27,6 +28,21 @@ describe("TV detection", () => {
   });
 });
 
+describe("first paint", () => {
+  const boot = (userAgent: string, maxTouchPoints: number, matches: boolean) => {
+    const root = { dataset: {} as Record<string, string>, style: {} };
+    new Function("document", "navigator", "matchMedia", "localStorage", THEME_BOOT_SCRIPT)(
+      { documentElement: root }, { userAgent, maxTouchPoints }, () => ({ matches }), { getItem: () => null },
+    );
+    return root.dataset;
+  };
+  it("sizes a TV at once but leaves a large tablet alone", () => {
+    expect(boot("Mozilla/5.0 (Web0S; Linux/SmartTV) Chrome/87", 0, false).tv).toBe("true");
+    expect(boot("Mozilla/5.0 Chrome/120", 0, true).tv).toBe("true");
+    expect(boot("Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) Version/18.0 Safari/605.1.15", 5, true).tv).toBeUndefined();
+  });
+});
+
 describe("remote control navigation", () => {
   const box = (left: number, top: number, width = 100, height = 50): Box => ({ left, top, width, height });
 
@@ -43,6 +59,21 @@ describe("remote control navigation", () => {
     const aligned = scoreCandidate(origin, box(800, 500), "ArrowRight")!;
     const offAxis = scoreCandidate(origin, box(650, 640), "ArrowRight")!;
     expect(aligned).toBeLessThan(offAxis);
+  });
+
+  it("never traps the remote inside a field", () => {
+    const leaves = (field: Parameters<typeof fieldKeepsArrow>[0]) =>
+      ["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight"].filter((dir) => !fieldKeepsArrow(field, dir));
+    expect(leaves({ tagName: "SELECT" })).toHaveLength(4);
+    expect(fieldKeepsArrow({ tagName: "SELECT" }, "ArrowDown", true)).toBe(true);
+    expect(fieldKeepsArrow({ tagName: "SELECT" }, "ArrowLeft", true)).toBe(false);
+    expect(leaves({ tagName: "INPUT", type: "search", value: "noah" })).toEqual(["ArrowUp", "ArrowDown"]);
+    expect(leaves({ tagName: "INPUT", type: "text", value: "" })).toHaveLength(4);
+    expect(leaves({ tagName: "INPUT", type: "checkbox" })).toHaveLength(4);
+    expect(leaves({ tagName: "INPUT", type: "time", value: "18:30" })).toEqual(["ArrowUp", "ArrowDown"]);
+    expect(leaves({ tagName: "TEXTAREA", value: "", selectionStart: 0, selectionEnd: 0 })).toHaveLength(4);
+    expect(leaves({ tagName: "TEXTAREA", value: "Dear God", selectionStart: 3, selectionEnd: 3 })).toEqual([]);
+    expect(leaves({ tagName: "TEXTAREA", value: "Dear God", selectionStart: 8, selectionEnd: 8 })).toEqual(["ArrowDown", "ArrowRight"]);
   });
 
   it("recognises the Back key on common remotes", () => {

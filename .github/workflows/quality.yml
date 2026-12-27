@@ -65,8 +65,8 @@ jobs:
       - name: Performance budgets
         run: npm run perf:budget
 
-      - name: Install browser for end-to-end tests
-        run: npx playwright install --with-deps chromium
+      - name: Install browsers for end-to-end tests
+        run: npx playwright install --with-deps chromium webkit firefox
 
       - name: End-to-end, responsive, and accessibility tests
         run: npm run test:e2e

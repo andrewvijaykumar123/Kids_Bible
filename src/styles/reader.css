@@ -136,7 +136,7 @@ html[data-tier="minimal"] .bible-paper[data-turn] { animation-name: reader-fade;
 html[data-motion="off"] .bible-verse.hl .verse-body, html[data-motion="off"] .reader-sheet, html[data-motion="off"] .narrator-bar { animation: none !important; }
 
 /* My Bible */
-.my-bible { display: grid; gap: 1.1rem; width: min(900px, 100%); margin: 0 auto; padding: 1.2rem 1rem 6rem; }
+.my-bible { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.1rem; width: min(56.25rem, 100%); margin: 0 auto; padding: 1.2rem 0 6rem; }
 .my-bible-head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 1rem; }
 .my-bible-head h1 { margin: .2rem 0; font-size: clamp(2.2rem, 6vw, 3.4rem); } .my-bible-head p { margin: 0; color: var(--ink-soft); }
 .mb-stats { display: flex; flex-wrap: wrap; gap: .5rem; }

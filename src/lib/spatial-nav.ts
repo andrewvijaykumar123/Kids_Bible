@@ -69,8 +69,55 @@ function firstFocusable(): HTMLElement | null {
   return null;
 }
 
+/** The control nearest to where focus was, for when the focused one has just gone (an answered word, a used clue). */
+function nearestTo(origin: Box): HTMLElement | null {
+  let best: HTMLElement | null = null;
+  let bestDistance = Infinity;
+  for (const el of scope().querySelectorAll<HTMLElement>(FOCUSABLE)) {
+    if (el.closest(".skip-link, .sr-only, .desktop-rail")) continue;
+    const box = visible(el);
+    if (!box) continue;
+    const distance = Math.hypot(box.left + box.width / 2 - origin.left - origin.width / 2, box.top + box.height / 2 - origin.top - origin.height / 2);
+    if (distance < bestDistance) {
+      bestDistance = distance;
+      best = el;
+    }
+  }
+  return best;
+}
+
+type Field = Pick<HTMLElement, "tagName"> & { type?: string; value?: string; selectionStart?: number | null; selectionEnd?: number | null };
+
+/**
+ * True when an arrow key still has work to do inside a field. Everything else moves on, so a remote is
+ * never trapped: dropdowns keep up and down once opened with OK, text keeps left and right, and long notes keep both
+ * until the cursor reaches the start or end.
+ */
+export function fieldKeepsArrow(field: Field, dir: string, opened = false): boolean {
+  const sideways = dir === "ArrowLeft" || dir === "ArrowRight";
+  if (field.tagName === "SELECT") return opened && !sideways;
+  if (field.tagName === "TEXTAREA") {
+    const end = field.value?.length ?? 0;
+    if (dir === "ArrowUp" || dir === "ArrowLeft") return (field.selectionStart ?? 0) > 0;
+    return (field.selectionEnd ?? end) < end;
+  }
+  if (field.tagName !== "INPUT") return false;
+  if (/^(?:checkbox|radio|button|submit)$/u.test(field.type ?? "text")) return false;
+  if (field.type === "range") return sideways;
+  if (field.type === "time" || field.type === "date") return sideways;
+  return sideways && (field.value ?? "") !== "";
+}
+
 /** Arrow-key focus travel, Enter and Back for TV remotes. Inert on inputs so typing and selects keep working. */
 export function enableDpadNavigation(): () => void {
+  let last: { box: Box; path: string } | null = null;
+  // Passing over a dropdown must not change it, so it only answers the arrows after OK is pressed.
+  let opened: HTMLElement | null = null;
+  const remember = (event: FocusEvent) => {
+    opened = null;
+    const box = (event.target as HTMLElement).getBoundingClientRect();
+    last = { box: { left: box.left + window.scrollX, top: box.top + window.scrollY, width: box.width, height: box.height }, path: window.location.pathname };
+  };
   const onKey = (event: KeyboardEvent) => {
     if (event.altKey || event.ctrlKey || event.metaKey || !isTvDevice()) return;
     const active = document.activeElement as HTMLElement | null;
@@ -78,9 +125,18 @@ export function enableDpadNavigation(): () => void {
 
     if (isBackKey(event) && !(typing && event.key === "Backspace")) {
       event.preventDefault();
-      const modal = document.querySelector("[role='dialog'][aria-modal='true']");
+      if (opened) {
+        opened = null;
+        return;
+      }
+      const modal = document.querySelector("[role='dialog']");
       if (modal) modal.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
       else if (window.history.length > 1) window.history.back();
+      return;
+    }
+
+    if (event.key === "Enter" && active?.tagName === "SELECT") {
+      opened = opened === active ? null : active;
       return;
     }
 
@@ -90,14 +146,24 @@ export function enableDpadNavigation(): () => void {
       return;
     }
 
-    if (!["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown"].includes(event.key) || typing) return;
+    if (!["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown"].includes(event.key)) return;
+    if (typing && fieldKeepsArrow(active as unknown as Field, event.key, opened === active)) return;
     const hasFocus = active && active !== document.body;
-    const next = hasFocus ? pickNext(active, event.key as Dir) : firstFocusable();
+    const next = hasFocus
+      ? pickNext(active, event.key as Dir)
+      : last?.path === window.location.pathname
+        ? nearestTo({ ...last.box, left: last.box.left - window.scrollX, top: last.box.top - window.scrollY })
+        : firstFocusable();
     if (!next) return;
     event.preventDefault();
     next.focus({ preventScroll: true });
-    next.scrollIntoView({ block: "nearest", behavior: "smooth" });
+    // Held-down arrows outrun smooth scrolling, which left focus off the screen.
+    next.scrollIntoView({ block: "center", inline: "nearest", behavior: "instant" });
   };
   window.addEventListener("keydown", onKey);
-  return () => window.removeEventListener("keydown", onKey);
+  window.addEventListener("focusin", remember);
+  return () => {
+    window.removeEventListener("keydown", onKey);
+    window.removeEventListener("focusin", remember);
+  };
 }
