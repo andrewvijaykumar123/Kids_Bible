@@ -20,7 +20,7 @@ test.describe("logo", () => {
     for (const mode of ["light", "dark"]) {
       await page.addInitScript((m) => window.localStorage.setItem("kids-bible:theme", m), mode);
       await page.goto("/");
-      fills.push(await page.locator(".site-header .brand-mark .bm-sun").first().getAttribute("fill") ?? "");
+      fills.push(await page.locator(".site-header .brand-mark .bm-star").first().getAttribute("fill") ?? "");
     }
     expect(fills[0]).toBe(fills[1]);
     expect(fills[0]).toContain("url(#");

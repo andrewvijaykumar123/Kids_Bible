@@ -1,65 +1,56 @@
 import Link from "next/link";
 import { useId, type CSSProperties } from "react";
-import { COLORS, COVER, GRADIENTS, PAGE_LEFT, PAGE_LINES_LEFT, PAGE_LINES_RIGHT, PAGE_RIGHT, SPARKLE_BIG, SPARKLE_SMALL, SUN, logoRays } from "@/lib/logo";
+import { COLORS, COVER_LEFT, COVER_RIGHT, GLOWS, GRADIENTS, MOTES, PAGE_LEFT, PAGE_RIGHT, RING, STAR, STAR_CENTRE, type Stop } from "@/lib/logo";
 import { PRODUCT_NAME, PRODUCT_TAGLINE } from "@/lib/brand";
 import { cn } from "@/lib/utils";
 
-/** The Kids Bible mark: dawn rising from an open Book. Self-contained colours, so it reads in light and dark. */
+const stops = (list: readonly Stop[]) =>
+  list.map((s) => <stop key={s.offset} offset={s.offset} stopColor={s.color} stopOpacity={s.opacity} />);
+
+/** The Kids Bible mark: a star of light rising from an open Book. Self-contained colours, so it reads in light and dark. */
 export function BrandMark({ className }: { className?: string }) {
   const uid = useId().replace(/[^a-zA-Z0-9]/gu, "");
   const id = (name: string) => `bm-${name}-${uid}`;
-  const rays = logoRays();
-  const gradient = (name: string, g: (typeof GRADIENTS)[keyof typeof GRADIENTS]) => (
-    <linearGradient id={id(name)} x1={g.x1} y1={g.y1} x2={g.x2} y2={g.y2}>
-      {g.stops.map((s) => (
-        <stop key={s.offset} offset={s.offset} stopColor={s.color} stopOpacity={s.opacity} />
-      ))}
-    </linearGradient>
-  );
+  const fill = (name: string) => `url(#${id(name)})`;
+  const { x, y } = STAR_CENTRE;
 
   return (
     <svg aria-hidden="true" className={cn("brand-mark", className)} viewBox="0 0 64 64" fill="none">
       <defs>
-        {gradient("tile", GRADIENTS.tile)}
-        {gradient("rim", GRADIENTS.rim)}
-        {gradient("sun", GRADIENTS.sun)}
-        {gradient("pl", GRADIENTS.pageLeft)}
-        {gradient("pr", GRADIENTS.pageRight)}
-        <radialGradient id={id("glow")} cx="50%" cy="50%" r="50%">
-          <stop offset="0%" stopColor="#ffd477" stopOpacity="0.75" />
-          <stop offset="100%" stopColor="#ffd477" stopOpacity="0" />
-        </radialGradient>
-        <radialGradient id={id("sheen")} cx="28%" cy="18%" r="70%">
-          <stop offset="0%" stopColor="#ffffff" stopOpacity="0.2" />
-          <stop offset="100%" stopColor="#ffffff" stopOpacity="0" />
-        </radialGradient>
+        {Object.entries(GRADIENTS).map(([name, g]) => (
+          <linearGradient key={name} id={id(name)} x1={g.x1} y1={g.y1} x2={g.x2} y2={g.y2}>{stops(g.stops)}</linearGradient>
+        ))}
+        {Object.entries(GLOWS).map(([name, g]) => (
+          <radialGradient key={name} id={id(name)} gradientUnits="userSpaceOnUse" cx={g.cx} cy={g.cy} r={g.r}>{stops(g.stops)}</radialGradient>
+        ))}
+        <clipPath id={id("clip")}><rect width="64" height="64" rx="18" /></clipPath>
       </defs>
-      <rect width="64" height="64" rx="16" fill={`url(#${id("tile")})`} />
-      <rect width="64" height="64" rx="16" fill={`url(#${id("sheen")})`} />
-      <circle className="bm-glow" cx={SUN.x} cy={SUN.y} r="27" fill={`url(#${id("glow")})`} />
-      <g className="bm-rays" stroke={COLORS.ray} strokeWidth="2.5" strokeLinecap="round">
-        {rays.map((r, i) => (
-          <line key={i} className="bm-ray" style={{ "--i": i } as CSSProperties} x1={r.x1} y1={r.y1} x2={r.x2} y2={r.y2} />
+      <g clipPath={fill("clip")}>
+        <rect width="64" height="64" fill={fill("tile")} />
+        <rect className="bm-dawn" width="64" height="64" fill={fill("dawn")} />
+        <circle className="bm-halo" cx={x} cy={y} r="17" fill={fill("halo")} />
+        <circle cx={x} cy={y} r={RING} stroke={COLORS.light} strokeWidth="1.1" opacity="0.5" />
+        <circle className="bm-ripple" cx={x} cy={y} r={RING} stroke={COLORS.light} strokeWidth="1" opacity="0" />
+        <g className="bm-half bm-half-l">
+          <path d={COVER_LEFT} fill={COLORS.cover} />
+          <path d={PAGE_LEFT} fill={fill("pageLeft")} />
+        </g>
+        <g className="bm-half bm-half-r">
+          <path d={COVER_RIGHT} fill={COLORS.cover} />
+          <path d={PAGE_RIGHT} fill={fill("pageRight")} />
+        </g>
+        <path className="bm-leaf" d={PAGE_RIGHT} fill={fill("pageRight")} opacity="0" />
+        <g className="bm-star-lift">
+          <path className="bm-star" d={STAR} fill={fill("star")} />
+        </g>
+        {MOTES.map((m, i) => (
+          <circle key={m.x} className="bm-mote" style={{ "--i": i } as CSSProperties} cx={m.x} cy={m.y} r={m.r} fill={COLORS.light} opacity="0.85" />
         ))}
       </g>
-      <g className="bm-sun-wrap">
-        <circle className="bm-sun" cx={SUN.x} cy={SUN.y} r={SUN.r} fill={`url(#${id("sun")})`} />
-      </g>
-      <path d={COVER} fill={COLORS.cover} />
-      <path className="bm-page bm-page-l" d={PAGE_LEFT} fill={`url(#${id("pl")})`} />
-      <path className="bm-page bm-page-r" d={PAGE_RIGHT} fill={`url(#${id("pr")})`} />
-      <path d="M32 46V56.2" stroke={COLORS.spine} strokeWidth="1.2" strokeLinecap="round" />
-      <g stroke={COLORS.line} strokeWidth="1" strokeLinecap="round" opacity="0.7">
-        {[...PAGE_LINES_LEFT, ...PAGE_LINES_RIGHT].map((d) => (
-          <path key={d} d={d} />
-        ))}
-      </g>
-      <path className="bm-spark bm-spark-a" d={SPARKLE_BIG} fill={COLORS.sparkle} />
-      <path className="bm-spark bm-spark-b" d={SPARKLE_SMALL} fill={COLORS.sparkle} />
-      <rect x="0.75" y="0.75" width="62.5" height="62.5" rx="15.3" stroke={`url(#${id("rim")})`} strokeWidth="1.5" />
     </svg>
   );
 }
+
 export function Brand({ compact = false }: { compact?: boolean }) {
   return (
     <Link className="brand" href="/" aria-label={`${PRODUCT_NAME} home`}>

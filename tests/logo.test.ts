@@ -1,25 +1,22 @@
 import { describe, expect, it } from "vitest";
-import { COVER, GRADIENTS, SUN, logoRays, logoSvgString } from "../src/lib/logo";
+import { COVER_LEFT, COVER_RIGHT, GRADIENTS, PAGE_LEFT, PAGE_RIGHT, STAR, logoSvgString } from "../src/lib/logo";
 
 describe("logo", () => {
-  it("draws seven rays fanned above the sun, longest in the middle", () => {
-    const rays = logoRays();
-    expect(rays).toHaveLength(7);
-    for (const r of rays) {
-      expect(r.y1).toBeLessThanOrEqual(SUN.y);
-      expect(Math.hypot(r.x2 - SUN.x, r.y2 - SUN.y)).toBeGreaterThan(Math.hypot(r.x1 - SUN.x, r.y1 - SUN.y));
+  it("mirrors the two halves of the Book around the spine", () => {
+    const xs = (d: string) => [...d.matchAll(/[MLC ]?(-?[\d.]+) (-?[\d.]+)/gu)].map((m) => Number(m[1]));
+    for (const [left, right] of [[PAGE_LEFT, PAGE_RIGHT], [COVER_LEFT, COVER_RIGHT]]) {
+      const mirrored = xs(left).map((x) => Math.round((64 - x) * 100) / 100);
+      expect(xs(right)).toEqual(mirrored);
+      expect(Math.max(...xs(left))).toBeLessThan(Math.min(...xs(right)));
     }
-    const length = (i: number) => Math.hypot(rays[i].x2 - SUN.x, rays[i].y2 - SUN.y);
-    expect(length(3)).toBeGreaterThan(length(2));
-    expect(length(2)).toBeGreaterThan(length(0));
   });
 
   it("renders a self-contained svg for icons that never depends on the page theme", () => {
     const svg = logoSvgString();
     expect(svg.startsWith("<svg")).toBe(true);
     expect(svg).not.toContain("currentColor");
-    expect(svg).toContain(COVER);
-    expect(svg).toContain(GRADIENTS.sun.stops[1].color);
+    expect(svg).toContain(STAR);
+    expect(svg).toContain(GRADIENTS.star.stops[1].color);
     expect(logoSvgString({ rounded: false })).toContain('rx="0"');
     expect(logoSvgString({ glyphScale: 0.74 })).toContain("scale(0.74)");
   });
