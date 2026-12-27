@@ -23,6 +23,7 @@
 .mascot-book { fill: #6b3f2a; stroke: #f7edd3; stroke-width: 2; }
 .mascot-z { font: 700 16px sans-serif; fill: var(--gold, #efbd62); animation: sway 2s ease-in-out infinite alternate; }
 @media (min-width: 900px) { .mascot { bottom: 24px; right: 96px; width: 92px; height: 92px; } }
-@media (min-width: 1200px) and (hover: none), (min-width: 1200px) and (pointer: none) { .mascot { width: 130px; height: 130px; } }
+@media (min-width: 1200px) {
+  :root[data-tv="true"] .mascot { width: 130px; height: 130px; } }
 html[data-tier="minimal"] .mascot{ display: none; }
 html[data-motion="reduced"] .story-artwork *, html[data-motion="off"] .story-artwork * { animation: none !important; }

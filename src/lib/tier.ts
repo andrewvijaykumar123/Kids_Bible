@@ -45,6 +45,9 @@ interface NavigatorHints {
 export const TV_USER_AGENT =
   /Tizen|Web0S|webOS|SMART-?TV|SmartTV|HbbTV|AppleTV|GoogleTV|Android ?TV|CrKey|BRAVIA|VIDAA|NetCast|Roku|AFT[A-Z]|AquosBrowser|Viera|PhilipsTV/iu;
 
+/** A wide screen without a mouse. Large tablets match this too, so callers must rule out touch. */
+export const TV_SCREEN = "(min-width: 1200px) and (hover: none), (min-width: 1200px) and (pointer: none)";
+
 /** Smart TVs often report a small viewport, so the browser string counts as well as the screen shape. */
 export function detectTv(userAgent: string, wideAndPointerless: boolean): boolean {
   return wideAndPointerless || TV_USER_AGENT.test(userAgent);
@@ -63,6 +66,6 @@ export function readDeviceHints(): Pick<TierInput, "saveData" | "memoryGb" | "co
 export function isTvDevice(): boolean {
   return detectTv(
     navigator.userAgent,
-    window.matchMedia("(min-width: 1200px) and (hover: none), (min-width: 1200px) and (pointer: none)").matches,
+    navigator.maxTouchPoints === 0 && window.matchMedia(TV_SCREEN).matches,
   );
 }

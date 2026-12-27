@@ -557,7 +557,7 @@ function BibleReaderBody({
           </span>
           {aiEnabled && chapterData && (
             <button
-              className="icon-button"
+              className="icon-button reader-ai-jump"
               type="button"
               aria-label="Jump to AI study help"
               title="AI study help"

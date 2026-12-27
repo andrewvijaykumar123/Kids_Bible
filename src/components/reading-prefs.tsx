@@ -53,7 +53,11 @@ function subscribeGuest(onChange: () => void): () => void {
 }
 
 function writeGuest(next: Prefs): void {
-  window.localStorage.setItem(GUEST_KEY, JSON.stringify(next));
+  try {
+    window.localStorage.setItem(GUEST_KEY, JSON.stringify(next));
+  } catch {
+    // Storage can be blocked; the family default stays in use.
+  }
   window.dispatchEvent(new Event(GUEST_EVENT));
 }
 

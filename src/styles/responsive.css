@@ -139,52 +139,38 @@
 
 /* Large touch/TV screens at 720p–1080p get the 10-foot reading scale even
    before the ultrawide breakpoint. Desktop pointers keep the denser layout. */
-@media (min-width: 1200px) and (hover: none), (min-width: 1200px) and (pointer: none) {
-  html { font-size: 20px; }
-  html[data-type-scale="large"] { font-size: 22px; }
-
-  .app-frame {
+@media (min-width: 1200px) and (max-width: 1799px) {
+  :root[data-tv="true"] { font-size: 20px; }
+  :root[data-tv="true"][data-type-scale="large"] { font-size: 22px; }
+  :root[data-tv="true"] .app-frame {
     padding-left: calc(max(1.4rem, 5vw) + 205px);
   }
-  .app-main {
+  :root[data-tv="true"] .app-main {
     width: auto;
     max-width: 1440px;
     margin-inline: 0;
     padding: max(2.5rem, 5vw) 2rem max(3rem, 5vw);
   }
-  .today-page,
-  .bible-page,
-  .library-page,
-  .scripture-page,
-  .companion-page,
-  .parent-page {
+  :root[data-tv="true"] .today-page, :root[data-tv="true"] .bible-page, :root[data-tv="true"] .library-page, :root[data-tv="true"] .scripture-page, :root[data-tv="true"] .companion-page, :root[data-tv="true"] .parent-page {
     width: min(100%, 1180px);
     max-width: 1180px;
   }
-  .reader-page {
+  :root[data-tv="true"] .reader-page {
     width: min(100%, 980px);
     max-width: 980px;
   }
-  .bible-text { max-width: 760px; }
-  .desktop-rail {
+  :root[data-tv="true"] .bible-text { max-width: 760px; }
+  :root[data-tv="true"] .desktop-rail {
     top: max(1.4rem, 5vw);
     bottom: max(1.4rem, 5vw);
     left: max(1.4rem, 5vw);
   }
-
-  .button,
-  .rail-link,
-  .chapter-step,
-  .bible-chapter-select select,
-  .text-link,
-  .quiet-link,
-  .life-card-link,
-  .back-link {
+  :root[data-tv="true"] .button, :root[data-tv="true"] .rail-link, :root[data-tv="true"] .chapter-step, :root[data-tv="true"] .bible-chapter-select select, :root[data-tv="true"] .text-link, :root[data-tv="true"] .quiet-link, :root[data-tv="true"] .life-card-link, :root[data-tv="true"] .back-link {
     min-height: 52px;
   }
-  .icon-button { width: 52px; height: 52px; }
-  .install-prompt { right: max(1.5rem, 5vw); bottom: max(1.5rem, 5vw); }
-  .glossary-panel { right: max(1rem, 5vw); bottom: max(1.2rem, 5vw); }
+  :root[data-tv="true"] .icon-button { width: 52px; height: 52px; }
+  :root[data-tv="true"] .install-prompt { right: max(1.5rem, 5vw); bottom: max(1.5rem, 5vw); }
+  :root[data-tv="true"] .glossary-panel { right: max(1rem, 5vw); bottom: max(1.2rem, 5vw); }
 }
 
 /* Large-screen and TV composition. The wider column keeps 4K/large-TV

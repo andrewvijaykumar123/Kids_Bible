@@ -47,6 +47,12 @@ This repository contains a deployable MVP.
 
 The core reading and curated experience needs no database, accounts, analytics, or AI key and remains useful offline. AI study helpers require the Cloudflare Worker and server-only environment variables described in [docs/AI.md](docs/AI.md); without them, the app automatically uses curated guidance.
 
+## Devices and browsers
+
+Phones from 320px, foldables, tablets, laptops, desktops, ultrawide and 4K screens, and smart TVs with a remote. The build targets Chrome and Edge 79, Firefox 78, Safari 14 and Samsung Internet 13 or newer (`browserslist` in `package.json`). TVs are recognised in `src/lib/tier.ts`; remote control movement is in `src/lib/spatial-nav.ts`.
+
+CI runs `e2e/browsers.spec.ts` in Chromium, WebKit (Safari) and Firefox. To do the same locally: `npx playwright install webkit firefox`, then set `ALL_BROWSERS=1`.
+
 ## Run locally
 
 ```bash
