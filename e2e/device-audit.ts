@@ -76,7 +76,8 @@ export async function auditPage(page: Page, touch: boolean): Promise<string[]> {
     window.scrollTo({ top: 0, left: 0, behavior: "instant" });
     if (covered.length) issues.push(`controls covered: ${[...new Set(covered)].slice(0, 4).join(", ")}`);
 
-    const headings = document.querySelectorAll("h1").length;
+    // React streams a page into a hidden holder before showing it, so count only headings outside hidden content.
+    const headings = [...document.querySelectorAll("h1")].filter((heading) => !heading.closest("[hidden]")).length;
     if (headings !== 1) issues.push(`expected one h1, found ${headings}`);
     return issues;
   }, touch);
