@@ -153,7 +153,7 @@
   left: 0;
   z-index: 70;
   display: grid;
-  grid-template-columns: repeat(5, 1fr);
+  grid-template-columns: repeat(6, minmax(0, 1fr));
   padding: 0.45rem 0.4rem;
   padding: 0.45rem max(0.4rem, env(safe-area-inset-right))
     calc(0.45rem + env(safe-area-inset-bottom)) max(0.4rem, env(safe-area-inset-left));
@@ -197,3 +197,5 @@
       max(2rem, env(safe-area-inset-left));
   }
 }
+
+@media (max-width: 480px) { .bottom-link { padding-inline: 0; font-size: 0.6875rem; letter-spacing: -0.02em; } }

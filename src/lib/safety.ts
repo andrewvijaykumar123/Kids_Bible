@@ -6,12 +6,12 @@ const PATTERNS: Array<{ kind: SafetyKind; pattern: RegExp }> = [
   {
     kind: "self-harm",
     pattern:
-      /\b(kill myself|suicide|suicidal|want to die|end my life|hurt myself|self[-\s]?harm|cut myself)\b/i,
+      /\b(kill(?:ing)? (?:myself|me)|suicide|suicidal|want to die|wan+a die|wish i (?:was|were) dead|better off dead|(?:don['’]?t|do not) want to (?:live|be alive|be here any ?more)|end(?:ing)? my life|hurt(?:ing)? myself|self[-\s]?harm(?:ing)?|cut(?:ting)? myself|starv(?:e|ing) myself)\b/i,
   },
   {
     kind: "abuse",
     pattern:
-      /\b(hits me|hitting me|abusing me|abused me|touches me|touched me inappropriately|afraid to go home|hurts me at home)\b/i,
+      /\b((?:hits?|hitting|beats?|beating|kicks?|kicking|punch(?:es|ed|ing)?|slaps?|slapped|slapping|chok(?:es|ed|ing)|burn(?:s|ed|t)?|hurts?|hurting|abus(?:es|ed|ing)|molest(?:s|ed|ing)?|rap(?:es|ed|ing)) me|(?:touch(?:es|ed|ing)) (?:me|my (?:body|private))|(?:afraid|scared) (?:to go|of going) home)\b/i,
   },
   {
     kind: "immediate-danger",

@@ -245,6 +245,17 @@ export function updateReaderData(change: (data: ReaderData) => ReaderData): void
   emit();
 }
 
+/** Forgets notes, highlights, bookmarks and reading history on this device. */
+export function clearReaderData(): void {
+  snapshot = emptyReaderData();
+  try {
+    window.localStorage.removeItem(STORAGE_KEY);
+  } catch {
+    // Storage is blocked, so nothing was saved.
+  }
+  emit();
+}
+
 function subscribe(listener: () => void): () => void {
   listeners.add(listener);
   const onStorage = (event: StorageEvent) => {

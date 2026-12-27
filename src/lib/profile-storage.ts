@@ -4,12 +4,27 @@ import { isTraditionId, isTranslationId, type TraditionId } from "@/content/bibl
 import type { AgeId, BibleReading, MemoryCard, MotionPreference, Profile, Streak, StoryReading, ThemePreference } from "@/content/types";
 import { AVATARS, isAvatar } from "@/content/avatars";
 import { EMPTY_STREAK } from "@/lib/gamify";
-import { parseActivity, parseJournal, parseLimits, parsePlans, parseReminders, parseUsage } from "@/lib/profile-extras";
+import { parseActivity, parseJournal, parseLimits, parseGames, parsePlans, parseReminders, parseUsage } from "@/lib/profile-extras";
+import { ANALYTICS_KEY } from "@/lib/analytics";
 import { QUIZ_KEY } from "@/lib/quiz";
+import { clearReaderData } from "@/lib/reader-store";
 
 export const PROFILE_KEY = "kids-bible:profile:v1";
 export const STORAGE_EVENT = "kids-bible:profile-changed";
 export const FAMILY_KEY = "kids-bible:family:v1";
+export const LAST_REMINDER_KEY = "kb:reminder-last";
+
+/** Holds the profile for this visit when the browser blocks storage or it is full. */
+let unsaved: string | null = null;
+
+export function readRawProfile(): string | null {
+  if (unsaved !== null) return unsaved;
+  try {
+    return window.localStorage.getItem(PROFILE_KEY);
+  } catch {
+    return null;
+  }
+}
 
 export function makeProfile(
   ageId: AgeId,
@@ -43,6 +58,7 @@ export function makeProfile(
     activity: [],
     journal: [],
     plans: {},
+    games: {},
     tourDone: false,
     reminders: parseReminders(null),
     limits: parseLimits(null),
@@ -175,6 +191,7 @@ export function parseProfile(value: unknown): Profile | null {
     activity: parseActivity(candidate.activity),
     journal: parseJournal(candidate.journal),
     plans: parsePlans(candidate.plans),
+    games: parseGames(candidate.games),
     tourDone: candidate.tourDone === true,
     reminders: parseReminders(candidate.reminders),
     limits: parseLimits(candidate.limits),
@@ -185,7 +202,7 @@ export function parseProfile(value: unknown): Profile | null {
 export function readProfile(): Profile | null {
   if (typeof window === "undefined") return null;
   try {
-    const raw = window.localStorage.getItem(PROFILE_KEY);
+    const raw = readRawProfile();
     return raw ? parseProfile(JSON.parse(raw)) : null;
   } catch {
     return null;
@@ -194,16 +211,44 @@ export function readProfile(): Profile | null {
 
 export function writeProfile(profile: Profile): void {
   if (typeof window === "undefined") return;
-  window.localStorage.setItem(PROFILE_KEY, JSON.stringify(profile));
+  const raw = JSON.stringify(profile);
+  try {
+    window.localStorage.setItem(PROFILE_KEY, raw);
+    unsaved = null;
+  } catch {
+    unsaved = raw;
+  }
   window.dispatchEvent(new Event(STORAGE_EVENT));
 }
 
+/** Erases every reader and everything they saved on this device, including Bible notes and highlights. */
 export function clearProfile(): void {
   if (typeof window === "undefined") return;
-  window.localStorage.removeItem(PROFILE_KEY);
-  window.localStorage.removeItem(QUIZ_KEY);
-  window.localStorage.removeItem(FAMILY_KEY);
+  unsaved = null;
+  try {
+    for (const key of [PROFILE_KEY, QUIZ_KEY, FAMILY_KEY, ANALYTICS_KEY, LAST_REMINDER_KEY]) {
+      window.localStorage.removeItem(key);
+    }
+  } catch {
+    // Storage is blocked, so nothing was saved.
+  }
+  clearReaderData();
   window.dispatchEvent(new Event(STORAGE_EVENT));
+}
+
+/** What a grownup account may store. Journal notes and screen time never leave the device. */
+export function profileForSync(profile: Profile): Profile {
+  return { ...profile, journal: [], usage: {} };
+}
+
+/** Applies a saved profile without losing the notes and screen time kept only on this device. */
+export function mergeRestored(restored: Profile, local: Profile | null): Profile {
+  if (!local) return restored;
+  return {
+    ...restored,
+    journal: local.journal.length > 0 ? local.journal : restored.journal,
+    usage: local.usage,
+  };
 }
 
 export function exportProfile(profile: Profile): string {

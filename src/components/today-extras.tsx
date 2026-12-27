@@ -36,6 +36,15 @@ export function TodayExtras() {
         </Link>
       )}
 
+      <Link className="tx-play" href="/games">
+        <span className="tx-plan-emoji" aria-hidden="true">🎮</span>
+        <span>
+          <strong>Play a Bible game</strong>
+          <em>The quiz, matching pairs, Who am I? and more</em>
+        </span>
+        <ArrowRight size={20} aria-hidden="true" />
+      </Link>
+
       <div className="tx-week" role="img" aria-label={`${streak} day streak. Active days this week: ${week.filter((d) => active.has(d)).length}`}>
         <span className="tx-flame" data-lit={streak > 0 ? "true" : "false"}><Flame size={20} aria-hidden="true" /> {streak}</span>
         <ul aria-hidden="true">

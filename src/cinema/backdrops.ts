@@ -13,7 +13,7 @@ const PLACES: Array<[RegExp, Omit<Partial<SceneSpec>, "hue">, Shot]> = [
   [/^\/$/u, { land: "field", figs: [["shepherd", 40]], props: ["sheep", "tree"], fx: ["rays"] }, { move: "track" }],
   [/^\/(bible|scripture|my-bible|plans|cards)/u, { land: "temple", props: ["scroll", "lamp"], fx: ["rays"] }, { move: "track" }],
   [/^\/(companion|journal|devotion|bedtime)/u, { land: "wilderness", props: ["fire", "tent"], fx: ["embers"] }, { move: "two" }],
-  [/^\/(quiz|memory|scramble)/u, { land: "garden", props: ["tree", "dove"], fx: ["sparkles"] }, { move: "track" }],
+  [/^\/(games|quiz|memory|scramble)/u, { land: "garden", props: ["tree", "dove"], fx: ["sparkles"] }, { move: "track" }],
   [/^\/(parent|who|privacy|grown-ups|welcome)/u, { land: "village", props: ["lamp", "jar"] }, { move: "track" }],
   [/^\/(journey|offline)/u, { land: "mountain", props: ["tree"], fx: ["rays"] }, { move: "aerial" }],
   [/^\/stories/u, { land: "sea", props: ["boat", "net"] }, { move: "track" }],

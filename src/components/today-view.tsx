@@ -26,6 +26,7 @@ import { setFeature, useStageLive } from "@/cinema/store";
 import { getCatalogStory } from "@/content/stories/catalog";
 import { storyTransitionName } from "@/lib/motion";
 import { useT } from "@/lib/i18n";
+import { useCurrentHour } from "@/lib/use-clock";
 import { clamp, cn } from "@/lib/utils";
 
 
@@ -44,9 +45,10 @@ export function TodayView() {
   const { profile, ready } = useProfile();
   const { reduce } = useMotionSettings();
   const t = useT();
+  const hourKey = useCurrentHour();
   const plan = useMemo(
-    () => (profile ? buildDailyPlan(profile.ageId, [], new Date()) : null),
-    [profile],
+    () => (profile && hourKey ? buildDailyPlan(profile.ageId, [], new Date(hourKey)) : null),
+    [profile, hourKey],
   );
   const dark = useDarkTheme();
   const stageLive = useStageLive();
@@ -59,10 +61,10 @@ export function TodayView() {
     return () => setFeature(null);
   }, [entry, dark]);
   const nowInfo = useMemo(() => {
-    if (typeof window === "undefined") {
+    if (!hourKey) {
       return { greetingKey: "greeting.morning" as const, dateLabel: "", dayPart: "morning" as const };
     }
-    const now = new Date();
+    const now = new Date(hourKey);
     const hour = now.getHours();
     return {
       greetingKey: hour < 12 ? ("greeting.morning" as const) : hour < 18 ? ("greeting.afternoon" as const) : ("greeting.evening" as const),
@@ -73,7 +75,7 @@ export function TodayView() {
         day: "numeric",
       }).format(now),
     };
-  }, []);
+  }, [hourKey]);
 
   if (!ready || !profile || !plan) {
     return (

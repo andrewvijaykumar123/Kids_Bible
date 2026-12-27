@@ -46,7 +46,7 @@ export function Achievements() {
         <Link className="button button-soft" href="/memory">{t("today.practice.verse")}</Link>
         <Link className="button button-soft" href="/quiz">{t("today.practice.quiz")}</Link>
         <Link className="button button-soft" href="/bedtime">{t("today.practice.bedtime")}</Link>
-        <Link className="button button-soft" href="/scramble">Verse scramble</Link>
+        <Link className="button button-soft" href="/games">All games</Link>
         <Link className="button button-soft" href="/devotion">Family devotion</Link>
       </div>
       {gardenSlots(profile.completedStories.length).some((kind) => kind !== "empty") && (

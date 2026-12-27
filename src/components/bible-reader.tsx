@@ -125,6 +125,8 @@ function BibleReaderBody({
   const [chapter, setChapter] = useState(() =>
     pickChapter(chapterNumbers, searchParams.get("chapter")),
   );
+  const urlTarget = searchParams.toString();
+  const [seenTarget, setSeenTarget] = useState(urlTarget);
   const [bookData, setBookData] = useState<BibleChapter | null>(null);
   const [loadError, setLoadError] = useState<{ slug: string; chapter: number; message: string } | null>(null);
   const [reloadToken, setReloadToken] = useState(0);
@@ -157,6 +159,17 @@ function BibleReaderBody({
     () => false,
   );
   const aiEnabled = useAiEnabled("helpers", AI_HELPERS_ENABLED);
+
+  // A link such as a search result can point at another chapter of the book that is already open.
+  if (urlTarget !== seenTarget) {
+    setSeenTarget(urlTarget);
+    const linked = pickChapter(chapterNumbers, searchParams.get("chapter"));
+    if (linked !== chapter) {
+      setChapter(linked);
+      setSelected([]);
+      setGlossaryEntry(null);
+    }
+  }
 
   useEffect(() => {
     let active = true;
@@ -196,9 +209,10 @@ function BibleReaderBody({
     return () => window.removeEventListener("popstate", onPopState);
   }, [chapterNumbers]);
 
+  // Leaving a chapter by any route stops it being read aloud.
   useEffect(() => {
     return () => narrator.stop();
-  }, []);
+  }, [chapter]);
 
   useEffect(() => {
     // Nudge mobile browsers to populate their voice list before the first tap.
@@ -401,8 +415,8 @@ function BibleReaderBody({
     const url = `${pathname}?chapter=${target}${verse ? `&verse=${verse}` : ""}`;
     window.history.pushState({ chapter: target }, "", url);
     const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (verse) openVerse(verse);
-    else window.scrollTo({ top: 0, behavior: reduceMotion ? "auto" : "smooth" });
+    // A linked verse is scrolled to once its chapter has loaded.
+    if (!verse) window.scrollTo({ top: 0, behavior: reduceMotion ? "auto" : "smooth" });
     if (!reduceMotion) playSfx("page");
   };
 
@@ -441,6 +455,15 @@ function BibleReaderBody({
 
   const deepVerse = useRef(Number.parseInt(searchParams.get("verse") ?? "", 10) || 0);
   const footerRef = useRef<HTMLElement | null>(null);
+
+  useEffect(() => {
+    const verse = Number.parseInt(new URLSearchParams(urlTarget).get("verse") ?? "", 10) || 0;
+    if (!verse) return;
+    if (displayChapter?.number === chapter) openVerse(verse);
+    else deepVerse.current = verse;
+    // Only a new link should scroll the page.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [urlTarget]);
 
   useEffect(() => {
     if (!displayChapter) return;

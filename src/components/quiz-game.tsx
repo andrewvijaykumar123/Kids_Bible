@@ -1,8 +1,9 @@
 "use client";
 
-import { ArrowRight, Check, Lightbulb, RotateCcw, Star, X } from "lucide-react";
+import { ArrowRight, Check, Lightbulb, X } from "lucide-react";
 import Link from "next/link";
 import { useMemo, useState } from "react";
+import { GameDone, GamesLink, SpeakButton, useRoundFocus } from "@/components/games/game-ui";
 import { useProfile } from "@/components/profile-provider";
 import { getAgeBand } from "@/content/ages";
 import { QUIZ_QUESTIONS } from "@/content/quiz/questions";
@@ -24,19 +25,9 @@ import { cn } from "@/lib/utils";
 
 type Phase = "intro" | "play" | "done";
 
-function Stars({ count }: { count: number }) {
-  return (
-    <span className="quiz-stars" role="img" aria-label={`${count} of 3 stars`}>
-      {[1, 2, 3].map((n) => (
-        <Star key={n} size={30} fill={n <= count ? "currentColor" : "none"} data-on={n <= count} aria-hidden="true" />
-      ))}
-    </span>
-  );
-}
-
 /** Solo Scripture quiz. Gentle by design: two tries, hints, no timers and no rankings. */
 export function QuizGame() {
-  const { profile, ready, addMoment } = useProfile();
+  const { profile, ready, finishGame } = useProfile();
   const ageId = profile?.ageId ?? "9-12";
   const [progress, setProgress] = useState<QuizProgress>(() =>
     typeof window === "undefined" ? {} : loadQuizProgress(),
@@ -53,6 +44,7 @@ export function QuizGame() {
   const question = session[round];
   const shown = useMemo(() => (question ? shuffledOptions(question) : null), [question]);
   const age = getAgeBand(ageId);
+  const heading = useRoundFocus<HTMLHeadingElement>(`${phase}:${round}`);
   const mine = progress[ageId];
 
   if (!ready || !profile) {
@@ -104,15 +96,17 @@ export function QuizGame() {
     const updated = applySession(progress, ageId, nextAnswers);
     setProgress(updated);
     saveQuizProgress(updated);
-    addMoment();
+    const { stars } = summarise(nextAnswers);
+    finishGame("quiz", stars);
     track("quiz_completed", ageId);
-    if (summarise(nextAnswers).stars === 3) celebrate();
+    if (stars === 3) celebrate();
     setPhase("done");
   };
 
   if (phase === "intro" || pool.length === 0) {
     return (
       <div className="quiz-page">
+        <GamesLink />
         <span className="eyebrow">Quiz time</span>
         <h1>How much do you remember?</h1>
         <p className="quiz-lead">
@@ -127,7 +121,6 @@ export function QuizGame() {
         <button type="button" className="button button-primary" onClick={start} disabled={pool.length === 0}>
           {mine ? "Play again" : "Start the quiz"} <ArrowRight size={18} aria-hidden="true" />
         </button>
-        <p className="quiz-other"><Link className="text-link" href="/scramble">Try Verse Scramble</Link></p>
       </div>
     );
   }
@@ -135,20 +128,12 @@ export function QuizGame() {
   if (phase === "done") {
     const result = summarise(answers);
     return (
-      <div className="quiz-page quiz-done" role="status">
-        <Stars count={result.stars} />
-        <h1>{result.stars === 3 ? "Wonderful!" : result.stars === 2 ? "Well done!" : "Good try!"}</h1>
-        <p className="quiz-lead">
+      <GameDone stars={result.stars} onAgain={start}>
+        <p>
           You got {result.correct} of {result.total} on the first try and earned {result.points} points.
           {result.bestStreak > 1 ? ` Your best run was ${result.bestStreak} in a row.` : ""}
         </p>
-        <div className="quiz-actions">
-          <button type="button" className="button button-primary" onClick={start}>
-            <RotateCcw size={17} aria-hidden="true" /> Play again
-          </button>
-          <Link className="button button-soft" href="/stories">Read a story</Link>
-        </div>
-      </div>
+      </GameDone>
     );
   }
 
@@ -162,7 +147,7 @@ export function QuizGame() {
       </div>
       <p className="quiz-count">Question {round + 1} of {session.length} · {question.scripture}</p>
       {question.emoji && <p className="quiz-emoji" aria-hidden="true">{question.emoji}</p>}
-      <h1 className="quiz-prompt">{question.prompt}</h1>
+      <h1 className="quiz-prompt" ref={heading} tabIndex={-1}>{question.prompt}</h1>
 
       <ul className="quiz-options">
         {shown.options.map((option, index) => {
@@ -188,21 +173,30 @@ export function QuizGame() {
       <div className="quiz-feedback" aria-live="polite">
         {wrong.length > 0 && !revealed && <p>Not quite. Try once more.</p>}
         {hint && question.hint && !revealed && <p className="quiz-hint">Hint: {question.hint}</p>}
-        {revealed && (
+        {revealed && <p className="quiz-explain">{question.explanation}</p>}
+      </div>
+
+      <div className="quiz-actions">
+        {revealed ? (
           <>
-            <p className="quiz-explain">{question.explanation}</p>
             <button type="button" className="button button-primary" onClick={advance}>
               {round + 1 < session.length ? "Next question" : "See my stars"} <ArrowRight size={18} aria-hidden="true" />
             </button>
+            {question.storySlug && (
+              <Link className="button button-soft" href={`/stories/${question.storySlug}`}>Read the story</Link>
+            )}
+          </>
+        ) : (
+          <>
+            {question.hint && !hint && (
+              <button type="button" className="button button-soft quiz-hint-button" onClick={() => setHint(true)}>
+                <Lightbulb size={16} aria-hidden="true" /> Show a hint
+              </button>
+            )}
+            <SpeakButton text={`${question.prompt} ${shown.options.join(", or ")}?`} />
           </>
         )}
       </div>
-
-      {!revealed && question.hint && !hint && (
-        <button type="button" className="button button-soft quiz-hint-button" onClick={() => setHint(true)}>
-          <Lightbulb size={16} aria-hidden="true" /> Show a hint
-        </button>
-      )}
     </div>
   );
 }

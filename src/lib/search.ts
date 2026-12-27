@@ -18,6 +18,14 @@ const PAGES: readonly SearchHit[] = [
   { id: "p-plans", label: "Reading plans", hint: "Page", href: "/plans" },
   { id: "p-journal", label: "Prayer journal", hint: "Page", href: "/journal" },
   { id: "p-cards", label: "Verse cards", hint: "Page", href: "/cards" },
+  { id: "p-games", label: "Bible games", hint: "Page", href: "/games" },
+  { id: "p-quiz", label: "Bible quiz", hint: "Game", href: "/quiz" },
+  { id: "p-match", label: "Matching pairs", hint: "Game", href: "/games/match" },
+  { id: "p-who", label: "Who am I?", hint: "Game", href: "/games/who" },
+  { id: "p-order", label: "Story order", hint: "Game", href: "/games/order" },
+  { id: "p-missing", label: "Missing word", hint: "Game", href: "/games/missing" },
+  { id: "p-scramble", label: "Verse scramble", hint: "Game", href: "/scramble" },
+  { id: "p-bedtime", label: "Bedtime wind-down", hint: "Page", href: "/bedtime" },
   { id: "p-memory", label: "Memory verses", hint: "Page", href: "/memory" },
   { id: "p-grownups", label: "Grownups", hint: "Page", href: "/parent" },
 ];
@@ -43,7 +51,7 @@ export function searchAll(query: string, limit = 8): SearchHit[] {
         id: `r-${book.slug}-${chapter}`,
         label: `${book.name} ${chapter}${ref[3] ? `:${ref[3]}` : ""}`,
         hint: "Go to passage",
-        href: `${chapterHref(book, chapter)}${ref[3] ? `#verse-${ref[3]}` : ""}`,
+        href: `${chapterHref(book, chapter)}${ref[3] ? `&verse=${ref[3]}` : ""}`,
       });
     }
   }

@@ -67,6 +67,8 @@ export function MemoryTrainer() {
 
   const finish = (correct: boolean) => {
     if (!current) return;
+    // Hold on to this verse: reviewing it takes it off the due list straight away.
+    setPickedId(current.id);
     reviewVerse(current.id, correct);
     setResult(correct ? "right" : "wrong");
     if (correct) celebrate();
@@ -160,7 +162,7 @@ export function MemoryTrainer() {
               <p className="memory-meaning">{current.meaning[age.readingTier]}</p>
               <div className="memory-actions">
                 <button type="button" className="button button-primary" onClick={next}>
-                  {due.length > 1 ? "Next verse" : "Done"}
+                  {due.some((verse) => verse.id !== current.id) ? "Next verse" : "Done"}
                 </button>
                 <button type="button" className="button button-soft" onClick={reset}>
                   <RotateCcw size={16} aria-hidden="true" /> Try again

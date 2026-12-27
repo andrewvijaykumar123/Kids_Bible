@@ -191,10 +191,10 @@ export function maxTokensFor(feature: AiFeature): number {
 export function detectSafetyConcern(
   input: string,
 ): "self-harm" | "abuse" | "immediate-danger" | null {
-  if (/\b(kill myself|suicide|suicidal|want to die|end my life|hurt myself|self[-\s]?harm|cut myself)\b/i.test(input)) {
+  if (/\b(kill(?:ing)? (?:myself|me)|suicide|suicidal|want to die|wan+a die|wish i (?:was|were) dead|better off dead|(?:don['’]?t|do not) want to (?:live|be alive|be here any ?more)|end(?:ing)? my life|hurt(?:ing)? myself|self[-\s]?harm(?:ing)?|cut(?:ting)? myself|starv(?:e|ing) myself)\b/i.test(input)) {
     return "self-harm";
   }
-  if (/\b(hits me|hitting me|abusing me|abused me|touches me|touched me inappropriately|afraid to go home|hurts me at home)\b/i.test(input)) {
+  if (/\b((?:hits?|hitting|beats?|beating|kicks?|kicking|punch(?:es|ed|ing)?|slaps?|slapped|slapping|chok(?:es|ed|ing)|burn(?:s|ed|t)?|hurts?|hurting|abus(?:es|ed|ing)|molest(?:s|ed|ing)?|rap(?:es|ed|ing)) me|(?:touch(?:es|ed|ing)) (?:me|my (?:body|private))|(?:afraid|scared) (?:to go|of going) home)\b/i.test(input)) {
     return "abuse";
   }
   if (/\b(threatening to kill|going to kill|has a gun|has a knife|immediate danger|not safe right now)\b/i.test(input)) {

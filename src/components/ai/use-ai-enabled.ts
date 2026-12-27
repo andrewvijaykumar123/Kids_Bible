@@ -16,7 +16,12 @@ function loadStatus(): Promise<AiStatus | null> {
   if (!statusRequest) {
     statusRequest = fetch("/api/ai/status", { cache: "no-store" })
       .then((response) => (response.ok ? (response.json() as Promise<AiStatus>) : null))
-      .catch(() => null);
+      .catch(() => null)
+      .then((status) => {
+        // Do not remember a failed check, so help can appear once the connection returns.
+        if (!status) statusRequest = null;
+        return status;
+      });
   }
   return statusRequest;
 }

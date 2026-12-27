@@ -1,4 +1,4 @@
-import type { MemoryCard, Profile, Streak } from "@/content/types";
+import { GAME_IDS, type MemoryCard, type Profile, type Streak } from "@/content/types";
 
 export const EMPTY_STREAK: Streak = { current: 0, best: 0, lastDay: null, grace: 1 };
 
@@ -73,6 +73,8 @@ export const BADGES: BadgeDef[] = [
   { id: "streak-30", title: "Faithful friend", hint: "Keep a 30 day streak", glyph: "🌳", earned: (p) => p.streak.best >= 30 },
   { id: "first-verse", title: "Hidden in the heart", hint: "Learn your first memory verse", glyph: "💛", earned: (p) => Object.values(p.memory).some((c) => c.box >= 2) },
   { id: "five-verses", title: "Verse keeper", hint: "Learn 5 memory verses", glyph: "📜", earned: (p) => Object.values(p.memory).filter((c) => c.box >= 2).length >= 5 },
+  { id: "first-game", title: "Joyful player", hint: "Finish your first game", glyph: "🎈", earned: (p) => Object.keys(p.games).length >= 1 },
+  { id: "all-games", title: "Game explorer", hint: "Finish every kind of game", glyph: "🎲", earned: (p) => GAME_IDS.every((id) => p.games[id]) },
   { id: "talker", title: "Brave heart", hint: "Explore a real-life topic", glyph: "🕊️", earned: (p) => p.completedScenarios.length >= 1 },
   { id: "bookmarker", title: "Treasure marker", hint: "Bookmark a Bible chapter", glyph: "🔖", earned: (p) => p.bibleBookmarks.length >= 1 },
 ];

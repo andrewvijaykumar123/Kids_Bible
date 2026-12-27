@@ -1,4 +1,4 @@
-const VERSION = "kids-bible-v24";
+const VERSION = "kids-bible-v25";
 const SHELL_CACHE = `${VERSION}-shell`;
 const PAGES_CACHE = `${VERSION}-pages`;
 const ASSETS_CACHE = `${VERSION}-assets`;
@@ -7,6 +7,8 @@ const SHELL = [
   "/",
   "/home",
   "/stories",
+  "/games",
+  "/quiz",
   "/bible",
   "/scripture",
   "/offline",
@@ -69,7 +71,9 @@ async function networkFirstPage(request, event) {
   const slow = new Promise((resolve) => setTimeout(resolve, 3000)).then(saved);
   event.waitUntil(fresh.catch(() => {}));
   try {
-    return (await Promise.race([fresh, slow])) || (await fresh);
+    const response = (await Promise.race([fresh, slow])) || (await fresh);
+    // A server fault should not hide a page that is already saved on the device.
+    return response.status >= 500 ? (await saved()) || response : response;
   } catch {
     return (await saved()) || (await caches.match("/offline"));
   }

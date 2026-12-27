@@ -79,6 +79,7 @@ Validate 320, 390, 768, 1024, 1440, 1920, and 2560px; mobile landscape; 200% zoo
 ## Progress and memory verses
 
 - `src/lib/gamify.ts`: forgiving streaks (one grace day, re-earned weekly) and badges. Activity is recorded when a story, topic, or verse is completed. Nothing ranks or shames.
+- `src/lib/games.ts`: pure rules for the Bible games. Content lives in `src/content/games/`, one file per game so each route loads only its own. The wrong answers in `src/content/stories/story-quiz.ts` are handwritten because every child sees them; keep them gentle.
 - `src/lib/memory.ts`: Leitner-box spaced repetition. Higher boxes hide more words; the `/memory` route hosts the trainer.
 - All of it is local-first profile data, parsed defensively in `parseProfile`, so profiles saved earlier upgrade automatically.
 

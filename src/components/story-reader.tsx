@@ -56,10 +56,9 @@ export function StoryReader({ story, scene, next }: { story: Story; scene: Scene
   const { reduce } = useMotionSettings();
   const activeAgeId = profile?.ageId ?? "9-12";
   const pageCount = story.variants[activeAgeId].pages.length;
-  const savedPage =
-    profile?.lastStory?.slug === story.slug
-      ? Math.max(0, Math.min(profile.lastStory.page, pageCount - 1))
-      : 0;
+  const lastPage = profile?.lastStory?.slug === story.slug ? Math.max(0, Math.min(profile.lastStory.page, pageCount - 1)) : 0;
+  // A finished story opens from the beginning again.
+  const savedPage = lastPage === pageCount - 1 && profile?.completedStories.includes(story.slug) ? 0 : lastPage;
   const [pageOverride, setPageOverride] = useState<number | null>(null);
   const page = Math.min(pageOverride ?? savedPage, pageCount - 1);
   const setPage = (next: number | ((current: number) => number)) => {

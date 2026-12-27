@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { AGE_IDS } from "@/content/ages";
 import { detectSafetyConcern, getSafetyMessage } from "@/lib/safety";
+import { detectSafetyConcern as detectInWorker } from "../cloudflare/ai-worker/src/core";
 
 describe("safety routing", () => {
   it("recognises self-harm language", () => {
@@ -11,6 +12,22 @@ describe("safety routing", () => {
   it("recognises abuse and immediate danger", () => {
     expect(detectSafetyConcern("Someone at home hits me")).toBe("abuse");
     expect(detectSafetyConcern("He has a knife and says he is coming")).toBe("immediate-danger");
+  });
+
+  it("recognises the ways children really say it, in the app and in the AI worker", () => {
+    const cases: [string, string][] = [
+      ["i dont want to live anymore", "self-harm"],
+      ["I wish I was dead", "self-harm"],
+      ["I keep cutting myself", "self-harm"],
+      ["my dad beats me", "abuse"],
+      ["my uncle touched me", "abuse"],
+      ["she is hurting me", "abuse"],
+      ["I'm scared to go home", "abuse"],
+    ];
+    for (const [text, kind] of cases) {
+      expect(detectSafetyConcern(text), text).toBe(kind);
+      expect(detectInWorker(text), text).toBe(kind);
+    }
   });
 
   it("does not treat ordinary worry as a crisis", () => {

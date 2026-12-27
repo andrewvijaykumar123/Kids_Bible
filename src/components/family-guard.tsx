@@ -8,11 +8,11 @@ import { useProfile } from "@/components/profile-provider";
 import { BrandMark } from "@/components/brand";
 import { dayKey } from "@/lib/gamify";
 import { addUsage, restReason } from "@/lib/limits";
+import { LAST_REMINDER_KEY } from "@/lib/profile-storage";
 import { reminderDue, reminderStamp } from "@/lib/reminders";
 
 const UNLOCK_KEY = "kb:rest-unlock";
 const UNLOCK_MS = 15 * 60_000;
-const LAST_REMINDER_KEY = "kb:reminder-last";
 // Safety content, grownup controls and the wind-down routine are never blocked.
 const EXEMPT = /^\/(companion|parent|bedtime|grown-ups|who|privacy)/u;
 

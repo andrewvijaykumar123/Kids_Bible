@@ -9,16 +9,18 @@ import {
   type ReactNode,
 } from "react";
 import type { TraditionId, TranslationId } from "@/content/bible/translations";
-import type { AgeId, Profile } from "@/content/types";
+import type { AgeId, GameId, Profile } from "@/content/types";
 import { applyActivity, dayKey } from "@/lib/gamify";
 import { track } from "@/lib/analytics";
-import { reviewCard } from "@/lib/memory";
+import { recordGame } from "@/lib/games";
+import { isDue, reviewCard } from "@/lib/memory";
 import {
   STORAGE_EVENT,
   clearProfile,
   makeProfile,
   parseProfile,
   readProfile,
+  readRawProfile,
   writeProfile,
 } from "@/lib/profile-storage";
 
@@ -32,6 +34,8 @@ interface ProfileContextValue {
   toggleSavedStory: (slug: string) => void;
   completeScenario: (id: string) => void;
   addMoment: () => void;
+  /** Saves a finished game and counts it as activity for today. */
+  finishGame: (id: GameId, stars: number) => void;
   setAge: (ageId: AgeId) => void;
   setTradition: (tradition: TraditionId) => void;
   setBible: (bible: TranslationId | null) => void;
@@ -56,7 +60,7 @@ let cachedProfile: Profile | null = null;
 
 function getSnapshot(): Profile | null {
   if (typeof window === "undefined") return null;
-  const raw = window.localStorage.getItem("kids-bible:profile:v1");
+  const raw = readRawProfile();
   if (raw === cachedRaw) return cachedProfile;
   cachedRaw = raw;
   try {
@@ -105,7 +109,8 @@ export function ProfileProvider({ children }: { children: ReactNode }) {
       },
       completeStory: (slug) =>
         commit((current) => {
-          if (current.completedStories.includes(slug)) return current;
+          // Returning to a story still counts as time spent today.
+          if (current.completedStories.includes(slug)) return active(current);
           track("story_completed", current.ageId);
           return active({
             ...current,
@@ -122,7 +127,7 @@ export function ProfileProvider({ children }: { children: ReactNode }) {
         })),
       completeScenario: (id) =>
         commit((current) => {
-          if (current.completedScenarios.includes(id)) return current;
+          if (current.completedScenarios.includes(id)) return active(current);
           return active({
             ...current,
             completedScenarios: [...current.completedScenarios, id],
@@ -130,6 +135,10 @@ export function ProfileProvider({ children }: { children: ReactNode }) {
           });
         }),
       addMoment: () => commit((current) => active({ ...current, moments: current.moments + 1 })),
+      finishGame: (id, stars) =>
+        commit((current) =>
+          active({ ...current, games: recordGame(current.games, id, stars), moments: current.moments + 1 }),
+        ),
       setAge: (ageId) => commit((current) => ({ ...current, ageId })),
       setTradition: (tradition) => commit((current) => ({ ...current, tradition, bible: null })),
       setBible: (bible) => commit((current) => ({ ...current, bible })),
@@ -167,10 +176,10 @@ export function ProfileProvider({ children }: { children: ReactNode }) {
       reviewVerse: (id, correct) =>
         commit((current) => {
           const today = dayKey(new Date());
-          return active({
-            ...current,
-            memory: { ...current.memory, [id]: reviewCard(current.memory[id], correct, today) },
-          });
+          const card = current.memory[id];
+          // Extra practice on the same day is welcome, but only a due verse moves up a step.
+          if (correct && !isDue(card, today)) return active(current);
+          return active({ ...current, memory: { ...current.memory, [id]: reviewCard(card, correct, today) } });
         }),
       reset: () => {
         clearProfile();
