@@ -39,7 +39,7 @@ This repository contains a deployable MVP.
 - Motion for interface transitions with shared navigation, reading progress, and system/reduced/off preferences
 - React View Transitions for shared story-art continuity, with CSS and Motion fallbacks
 - Pointer-aware illustrated scenes, age-responsive motion intensity, and a documented experience system in [docs/DESIGN_SYSTEM.md](docs/DESIGN_SYSTEM.md)
-- LocalStorage profile persistence, reading-position resume, and the Web Speech API for narration
+- LocalStorage profile persistence, reading-position resume, recorded story narration in `public/narration` (made on a computer with `scripts/narration/record.mjs`, using the free Kokoro voice), and the Web Speech API for everything else that is read aloud
 - Manual service worker with network-first navigation and static-asset caching
 - Vitest for content, personalisation, safety, API, and profile validation tests
 - Playwright and axe-core for desktop/mobile journeys, overflow, and serious/critical accessibility checks

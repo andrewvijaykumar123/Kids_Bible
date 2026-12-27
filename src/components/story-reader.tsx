@@ -6,6 +6,7 @@ import { AnimatePresence, motion } from "motion/react";
 import { useCallback, useEffect, useState, useSyncExternalStore, ViewTransition } from "react";
 import { useMotionSettings, ReadingProgress } from "@/components/motion";
 import { AnimatedTitle } from "@/components/titles";
+import { storyVoice } from "@/lib/narration";
 import { narrator } from "@/lib/narrator";
 import { useReaderData } from "@/lib/reader-store";
 import { emitMascot } from "@/lib/mascot-bus";
@@ -31,7 +32,8 @@ function subscribeToNothing(): () => void {
 }
 
 function getVoiceReady(): boolean {
-  return typeof window !== "undefined" && "speechSynthesis" in window;
+  // Stories are recorded, so they can be heard even where the device has no voice of its own.
+  return typeof window !== "undefined" && "Audio" in window;
 }
 
 /** Each page of the reader looks at the 3D set from a new angle. */
@@ -107,7 +109,7 @@ export function StoryReader({ story, scene, next }: { story: Story; scene: Scene
   useEffect(() => {
     // Nudge mobile browsers to populate their voice list before the first tap.
     if (!voiceReady) return;
-    window.speechSynthesis.getVoices();
+    window.speechSynthesis?.getVoices();
     return () => narrator.stop();
   }, [voiceReady]);
 
@@ -147,6 +149,7 @@ export function StoryReader({ story, scene, next }: { story: Story; scene: Scene
     narrator.play([{ number: 1, text: variant.pages[page] }], 1, {
       rate: Math.min(settings.rate, age.speechRate + 0.15),
       voiceUri: settings.voiceUri,
+      story: storyVoice,
     });
   };
 
@@ -215,7 +218,7 @@ export function StoryReader({ story, scene, next }: { story: Story; scene: Scene
           </ViewTransition>
           {stageLive && (
             <div className="film-invite">
-              <button type="button" onClick={() => { narrator.stop(); setFilming(true); }}>
+              <button type="button" onClick={() => { narrator.stop(); narrator.prime(); setFilming(true); }}>
                 <span><Play size={22} fill="currentColor" aria-hidden="true" /></span>
                 <em style={{ fontStyle: "normal", textAlign: "left" }}>Watch the film<small>3D, narrated, with captions</small></em>
               </button>

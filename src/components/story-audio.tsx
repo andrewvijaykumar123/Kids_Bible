@@ -2,6 +2,7 @@
 
 import { Moon, Pause, Play, SkipBack, SkipForward, Headphones } from "lucide-react";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { storyVoice } from "@/lib/narration";
 import { narrator } from "@/lib/narrator";
 
 const SLEEP_CHOICES = [0, 5, 10, 15] as const;
@@ -79,6 +80,7 @@ export function StoryAudio({ title, pages, page, rate, voiceUri, onPage, onDone 
       {
         rate,
         voiceUri,
+        story: storyVoice,
         onFinish: () => {
           setActive(false);
           onDone();

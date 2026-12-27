@@ -1,3 +1,5 @@
+import { quotations } from "@/lib/storyteller";
+import { stableHash } from "@/lib/utils";
 import type { FigKind, PropId, SceneSpec } from "@/components/scene/spec";
 
 export type Move = "poster" | "crane" | "track" | "aerial" | "low" | "behind" | "push" | "orbit" | "two" | "free";
@@ -32,21 +34,15 @@ const FIGURE_WORDS: Partial<Record<FigKind, RegExp>> = {
   shepherd: /shepherd|david/i, warrior: /soldier|army|warrior|giant/i, prophet: /prophet|moses|elijah|\bhe said\b/i, man: /\bman\b|\bhe\b/i,
 };
 
-function hash(value: string): number {
-  let h = 2166136261;
-  for (let i = 0; i < value.length; i += 1) h = Math.imul(h ^ value.charCodeAt(i), 16777619);
-  return h >>> 0;
-}
-
 export function splitLines(page: string): string[] {
   const lines: string[] = [];
-  const open = (text: string) => (text.match(/“/gu)?.length ?? 0) - (text.match(/”/gu)?.length ?? 0);
+  const open = (text: string) => quotations(text).at(-1)?.closed === false;
   for (const part of page.match(/[^.!?]+(?:[.!?]+[”’"')]*|$)/gu) ?? [page]) {
     const text = part.trim();
     if (!text) continue;
     const previous = lines.at(-1);
     // Keep a quotation, or the rest of a sentence after one, in the same caption.
-    if (previous && (open(previous) > 0 || /^\p{Ll}/u.test(text)) && previous.length + text.length < 260) lines[lines.length - 1] = `${previous} ${text}`;
+    if (previous && (open(previous) || /^\p{Ll}/u.test(text)) && previous.length + text.length < 260) lines[lines.length - 1] = `${previous} ${text}`;
     else lines.push(text);
   }
   return lines;
@@ -56,7 +52,7 @@ const WIDE: Move[] = ["crane", "track", "aerial"];
 
 /** Turns a story telling into an edited film: one camera shot for each sentence. */
 export function buildFilm(spec: SceneSpec, pages: readonly string[], slug: string): FilmLine[] {
-  const h = hash(slug);
+  const h = stableHash(slug);
   const film: FilmLine[] = [];
   const used = new Map<number, number>();
   const stormy = spec.sky === "storm" || spec.fx.includes("rain");

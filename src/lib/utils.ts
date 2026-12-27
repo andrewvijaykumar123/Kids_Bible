@@ -52,6 +52,13 @@ export function isLeapDay(date = new Date()): boolean {
   return date.getMonth() === 1 && date.getDate() === 29 && isLeapYear(date.getFullYear());
 }
 
+/** The same number for the same text on every device. */
+export function stableHash(value: string): number {
+  let h = 2166136261;
+  for (let i = 0; i < value.length; i += 1) h = Math.imul(h ^ value.charCodeAt(i), 16777619);
+  return h >>> 0;
+}
+
 export function stableIndex(seed: string, length: number): number {
   if (length <= 0) return 0;
   let hash = 2166136261;
