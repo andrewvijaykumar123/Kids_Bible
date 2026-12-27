@@ -104,9 +104,12 @@ test.describe("TV remote control", () => {
     await page.goto("/home");
     await expect(page.locator("html")).toHaveAttribute("data-tv", "true");
 
-    await page.keyboard.press("ArrowDown");
-    const first = await page.evaluate(() => document.activeElement?.tagName ?? "");
-    expect(["A", "BUTTON"]).toContain(first);
+    // data-tv is set before the page's scripts load, so press until the remote is being listened to.
+    await expect(async () => {
+      await page.keyboard.press("ArrowDown");
+      const first = await page.evaluate(() => document.activeElement?.tagName ?? "");
+      expect(["A", "BUTTON"]).toContain(first);
+    }).toPass({ timeout: 10_000 });
 
     const before = await page.evaluate(() => document.activeElement?.outerHTML.slice(0, 80));
     await page.keyboard.press("ArrowDown");

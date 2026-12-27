@@ -62,7 +62,8 @@ export async function auditPage(page: Page, touch: boolean): Promise<string[]> {
     const covered: string[] = [];
     for (const el of controls.slice(0, 90)) {
       if (el.closest("header.app-header, .bottom-nav, .desktop-rail, .site-header, .seed-root")) continue;
-      el.scrollIntoView({ block: "center", inline: "center" });
+      // Instant, or a page still gliding under smooth scrolling is measured mid-way.
+      el.scrollIntoView({ block: "center", inline: "center", behavior: "instant" });
       const box = el.getBoundingClientRect();
       if (box.bottom < 0 || box.top > innerHeight) continue;
       const x = Math.min(Math.max(box.left + box.width / 2, 1), innerWidth - 1);
@@ -72,7 +73,7 @@ export async function auditPage(page: Page, touch: boolean): Promise<string[]> {
         covered.push(`${name(el)} under ${name(top)}`);
       }
     }
-    window.scrollTo(0, 0);
+    window.scrollTo({ top: 0, left: 0, behavior: "instant" });
     if (covered.length) issues.push(`controls covered: ${[...new Set(covered)].slice(0, 4).join(", ")}`);
 
     const headings = document.querySelectorAll("h1").length;
