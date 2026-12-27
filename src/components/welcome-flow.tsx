@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowLeft, ArrowRight, Check, LockKeyhole, Sparkles } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
@@ -8,139 +8,52 @@ import { Brand } from "@/components/brand";
 import { useProfile } from "@/components/profile-provider";
 import { AGE_BANDS, DEFAULT_AGE, isAgeId } from "@/content/ages";
 import type { AgeId } from "@/content/types";
+import { makeProfile } from "@/lib/profile-storage";
+import { activateProfile } from "@/lib/roster";
 import { cn } from "@/lib/utils";
 
-export function WelcomeFlow({ initialAge }: { initialAge?: string }) {
+export function WelcomeFlow({ initialAge, addChild = false }: { initialAge?: string; addChild?: boolean }) {
   const router = useRouter();
-  const { profile, begin } = useProfile();
-  const [step, setStep] = useState(1);
-  const [ageId, setAgeId] = useState<AgeId>(
-    isAgeId(initialAge) ? initialAge : profile?.ageId ?? DEFAULT_AGE,
-  );
-  const [nickname, setNickname] = useState(profile?.nickname ?? "");
+  const { profile, begin, setAge, setNickname } = useProfile();
+  const [chosen, setChosen] = useState<AgeId | null>(isAgeId(initialAge) ? initialAge : null);
+  const [name, setName] = useState<string | null>(null);
   const [grownUpKnows, setGrownUpKnows] = useState(false);
-  const selected = AGE_BANDS.find((age) => age.id === ageId) ?? AGE_BANDS[2];
+  const editing = profile && !addChild;
+  const ageId = chosen ?? (editing ? profile.ageId : DEFAULT_AGE);
+  const nickname = name ?? (editing ? profile.nickname : "");
 
   const finish = () => {
     if (!grownUpKnows) return;
-    begin(ageId, nickname);
+    // Changing age must not wipe an existing child's progress.
+    if (editing) {
+      setAge(ageId);
+      setNickname(nickname);
+    } else if (profile) activateProfile(makeProfile(ageId, nickname));
+    else begin(ageId, nickname);
     router.push("/home");
   };
 
   return (
-    <main className="welcome-shell" id="main-content">
-      <header className="welcome-header">
-        <Brand />
-        <Link className="quiet-link" href="/">Not now</Link>
-      </header>
-
-      <div className="welcome-grid">
-        <aside className={`welcome-aside age-${selected.accent}`}>
-          <div>
-            <span className="eyebrow eyebrow-light">Your path</span>
-            <p className="welcome-years">{selected.years}</p>
-            <h1>{selected.name}</h1>
-            <p>{selected.description}</p>
-          </div>
-          <div className="welcome-orbit" aria-hidden="true">
-            <span className="orbit-sun" />
-            <span className="orbit-star">✦</span>
-            <span className="orbit-hill orbit-hill-one" />
-            <span className="orbit-hill orbit-hill-two" />
-          </div>
-          <blockquote>
-            “Let the little children come to me.”
-            <cite>Matthew 19:14 · WEB</cite>
-          </blockquote>
-        </aside>
-
-        <section className="welcome-panel" aria-labelledby="welcome-title">
-          <div className="stepper" aria-label={`Step ${step} of 2`}>
-            <span className={cn(step >= 1 && "is-active")} />
-            <span className={cn(step >= 2 && "is-active")} />
-          </div>
-
-          {step === 1 ? (
-            <div className="welcome-step">
-              <span className="eyebrow"><Sparkles size={14} /> Begin with where they are</span>
-              <h2 id="welcome-title">Choose an age path</h2>
-              <p className="welcome-sub">
-                This shapes language, story length, and the questions we explore. A grown-up can
-                change it later.
-              </p>
-              <div className="age-options" role="radiogroup" aria-label="Age path">
-                {AGE_BANDS.map((age) => (
-                  <button
-                    key={age.id}
-                    type="button"
-                    role="radio"
-                    aria-checked={age.id === ageId}
-                    className={cn("age-option", age.id === ageId && "is-selected")}
-                    onClick={() => setAgeId(age.id)}
-                  >
-                    <span className="age-option-years">{age.years}</span>
-                    <span>
-                      <strong>{age.name}</strong>
-                      <small>{age.stage} · {age.minutes}</small>
-                    </span>
-                    <span className="age-option-check">
-                      {age.id === ageId && <Check size={14} />}
-                    </span>
-                  </button>
-                ))}
-              </div>
-              <button className="button button-primary welcome-next" type="button" onClick={() => setStep(2)}>
-                Continue as {selected.years} <ArrowRight size={18} aria-hidden="true" />
-              </button>
-            </div>
-          ) : (
-            <div className="welcome-step">
-              <span className="eyebrow"><LockKeyhole size={14} /> Private by design</span>
-              <h2 id="welcome-title">Make it theirs</h2>
-              <p className="welcome-sub">
-                No email, photo, or account is needed. A nickname is optional.
-              </p>
-              <label className="field-label" htmlFor="nickname">
-                Nickname <span>optional</span>
-              </label>
-              <input
-                id="nickname"
-                className="text-input"
-                value={nickname}
-                onChange={(event) => setNickname(event.target.value)}
-                maxLength={24}
-                placeholder="e.g. Sam"
-                autoComplete="off"
-              />
-              <div className="privacy-note">
-                <LockKeyhole size={18} aria-hidden="true" />
-                <p>
-                  Your path and progress stay in this browser. No ads, trackers, or public
-                  profiles.
-                </p>
-              </div>
-              <label className="consent-row">
-                <input
-                  type="checkbox"
-                  checked={grownUpKnows}
-                  onChange={(event) => setGrownUpKnows(event.target.checked)}
-                />
-                <span>A parent or guardian knows I am using Kids Bible.</span>
-              </label>
-              <button
-                className="button button-primary welcome-next"
-                type="button"
-                onClick={finish}
-                disabled={!grownUpKnows}
-              >
-                Begin my path <ArrowRight size={18} aria-hidden="true" />
-              </button>
-              <button className="welcome-back" type="button" onClick={() => setStep(1)}>
-                <ArrowLeft size={15} aria-hidden="true" /> Change age path
-              </button>
-            </div>
-          )}
-        </section>
+    <main className="screen screen-centre screen-full" id="main-content">
+      <header className="landing-top"><Brand /></header>
+      <div className="panel welcome-card">
+        <h1>{addChild ? "Add a child" : "How old are you?"}</h1>
+        <div className="age-row" role="radiogroup" aria-label="Age">
+          {AGE_BANDS.map((age) => (
+            <button key={age.id} type="button" role="radio" aria-checked={age.id === ageId} className={cn("age-tile", age.id === ageId && "is-active")} onClick={() => setChosen(age.id)}>
+              <strong>{age.years}</strong><span>{age.name}</span>
+            </button>
+          ))}
+        </div>
+        <input className="text-input" value={nickname} onChange={(event) => setName(event.target.value)} maxLength={24} placeholder="Nickname (optional)" aria-label="Nickname, optional" autoComplete="off" />
+        <label className="consent-row">
+          <input type="checkbox" checked={grownUpKnows} onChange={(event) => setGrownUpKnows(event.target.checked)} />
+          <span>A parent or guardian knows I am using Kids Bible.</span>
+        </label>
+        <button type="button" className="button button-primary button-big" onClick={finish} disabled={!grownUpKnows}>
+          Begin <ArrowRight size={20} />
+        </button>
+        <Link className="quiet-link" href={profile ? "/home" : "/"}>Not now</Link>
       </div>
     </main>
   );

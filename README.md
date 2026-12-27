@@ -13,7 +13,7 @@ This repository contains a deployable MVP.
 - Five distinct age paths: 3–5, 6–8, 9–12, 13–15, and 16–18
 - Local-first onboarding with optional nickname and grown-up acknowledgement
 - Personalised “Today” experience with a daily story, promise, life topic, and practice
-- Six interactive Bible stories with age-specific language for every age band
+- Six Bible stories played as 3D scenes, with age-specific language for every age band (characters are stand-ins until commissioned models arrive)
 - Complete 66-book Bible reader: 1,189 chapters of the public-domain World English Bible, with chapter navigation, read-aloud, bookmarks, plain-language glossary, book context, and a caregiver co-reading mode
 - Cloudflare Workers AI study helpers for Bible passages, contextual word meanings, story wonder questions, and an older-teen guided follow-up
 - Token-aware AI architecture with KV response caching, per-device/IP and global daily quota controls, reviewable citations, deterministic crisis bypass, and curated fallbacks
@@ -30,7 +30,7 @@ This repository contains a deployable MVP.
 ## Technology
 
 - Next.js 16 App Router, React 19, TypeScript
-- Hand-built responsive CSS design system and original inline SVG illustrations
+- Three.js with React Three Fiber for the 3D world, and hand-built responsive CSS
 - Cloudflare Workers AI with a service-authenticated Worker, AI Gateway-compatible routing, KV cache, and Durable Object quota accounting
 - Motion for interface transitions with reduced-motion support
 - LocalStorage profile persistence and the Web Speech API for narration

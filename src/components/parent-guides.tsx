@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { useProfile } from "@/components/profile-provider";
 import { exportProfile } from "@/lib/profile-storage";
+import { clearEverything } from "@/lib/roster";
 import { cn } from "@/lib/utils";
 
 export function ConversationGuides() {
@@ -45,7 +46,7 @@ export function DataCard() {
         <span className="eyebrow"><LockKeyhole size={14} /> Your data</span>
         <h2>Private by design</h2>
         <p>
-          Progress, Bible reading position, bookmarks, nickname, and settings are stored in
+          Progress, Bible reading position, bookmarks, nickname, and settings (for every child) are stored in
           this browser only. There is no server account and no analytics profile. Export or
           erase the local journey below.
         </p>
@@ -62,6 +63,7 @@ export function DataCard() {
               setConfirmReset(true);
               return;
             }
+            clearEverything();
             reset();
             router.push("/");
             router.refresh();

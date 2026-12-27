@@ -3,9 +3,15 @@
 import { ArrowLeft, LockKeyhole, ShieldCheck } from "lucide-react";
 import { useState, type ReactNode } from "react";
 
+// A new two-digit sum each time, so it cannot be memorised.
+function newQuestion() {
+  const pick = () => 6 + Math.floor(Math.random() * 8);
+  return { a: pick() + 6, b: pick() };
+}
+
 export function ParentGate({ children }: { children: ReactNode }) {
   const [unlocked, setUnlocked] = useState(false);
-  const [question] = useState({ a: 8, b: 6 });
+  const [question, setQuestion] = useState(newQuestion);
   const [answer, setAnswer] = useState("");
   const [error, setError] = useState(false);
 
@@ -18,11 +24,12 @@ export function ParentGate({ children }: { children: ReactNode }) {
     } else {
       setError(true);
       setAnswer("");
+      setQuestion(newQuestion());
     }
   };
 
   return (
-    <div className="parent-gate">
+    <div className="parent-gate panel">
       <span className="parent-gate-icon"><LockKeyhole /></span>
       <span className="eyebrow">A grown-up check</span>
       <h1>This space is for the people who care for them.</h1>
@@ -32,7 +39,7 @@ export function ParentGate({ children }: { children: ReactNode }) {
       </p>
       {question && (
         <div className="gate-form">
-          <label htmlFor="gate-answer">What is {question.a} × {question.b}?</label>
+          <label htmlFor="gate-answer" suppressHydrationWarning>What is {question.a} × {question.b}?</label>
           <div>
             <input
               id="gate-answer"

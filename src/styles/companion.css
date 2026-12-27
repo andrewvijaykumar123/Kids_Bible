@@ -68,7 +68,7 @@
   display: -webkit-box;
   overflow: hidden;
   color: var(--ink-soft);
-  font-size: 0.66rem;
+  font-size: 0.875rem;
   line-height: 1.45;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 3;
@@ -115,7 +115,7 @@
   align-items: center;
 }
 
-.companion-away p { margin: 0; font-size: 0.72rem; line-height: 1.55; }
+.companion-away p { margin: 0; font-size: 0.875rem; line-height: 1.55; }
 .companion-away a { font-weight: 850; text-decoration: underline; text-underline-offset: 2px; }
 
 .trust-footer {
@@ -129,7 +129,7 @@
 }
 
 .trust-footer svg { flex-shrink: 0; }
-.trust-footer p { margin: 0; font-size: 0.62rem; line-height: 1.5; }
+.trust-footer p { margin: 0; font-size: 0.875rem; line-height: 1.5; }
 
 @media (max-width: 1000px) {
   .topic-grid { grid-template-columns: repeat(3, 1fr); }

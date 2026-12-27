@@ -6,6 +6,8 @@ import "./globals.css";
 import { InstallPrompt } from "@/components/install-prompt";
 import { ProfileProvider } from "@/components/profile-provider";
 import { ServiceWorkerRegistration } from "@/components/service-worker-registration";
+import { RemoteControl } from "@/input/remote-control";
+import { World } from "@/world/world";
 import { getSiteUrl } from "@/lib/site";
 
 const siteUrl = getSiteUrl();
@@ -60,6 +62,8 @@ export default function RootLayout({ children }: Readonly<{ children: ReactNode 
           Skip to content
         </a>
         <ProfileProvider>
+          <World />
+          <RemoteControl />
           {children}
           <InstallPrompt />
           <ServiceWorkerRegistration />

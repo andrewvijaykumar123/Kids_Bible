@@ -96,8 +96,8 @@
 }
 
 .install-prompt strong { display: block; font-size: 0.78rem; }
-.install-prompt span { display: block; color: rgba(255, 255, 255, 0.62); font-size: 0.64rem; line-height: 1.35; }
-.install-prompt .text-button { border: 0; color: var(--gold); background: transparent; font-size: 0.72rem; font-weight: 850; cursor: pointer; }
+.install-prompt span { display: block; color: rgba(255, 255, 255, 0.62); font-size: 0.875rem; line-height: 1.35; }
+.install-prompt .text-button { border: 0; color: var(--gold); background: transparent; font-size: 0.875rem; font-weight: 850; cursor: pointer; }
 .install-prompt .icon-button { width: 44px; height: 44px; border-color: rgba(255, 255, 255, 0.1); color: rgba(255, 255, 255, 0.6); background: transparent; }
 
 @media (min-width: 1024px) {

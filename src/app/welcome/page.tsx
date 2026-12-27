@@ -9,8 +9,8 @@ export const metadata: Metadata = {
 export default async function WelcomePage({
   searchParams,
 }: {
-  searchParams: Promise<{ age?: string }>;
+  searchParams: Promise<{ age?: string; new?: string }>;
 }) {
-  const { age } = await searchParams;
-  return <WelcomeFlow initialAge={age} />;
+  const { age, new: addChild } = await searchParams;
+  return <WelcomeFlow initialAge={age} addChild={addChild === "1"} />;
 }

@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { Suspense } from "react";
 import { StoryReader } from "@/components/story-reader";
 import { STORIES, getStory } from "@/content/stories";
 
@@ -27,5 +28,9 @@ export default async function StoryPage({ params }: { params: Promise<{ slug: st
   const { slug } = await params;
   const story = getStory(slug);
   if (!story) notFound();
-  return <StoryReader story={story} />;
+  return (
+    <Suspense>
+      <StoryReader story={story} />
+    </Suspense>
+  );
 }

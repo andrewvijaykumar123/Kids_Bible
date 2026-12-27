@@ -84,18 +84,21 @@ The public helpers cache their answers for 30 days. Private companion questions 
 
 See [AI.md](AI.md) for model selection, quota math, deployment, rotation, and privacy details.
 
+## 3D world and story player
+
+- `src/world/` holds the one shared canvas, scenery, stand-in actors and quality tiers. Screens publish a `SceneSpec` through `world/store.ts`.
+- `src/scenes/` holds the places and every story shot with its verse reference and description.
+- `src/player/` pairs story sentences with shots and paces narration.
+- `src/input/` handles arrow-key, TV remote and game controller focus.
+- Delivered character models are picked up from `public/models/manifest.json`.
+
 ## PWA and caching
 
-`public/sw.js` is a deliberately small service worker:
-
-- Pre-caches the marketing shell, offline page, Bible bookshelf, manifest, and icons.
-- Uses network-first navigation with a 4.5-second timeout and cached/offline fallback.
-- Uses cache-first for hashed Next.js assets, scripts, styles, images, fonts, and opened `/bible-data/` books.
-- Never intercepts `/api/`, `/parent`, or the service worker itself.
-- Deletes caches from older version prefixes during activation.
-- Requests immediate activation through a controlled `SKIP_WAITING` message.
-
-The cache version (`kids-bible-v3`) must be incremented when the cache contract or bundled Bible data changes. The service worker is served with `no-store` so clients can discover updates promptly.
+- `public/sw.js` uses network-first pages and size-limited cache-first assets.
+- Grown-ups can save the app with all stories, or the whole Bible, into `kids-bible-offline`, which survives updates (`src/lib/offline.ts`).
+- `/api/` and `/parent` are never intercepted.
+- A new version waits until no story is playing before taking over.
+- Increment the cache version when the cache contract or bundled Bible data changes.
 
 ## Security
 

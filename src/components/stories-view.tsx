@@ -1,132 +1,93 @@
 "use client";
 
-import { Bookmark, Search, Sparkles } from "lucide-react";
+import { Bookmark, ChevronLeft, ChevronRight, Play, Search } from "lucide-react";
 import Link from "next/link";
-import { useMemo, useState } from "react";
-import { StoryCard } from "@/components/story-card";
+import { useMemo, useRef, useState } from "react";
 import { useProfile } from "@/components/profile-provider";
+import { Sheet } from "@/components/sheet";
 import { getAgeBand } from "@/content/ages";
 import { STORIES } from "@/content/stories";
 import { cn } from "@/lib/utils";
+import { STORY_SHOTS } from "@/scenes/stories";
+import { useScene } from "@/world/store";
 
 export function StoriesView() {
   const { profile, ready } = useProfile();
+  const [index, setIndex] = useState(0);
+  const [finding, setFinding] = useState(false);
   const [query, setQuery] = useState("");
-  const [theme, setTheme] = useState("All");
   const [savedOnly, setSavedOnly] = useState(false);
+  const swipe = useRef<number | null>(null);
+  const story = STORIES[index];
+  // The backdrop becomes a living preview of the chosen story.
+  const shots = STORY_SHOTS[story.slug];
+  useScene(shots[shots.length > 2 ? 2 : 0]);
 
-  const themes = useMemo(() => ["All", ...Array.from(new Set(STORIES.map((story) => story.theme)))], []);
-  const filtered = useMemo(() => {
-    if (!profile) return [];
-    const normalized = query.trim().toLowerCase();
-    return STORIES.filter((story) => {
-      const variant = story.variants[profile.ageId];
-      const matchesQuery =
-        !normalized ||
-        `${story.title} ${story.subtitle} ${variant.title} ${story.theme} ${story.scripture}`
-          .toLowerCase()
-          .includes(normalized);
-      const matchesTheme = theme === "All" || story.theme === theme;
-      const matchesSaved = !savedOnly || profile.savedStories.includes(story.slug);
-      return matchesQuery && matchesTheme && matchesSaved;
-    });
-  }, [profile, query, savedOnly, theme]);
+  const matches = useMemo(() => {
+    const value = query.trim().toLowerCase();
+    return STORIES.filter(
+      (item) =>
+        (!value || [item.title, item.theme, item.summary, item.scripture].some((text) => text.toLowerCase().includes(value))) &&
+        (!savedOnly || profile?.savedStories.includes(item.slug)),
+    );
+  }, [query, savedOnly, profile]);
 
   if (!ready || !profile) {
     return <div className="content-loading" role="status"><span className="loading-orbit" /> Gathering stories…</div>;
   }
 
-  const age = getAgeBand(profile.ageId);
+  const variant = story.variants[profile.ageId];
+  const go = (step: number) => setIndex((value) => (value + step + STORIES.length) % STORIES.length);
 
   return (
-    <div className="library-page">
-      <section className="library-heading">
-        <div>
-          <span className="eyebrow"><Sparkles size={14} /> {age.name} · {age.years}</span>
-          <h1>Stories that grow<br /><em>with you.</em></h1>
-          <p>
-            Every story is shaped for your age path. Read, listen, wonder, and choose one small
-            way to live it out.
-          </p>
-        </div>
-        <div className="library-stat">
-          <strong>{profile.completedStories.length}</strong>
-          <span>of {STORIES.length} stories explored</span>
-          <Link href="/welcome">Change age path</Link>
-        </div>
-      </section>
-
-      <section className="library-controls" aria-label="Filter stories">
-        <label className="search-box">
-          <Search size={18} aria-hidden="true" />
-          <span className="sr-only">Search stories</span>
-          <input
-            type="search"
-            placeholder="Search a story or feeling…"
-            value={query}
-            onChange={(event) => setQuery(event.target.value)}
-          />
-        </label>
-        <div className="filter-chips" role="group" aria-label="Story theme">
-          {themes.map((item) => (
-            <button
-              key={item}
-              type="button"
-              className={cn("filter-chip", theme === item && "is-active")}
-              aria-pressed={theme === item}
-              onClick={() => setTheme(item)}
-            >
-              {item}
-            </button>
-          ))}
-        </div>
-        <button
-          type="button"
-          className={cn("save-filter", savedOnly && "is-active")}
-          aria-pressed={savedOnly}
-          onClick={() => setSavedOnly((value) => !value)}
-        >
-          <Bookmark size={16} fill={savedOnly ? "currentColor" : "none"} /> Saved
-        </button>
-      </section>
-
-      {filtered.length > 0 ? (
-        <div className="story-grid">
-          {filtered.map((story) => (
-            <StoryCard
-              key={story.slug}
-              story={story}
-              ageId={profile.ageId}
-              completed={profile.completedStories.includes(story.slug)}
-            />
-          ))}
-        </div>
-      ) : (
-        <div className="empty-state">
-          <Bookmark size={28} />
-          <h2>No stories here yet</h2>
-          <p>Try another word or theme—or clear your filters to see every story.</p>
-          <button
-            type="button"
-            className="button button-soft"
-            onClick={() => {
-              setQuery("");
-              setTheme("All");
-              setSavedOnly(false);
-            }}
-          >
-            Clear filters
-          </button>
-        </div>
-      )}
-
-      <div className="library-note">
-        <span><Sparkles size={17} /></span>
-        <p>
-          New stories must pass age-specific drafting and theological review before publication.
-          This pilot collection uses the public-domain World English Bible.
-        </p>
+    <div
+      className="screen screen-bottom"
+      onPointerDown={(event) => { swipe.current = event.clientX; }}
+      onPointerUp={(event) => {
+        const distance = event.clientX - (swipe.current ?? event.clientX);
+        if (Math.abs(distance) > 60) go(distance < 0 ? 1 : -1);
+        swipe.current = null;
+      }}
+    >
+      <div className="carousel">
+        <button type="button" className="round-button" aria-label="Previous story" onClick={() => go(-1)}><ChevronLeft /></button>
+        <article className="panel story-slide" aria-live="polite">
+          <span className="eyebrow">
+            {story.theme} · {getAgeBand(profile.ageId).years}
+            {profile.completedStories.includes(story.slug) && " · ✦ explored"}
+          </span>
+          <h1>{variant.title}</h1>
+          <p>{story.subtitle}</p>
+          <Link className="button button-primary button-big" href={`/stories/${story.slug}?play=1`} data-autofocus>
+            <Play size={22} fill="currentColor" /> Play · {story.minutes} min
+          </Link>
+        </article>
+        <button type="button" className="round-button" aria-label="Next story" onClick={() => go(1)}><ChevronRight /></button>
       </div>
+
+      <div className="dots">
+        {STORIES.map((item, i) => (
+          <button key={item.slug} type="button" className={cn(i === index && "is-active")} aria-label={item.title} aria-current={i === index} onClick={() => setIndex(i)} />
+        ))}
+        <button type="button" className="button button-soft" onClick={() => setFinding(true)}><Search size={16} /> Find</button>
+      </div>
+
+      {finding && (
+        <Sheet title="Find a story" onClose={() => setFinding(false)}>
+          <input className="text-input" type="search" placeholder="Search a story or feeling…" aria-label="Search stories" value={query} onChange={(event) => setQuery(event.target.value)} />
+          <button type="button" className={cn("button button-soft", savedOnly && "is-on")} aria-pressed={savedOnly} onClick={() => setSavedOnly((value) => !value)}>
+            <Bookmark size={16} /> Saved only
+          </button>
+          <div className="choice-list">
+            {matches.map((item) => (
+              <button type="button" className="choice" key={item.slug} onClick={() => { setIndex(STORIES.indexOf(item)); setFinding(false); }}>
+                <strong>{item.variants[profile.ageId].title}</strong><span>{item.theme}</span>
+              </button>
+            ))}
+            {matches.length === 0 && <p>No stories here yet. Try another word.</p>}
+          </div>
+        </Sheet>
+      )}
     </div>
   );
 }

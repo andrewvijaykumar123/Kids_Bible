@@ -44,6 +44,7 @@ import {
   type BibleChapter,
 } from "@/lib/bible";
 import { cn } from "@/lib/utils";
+import { paginate } from "@/player/timeline";
 
 function subscribeToNothing(): () => void {
   return () => {};
@@ -70,6 +71,8 @@ export function BibleReader({ book }: { book: BibleBook }) {
   const [speaking, setSpeaking] = useState(false);
   const [paused, setPaused] = useState(false);
   const [activeVerse, setActiveVerse] = useState<number | null>(null);
+  const [scrollMode, setScrollMode] = useState(false);
+  const [page, setPage] = useState(0);
   const speechRun = useRef(0);
   const voiceReady = useSyncExternalStore(
     subscribeToNothing,
@@ -114,6 +117,7 @@ export function BibleReader({ book }: { book: BibleBook }) {
       setPaused(false);
       setActiveVerse(null);
       setGlossaryEntry(null);
+      setPage(0);
     };
     window.addEventListener("popstate", onPopState);
     return () => window.removeEventListener("popstate", onPopState);
@@ -189,6 +193,15 @@ export function BibleReader({ book }: { book: BibleBook }) {
   const saved = profile.bibleBookmarks.includes(bookmarkKey(book, chapter));
   const previous = getAdjacentChapter(book, chapter, -1);
   const next = getAdjacentChapter(book, chapter, 1);
+
+  const versePages = paginate(chapterData?.verses ?? [], isLittle ? 320 : 620);
+  const spokenPage = versePages.findIndex((items) => items.some((verse) => verse.number === activeVerse));
+  const shownPage = spokenPage >= 0 ? spokenPage : Math.min(page, Math.max(0, versePages.length - 1));
+  const shownVerses = scrollMode ? (chapterData?.verses ?? []) : (versePages[shownPage] ?? []);
+  const turnPage = (step: number) => {
+    if (speaking) stopSpeech();
+    setPage(Math.max(0, Math.min(versePages.length - 1, shownPage + step)));
+  };
 
   const openGlossary = (entry: GlossaryEntry, verse?: number) => {
     if (verse) {
@@ -270,6 +283,7 @@ export function BibleReader({ book }: { book: BibleBook }) {
     stopSpeech();
     setChapter(target);
     setGlossaryEntry(null);
+    setPage(0);
     const url = `${pathname}?chapter=${target}`;
     window.history.pushState({ chapter: target }, "", url);
     const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -437,7 +451,7 @@ export function BibleReader({ book }: { book: BibleBook }) {
         ) : chapterData ? (
           <>
             <div className="bible-text" aria-label={reference}>
-              {chapterData.verses.map((verse) => (
+              {shownVerses.map((verse) => (
                 <p
                   className={cn("bible-verse", activeVerse === verse.number && "is-speaking")}
                   id={`verse-${verse.number}`}
@@ -456,6 +470,19 @@ export function BibleReader({ book }: { book: BibleBook }) {
                   </span>
                 </p>
               ))}
+            </div>
+
+            <div className="page-turn">
+              {!scrollMode && (
+                <>
+                  <button type="button" className="button button-soft" disabled={shownPage === 0} onClick={() => turnPage(-1)}><ChevronLeft size={18} /> Back</button>
+                  <span>Page {shownPage + 1} of {versePages.length}</span>
+                  <button type="button" className="button button-primary" disabled={shownPage >= versePages.length - 1} onClick={() => turnPage(1)}>Turn <ChevronRight size={18} /></button>
+                </>
+              )}
+              <button type="button" className="quiet-link" onClick={() => setScrollMode((value) => !value)}>
+                {scrollMode ? "Page view" : "Scroll view"}
+              </button>
             </div>
 
             <footer className="bible-paper-footer">
@@ -505,7 +532,7 @@ export function BibleReader({ book }: { book: BibleBook }) {
                 <a href={BIBLE_TRANSLATION.source} target="_blank" rel="noreferrer">
                   eBible.org
                 </a>
-                . Available offline after you open it once.
+                . Save it for offline reading in the grown-up space.
               </p>
             </footer>
           </>

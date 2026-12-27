@@ -1,47 +1,40 @@
 "use client";
 
-import { LockKeyhole, ShieldCheck } from "lucide-react";
+import { useState } from "react";
 import { useProfile } from "@/components/profile-provider";
 import { ConversationGuides, DataCard } from "@/components/parent-guides";
+import { OfflineAndFamily, PlaySettings } from "@/components/parent-extras";
 import { ExperienceSettings, SafetyExplainer } from "@/components/parent-settings";
 import { STORIES } from "@/content/stories";
+import { cn } from "@/lib/utils";
+
+const TABS = ["Child", "Play", "Offline", "Safety"] as const;
 
 export function ParentDashboard() {
   const { profile } = useProfile();
-  if (!profile) return null;
+  const [tab, setTab] = useState<(typeof TABS)[number]>(profile ? "Child" : "Play");
 
   return (
-    <div className="parent-page">
-      <section className="parent-heading">
-        <div>
-          <span className="eyebrow"><ShieldCheck size={14} /> Grown-up space</span>
-          <h1>Care, clarity,<br /><em>and conversation.</em></h1>
-          <p>
-            Adjust the experience, understand how guidance works, and keep the important
-            conversations open at home.
-          </p>
+    <div className="screen screen-centre">
+      <div className="panel parent-panel">
+        <div className="tab-row" role="tablist" aria-label="Grown-up sections">
+          {TABS.map((name) => (
+            <button key={name} type="button" role="tab" aria-selected={tab === name} className={cn("tab", tab === name && "is-active")} onClick={() => setTab(name)}>{name}</button>
+          ))}
         </div>
-        <div className="parent-privacy-seal">
-          <LockKeyhole />
-          <strong>Local-first</strong>
-          <span>No advertising or behavioural tracking</span>
+        <div className="parent-body" role="tabpanel">
+          {tab === "Child" && (profile ? (
+            <>
+              <p>{profile.completedStories.length} of {STORIES.length} stories explored · {profile.moments} reflective moments</p>
+              <ExperienceSettings key={profile.onboardedAt} />
+              <DataCard />
+            </>
+          ) : <p>Set up a child from the start screen first.</p>)}
+          {tab === "Play" && <PlaySettings />}
+          {tab === "Offline" && <OfflineAndFamily />}
+          {tab === "Safety" && (<><SafetyExplainer /><ConversationGuides /></>)}
         </div>
-      </section>
-
-      <section className="parent-stats">
-        <div><strong>{profile.completedStories.length}</strong><span>stories explored</span></div>
-        <div><strong>{profile.moments}</strong><span>reflective moments</span></div>
-        <div><strong>{profile.savedStories.length}</strong><span>saved stories</span></div>
-        <div><strong>{STORIES.length}</strong><span>in the pilot library</span></div>
-      </section>
-
-      <div className="parent-grid">
-        <ExperienceSettings />
-        <SafetyExplainer />
       </div>
-
-      <ConversationGuides />
-      <DataCard />
     </div>
   );
 }

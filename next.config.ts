@@ -8,7 +8,7 @@ const securityHeaders = [
   { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
   {
     key: "Permissions-Policy",
-    value: "camera=(), microphone=(), geolocation=(), payment=(), usb=()",
+    value: "camera=(), microphone=(), geolocation=(), payment=(), usb=(), gamepad=(self), screen-wake-lock=(self)",
   },
   { key: "Cross-Origin-Opener-Policy", value: "same-origin" },
   ...(isProduction
@@ -22,7 +22,8 @@ const securityHeaders = [
             "style-src 'self' 'unsafe-inline'",
             "img-src 'self' data: blob:",
             "font-src 'self'",
-            "connect-src 'self'",
+            // blob: is how three.js reads textures embedded in .glb models.
+            "connect-src 'self' blob:",
             "media-src 'self' blob:",
             "worker-src 'self'",
             "manifest-src 'self'",
