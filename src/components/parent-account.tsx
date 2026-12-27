@@ -4,7 +4,7 @@ import { Cloud } from "lucide-react";
 import { useCallback, useEffect, useState } from "react";
 import { useProfile } from "@/components/profile-provider";
 import { accountApi } from "@/lib/account-api";
-import { parseProfile, writeProfile } from "@/lib/profile-storage";
+import { mergeRestored, parseProfile, profileForSync, readProfile, writeProfile } from "@/lib/profile-storage";
 
 type Status = "loading" | "signed-out" | "signed-in";
 
@@ -53,7 +53,7 @@ export function ParentAccount() {
       if (!profile) return "Create a profile first.";
       const current = await accountApi.pull();
       if (!current.ok) return current.error;
-      const saved = await accountApi.push(current.data.version, profile);
+      const saved = await accountApi.push(current.data.version, profileForSync(profile));
       return saved.ok ? "Saved to your account." : saved.error;
     });
 
@@ -63,13 +63,27 @@ export function ParentAccount() {
       if (!current.ok) return current.error;
       const restored = parseProfile(current.data.data);
       if (!restored) return "Nothing has been saved to this account yet.";
-      writeProfile(restored);
+      writeProfile(mergeRestored(restored, readProfile()));
       return "Restored from your account.";
+    });
+
+  const download = () =>
+    run(async () => {
+      const result = await accountApi.exportData();
+      if (!result.ok) return result.error;
+      const url = URL.createObjectURL(new Blob([JSON.stringify(result.data, null, 2)], { type: "application/json" }));
+      const anchor = document.createElement("a");
+      anchor.href = url;
+      anchor.download = "kids-bible-account.json";
+      anchor.click();
+      window.setTimeout(() => URL.revokeObjectURL(url), 2000);
+      return "Your account data was downloaded.";
     });
 
   const signOut = () =>
     run(async () => {
-      await accountApi.logout();
+      const result = await accountApi.logout();
+      if (!result.ok) return result.error;
       setStatus("signed-out");
       return "Signed out.";
     });
@@ -110,7 +124,7 @@ export function ParentAccount() {
           />
           <label className="consent-row">
             <input type="checkbox" checked={agreed} onChange={(event) => setAgreed(event.target.checked)} />
-            <span>I am a parent or guardian and agree that only an age path, nickname and progress are saved.</span>
+            <span>I am a parent or guardian and agree that only an age path, nickname and progress are saved. Journal notes never leave this device.</span>
           </label>
           <button className="button button-soft" type="button" onClick={sendLink} disabled={busy || !agreed || !email.includes("@")}>
             Email me a sign in link
@@ -122,6 +136,7 @@ export function ParentAccount() {
           <div className="account-actions">
             <button className="button button-soft" type="button" onClick={save} disabled={busy}>Save to account</button>
             <button className="button button-soft" type="button" onClick={restore} disabled={busy}>Restore from account</button>
+            <button className="button button-soft" type="button" onClick={download} disabled={busy}>Download account data</button>
             <button className="button button-soft" type="button" onClick={signOut} disabled={busy}>Sign out</button>
             <button className="button button-soft" type="button" onClick={deleteAll} disabled={busy}>Delete account</button>
           </div>

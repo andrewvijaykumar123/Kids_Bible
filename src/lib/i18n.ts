@@ -8,6 +8,7 @@ import type { LocaleId } from "@/content/types";
 const EN = {
   "nav.today": "Today",
   "nav.stories": "Stories",
+  "nav.games": "Games",
   "nav.talk": "Talk",
   "nav.bible": "Bible",
   "nav.grownups": "Grownups",
@@ -34,6 +35,7 @@ export type MessageKey = keyof typeof EN;
 const ES: Partial<Record<MessageKey, string>> = {
   "nav.today": "Hoy",
   "nav.stories": "Historias",
+  "nav.games": "Juegos",
   "nav.talk": "Hablar",
   "nav.bible": "Biblia",
   "nav.grownups": "Adultos",

@@ -39,6 +39,8 @@ async function forward(request: NextRequest, context: { params: Promise<{ path: 
       status: upstream.status,
       headers: { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "private, no-store" },
     });
+    const retryAfter = upstream.headers.get("retry-after");
+    if (retryAfter) response.headers.set("retry-after", retryAfter);
     for (const cookie of upstream.headers.getSetCookie()) response.headers.append("set-cookie", cookie);
     return response;
   } catch {

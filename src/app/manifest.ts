@@ -40,6 +40,7 @@ export default function manifest(): MetadataRoute.Manifest {
       { name: "Read the Bible", short_name: "Bible", url: "/bible" },
       { name: "Today with Jesus", short_name: "Today", url: "/home" },
       { name: "Bible stories", short_name: "Stories", url: "/stories" },
+      { name: "Bible games", short_name: "Games", url: "/games" },
       { name: "I need to talk", short_name: "Talk", url: "/companion" },
     ],
   };

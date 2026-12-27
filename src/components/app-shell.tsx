@@ -2,6 +2,7 @@
 
 import {
   BookOpenText,
+  Gamepad2,
   HeartHandshake,
   Home,
   LibraryBig,
@@ -32,6 +33,7 @@ import { cn } from "@/lib/utils";
 const NAV = [
   { href: "/home", key: "nav.today", icon: Home },
   { href: "/stories", key: "nav.stories", icon: LibraryBig },
+  { href: "/games", key: "nav.games", icon: Gamepad2 },
   { href: "/companion", key: "nav.talk", icon: HeartHandshake },
   { href: "/bible", key: "nav.bible", icon: BookOpenText },
   { href: "/parent", key: "nav.grownups", icon: ShieldCheck },
@@ -41,11 +43,12 @@ function isNavActive(pathname: string, href: string): boolean {
   if (href === "/bible") {
     return pathname === "/bible" || pathname.startsWith("/bible/") || pathname === "/scripture";
   }
+  if (href === "/games" && /^\/(quiz|scramble|memory)$/u.test(pathname)) return true;
   return pathname === href || pathname.startsWith(`${href}/`);
 }
 
 function isReadingRoute(pathname: string): boolean {
-  return /^\/(stories\/|bible\/[^/]|quiz|memory|scramble|bedtime|devotion)/u.test(pathname);
+  return /^\/(stories\/|bible\/[^/]|games\/|quiz|memory|scramble|bedtime|devotion)/u.test(pathname);
 }
 
 function isPublicJourney(pathname: string): boolean {
@@ -120,9 +123,9 @@ export function AppShell({ children }: { children: ReactNode }) {
         </div>
       </header>
 
-      <aside className="desktop-rail" aria-label={t("nav.main")}>
+      <aside className="desktop-rail">
         <Brand compact />
-        <nav>
+        <nav aria-label={t("nav.main")}>
           {NAV.map(({ href, key, icon: Icon }) => {
             const active = isNavActive(pathname, href);
             return (

@@ -63,5 +63,6 @@ export const accountApi = {
   pull: () => call<SyncSnapshot>("GET", "sync"),
   push: (expectedVersion: number, data: unknown) =>
     call<{ version: number }>("PUT", "sync", { expectedVersion, data }),
+  exportData: () => call<Record<string, unknown>>("GET", "account/export"),
   deleteAccount: () => call<{ ok: true }>("DELETE", "account"),
 };

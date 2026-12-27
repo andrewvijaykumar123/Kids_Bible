@@ -36,7 +36,7 @@ export function DataCard() {
     anchor.href = url;
     anchor.download = "kids-bible-progress.json";
     anchor.click();
-    URL.revokeObjectURL(url);
+    window.setTimeout(() => URL.revokeObjectURL(url), 2000);
   };
 
   return (
@@ -46,8 +46,8 @@ export function DataCard() {
         <h2>Private by design</h2>
         <p>
           Progress, Bible reading position, bookmarks, nickname, and settings are stored in
-          this browser only. There is no server account and no analytics profile. Export or
-          erase the local journey below.
+          this browser unless a grownup chooses to save progress to an account. Reset erases
+          every reader, note and highlight on this device.
         </p>
       </div>
       <div className="data-actions">
@@ -67,7 +67,7 @@ export function DataCard() {
             router.refresh();
           }}
         >
-          {confirmReset ? <><Trash2 size={17} /> Tap again to erase</> : <><RotateCcw size={17} /> Reset journey</>}
+          {confirmReset ? <><Trash2 size={17} /> Tap again to erase everything</> : <><RotateCcw size={17} /> Reset journey</>}
         </button>
       </div>
     </section>

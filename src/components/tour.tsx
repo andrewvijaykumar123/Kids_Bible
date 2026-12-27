@@ -12,10 +12,10 @@ interface Step {
 
 const STEPS: readonly Step[] = [
   { title: "Welcome to Kids Bible", body: "A quick walk around, about 20 seconds. You can skip any time.", targets: [] },
-  { title: "Find your way", body: "Today, Stories, Talk, Bible and Grownups are always one tap away.", targets: [".bottom-nav", ".desktop-rail nav"] },
+  { title: "Find your way", body: "Today, Stories, Games, Talk, Bible and Grownups are always one tap away.", targets: [".bottom-nav", ".desktop-rail nav"] },
   { title: "The seed button", body: "Tap the glowing seed for search, a shortcut back to where you stopped, and your journey.", targets: [".seed-button"] },
   { title: "Light or dark", body: "Switch between light and dark whenever your eyes want a change.", targets: [".app-header .theme-toggle", ".rail-theme .theme-toggle"] },
-  { title: "Go and wonder", body: "Try a reading plan, write a prayer, or make a verse card to share. Have fun!", targets: [] },
+  { title: "Go and wonder", body: "Play a Bible game, follow a reading plan, or make a verse card to share. Have fun!", targets: [] },
 ];
 
 function findTarget(selectors: readonly string[]): DOMRect | null {
@@ -36,6 +36,7 @@ export function Tour() {
   const [open, setOpen] = useState(false);
   const [rect, setRect] = useState<DOMRect | null>(null);
   const next = useRef<HTMLButtonElement>(null);
+  const card = useRef<HTMLDivElement>(null);
   const eligible = Boolean(profile) && pathname === "/home";
   const done = profile?.tourDone ?? true;
 
@@ -64,6 +65,12 @@ export function Tour() {
     next.current?.focus();
     const onKey = (event: KeyboardEvent) => {
       if (event.key === "Escape") finish();
+      if (event.key !== "Tab") return;
+      // Keep the keyboard inside the tour while it covers the page.
+      const buttons = [...(card.current?.querySelectorAll("button") ?? [])];
+      const at = buttons.indexOf(document.activeElement as HTMLButtonElement);
+      event.preventDefault();
+      buttons[(at + (event.shiftKey ? -1 : 1) + buttons.length) % buttons.length]?.focus();
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
@@ -84,19 +91,19 @@ export function Tour() {
       ) : (
         <span className="tour-dim" />
       )}
-      <div className="tour-card" data-place={!rect ? "center" : lower ? "top" : "bottom"}>
+      <div className="tour-card" ref={card} data-place={!rect ? "center" : lower ? "top" : "bottom"}>
         <small>Step {step + 1} of {STEPS.length}</small>
         <h2 id="tour-title">{current.title}</h2>
         <p>{current.body}</p>
         <div className="tour-actions">
-          <button type="button" className="button button-ghost" onClick={finish}>Skip</button>
+          {!last && <button type="button" className="button button-ghost" onClick={finish}>Skip</button>}
           <button
             ref={next}
             type="button"
             className="button button-primary"
             onClick={() => (last ? finish() : setStep(step + 1))}
           >
-            {last ? "Letâ€™s go" : "Next"}
+            {last ? "Let’s go" : "Next"}
           </button>
         </div>
       </div>

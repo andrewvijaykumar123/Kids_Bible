@@ -1,4 +1,5 @@
 import { AGE_IDS, type AgeId } from "@/content/types";
+import { shuffle } from "@/lib/games";
 import type { QuizAgeProgress, QuizAnswer, QuizProgress, QuizQuestion } from "@/content/quiz/types";
 
 export const QUIZ_KEY = "kids-bible:quiz:v1";
@@ -8,15 +9,6 @@ export const POINTS = { firstTry: 10, secondTry: 5, hintPenalty: 3 } as const;
 
 export function questionsFor(all: readonly QuizQuestion[], ageId: AgeId): QuizQuestion[] {
   return all.filter((q) => q.ageBands.includes(ageId));
-}
-
-function shuffle<T>(items: readonly T[], random: () => number): T[] {
-  const out = [...items];
-  for (let i = out.length - 1; i > 0; i -= 1) {
-    const j = Math.floor(random() * (i + 1));
-    [out[i], out[j]] = [out[j], out[i]];
-  }
-  return out;
 }
 
 /** Picks a session, favouring questions not yet mastered and easing in by difficulty. */

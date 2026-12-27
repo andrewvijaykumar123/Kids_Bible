@@ -151,6 +151,17 @@ export interface MemoryCard {
   due: string;
 }
 
+export const GAME_IDS = ["quiz", "match", "who", "order", "missing", "scramble"] as const;
+export type GameId = (typeof GAME_IDS)[number];
+
+export interface GameRecord {
+  plays: number;
+  /** Best stars earned, 0 to 3. */
+  stars: number;
+}
+
+export type GameProgress = Partial<Record<GameId, GameRecord>>;
+
 export interface Profile {
   version: 1;
   ageId: AgeId;
@@ -183,6 +194,7 @@ export interface Profile {
   activity: string[];
   journal: JournalEntry[];
   plans: Record<string, PlanProgress>;
+  games: GameProgress;
   tourDone: boolean;
   reminders: ReminderSettings;
   limits: LimitSettings;

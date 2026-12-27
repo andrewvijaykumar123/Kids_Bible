@@ -127,10 +127,17 @@ describe("story summaries", () => {
       expect(pages.length, entry.slug).toBeGreaterThanOrEqual(1);
       expect(pages.length, entry.slug).toBeLessThanOrEqual(3);
       for (const page of pages) {
-        expect(page.split(/\s+/u).length, entry.slug).toBeLessThanOrEqual(21);
+        expect(page.split(/\s+/u).length, entry.slug).toBeLessThanOrEqual(32);
+        expect(page, entry.slug).not.toMatch(/^(?:When|While|Although|If|Because)\b[^,]*\.$/u);
         expect(page, entry.slug).toMatch(/[.!?'"\u2019\u201d)]$/u);
       }
     }
+  });
+
+  it("never cuts a page for ages 3-5 in the middle of a thought", () => {
+    expect(briefToLittlePages(getBrief("the-gibeonite-promise")!)[0]).not.toBe("The people of Gibeon, afraid of Israel.");
+    const pages = LIBRARY_CATALOG.flatMap((entry) => briefToLittlePages(getBrief(entry.slug)!));
+    expect(pages.filter((page) => page.split(/\s+/u).length > 21).length / pages.length).toBeLessThan(0.1);
   });
 
   it("avoids the most graphic wording", () => {

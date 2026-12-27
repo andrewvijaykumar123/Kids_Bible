@@ -239,7 +239,7 @@ export async function handle(request: Request, deps: Deps): Promise<Response> {
     if (path === "/v2/sync" && method === "PUT") {
       const body = await readBody(request);
       const expected = body?.expectedVersion;
-      if (!Number.isInteger(expected) || (expected as number) < 0 || !body?.data || typeof body.data !== "object") {
+      if (!Number.isInteger(expected) || (expected as number) < 0 || !body?.data || typeof body.data !== "object" || Array.isArray(body.data)) {
         return fail("A version and profile data are required.", 400);
       }
       const serialized = JSON.stringify(body.data);

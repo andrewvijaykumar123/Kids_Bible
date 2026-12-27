@@ -18,7 +18,7 @@ import { cn } from "@/lib/utils";
 
 export function WelcomeFlow({ initialAge }: { initialAge?: string }) {
   const router = useRouter();
-  const { profile, begin } = useProfile();
+  const { profile, begin, mutate } = useProfile();
   const { reduce } = useMotionSettings();
   const [step, setStep] = useState(1);
   const [ageId, setAgeId] = useState<AgeId>(
@@ -31,7 +31,18 @@ export function WelcomeFlow({ initialAge }: { initialAge?: string }) {
 
   const finish = () => {
     if (!grownUpKnows) return;
-    begin(ageId, nickname, tradition);
+    if (profile) {
+      // A returning reader is changing their path, so everything they have done stays.
+      mutate((current) => ({
+        ...current,
+        ageId,
+        nickname: nickname.trim().slice(0, 24),
+        tradition,
+        bible: current.tradition === tradition ? current.bible : null,
+      }));
+    } else {
+      begin(ageId, nickname, tradition);
+    }
     router.push("/home");
   };
 

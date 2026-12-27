@@ -1,4 +1,12 @@
-import type { JournalEntry, JournalKind, LimitSettings, PlanProgress, ReminderSettings } from "@/content/types";
+import {
+  GAME_IDS,
+  type GameProgress,
+  type JournalEntry,
+  type JournalKind,
+  type LimitSettings,
+  type PlanProgress,
+  type ReminderSettings,
+} from "@/content/types";
 
 export const DAY_KEY = /^\d{4}-\d{2}-\d{2}$/u;
 export const TIME_KEY = /^([01]\d|2[0-3]):[0-5]\d$/u;
@@ -50,6 +58,20 @@ export function parsePlans(value: unknown): Record<string, PlanProgress> {
       ? [...new Set(p.done.filter((n): n is number => Number.isInteger(n) && n >= 1 && n <= 400))].sort((a, b) => a - b)
       : [];
     out[id] = { startedOn: p.startedOn, done };
+  }
+  return out;
+}
+
+export function parseGames(value: unknown): GameProgress {
+  if (!value || typeof value !== "object" || Array.isArray(value)) return {};
+  const whole = (n: unknown, max: number) =>
+    typeof n === "number" && Number.isFinite(n) ? Math.max(0, Math.min(max, Math.round(n))) : 0;
+  const out: GameProgress = {};
+  for (const id of GAME_IDS) {
+    const raw = (value as Record<string, unknown>)[id];
+    if (!raw || typeof raw !== "object") continue;
+    const record = raw as { plays?: unknown; stars?: unknown };
+    out[id] = { plays: whole(record.plays, 100000), stars: whole(record.stars, 3) };
   }
   return out;
 }

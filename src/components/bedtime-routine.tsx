@@ -8,6 +8,7 @@ import { buildDailyPlan } from "@/lib/daily";
 import { emitMascot } from "@/lib/mascot-bus";
 import { narrator } from "@/lib/narrator";
 import { useReaderData } from "@/lib/reader-store";
+import { useCurrentHour } from "@/lib/use-clock";
 
 const TIMERS = [0, 5, 10, 15] as const;
 
@@ -19,9 +20,10 @@ export function BedtimeRoutine() {
   const [step, setStep] = useState(0);
   const [timer, setTimer] = useState<(typeof TIMERS)[number]>(10);
 
+  const hour = useCurrentHour();
   const plan = useMemo(
-    () => (profile ? buildDailyPlan(profile.ageId, [], new Date()) : null),
-    [profile],
+    () => (profile && hour ? buildDailyPlan(profile.ageId, [], new Date(hour)) : null),
+    [profile, hour],
   );
   const speaking = narration.status === "playing";
 

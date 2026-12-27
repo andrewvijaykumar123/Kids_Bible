@@ -1,4 +1,5 @@
 import type { AgeId, Story, StoryQuiz, StoryVariant } from "../types";
+import { stableIndex } from "@/lib/utils";
 import type { StoryArt, StorySeed } from "./seed-types";
 
 const OLD_TESTAMENT_BOOKS = new Set([
@@ -155,7 +156,8 @@ function quizFor(seed: StorySeed, nearby: readonly StorySeed[], ageId: AgeId): S
     .filter((item) => item.slug !== seed.slug)
     .slice(0, 2)
     .map((item) => item.title);
-  const options = [seed.title, ...alternatives];
+  const answer = stableIndex(`${seed.slug}:${ageId}`, alternatives.length + 1);
+  const options = [...alternatives.slice(0, answer), seed.title, ...alternatives.slice(answer)];
   const explanation =
     ageId === "3-5" || ageId === "6-8"
       ? `Today's story is ${seed.title}. It helps us notice ${seed.theme.toLowerCase()} in God's care for his people.`
@@ -163,7 +165,7 @@ function quizFor(seed: StorySeed, nearby: readonly StorySeed[], ageId: AgeId): S
   return {
     question: "Which story are we exploring today?",
     options,
-    answer: 0,
+    answer,
     explanation,
   };
 }
