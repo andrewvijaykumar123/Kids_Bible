@@ -43,11 +43,18 @@ const nextConfig: NextConfig = {
   poweredByHeader: false,
   compress: true,
   async redirects() {
-    return Object.entries(MERGED_STORY_SLUGS).map(([from, to]) => ({
+    const stories = Object.entries(MERGED_STORY_SLUGS).map(([from, to]) => ({
       source: `/stories/${from}`,
       destination: `/stories/${to}`,
       permanent: true,
     }));
+    // Apps installed before the icons were renamed still ask for the old addresses.
+    const icons = ["icon-192", "icon-512", "icon-maskable-512", "apple-touch-icon"].map((name) => ({
+      source: `/icons/${name}.png`,
+      destination: `/icons/${name}-v3.png`,
+      permanent: false,
+    }));
+    return [...stories, ...icons];
   },
   async headers() {
     return [

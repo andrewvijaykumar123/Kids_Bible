@@ -58,7 +58,7 @@ export function StoryAudio({ title, pages, page, rate, voiceUri, onPage, onDone 
     session.metadata = new MediaMetadata({
       title,
       artist: "Kids Bible",
-      artwork: [{ src: "/icons/icon-512.png", sizes: "512x512", type: "image/png" }],
+      artwork: [{ src: "/icons/icon-512-v3.png", sizes: "512x512", type: "image/png" }],
     });
     session.setActionHandler("play", () => narrator.resume());
     session.setActionHandler("pause", () => narrator.pause());

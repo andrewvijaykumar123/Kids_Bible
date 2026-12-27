@@ -52,10 +52,10 @@ export const metadata: Metadata = {
   formatDetection: { telephone: false, address: false, email: false },
   icons: {
     icon: [
-      { url: "/icons/icon-192.png", sizes: "192x192", type: "image/png" },
+      { url: "/icons/icon-192-v3.png", sizes: "192x192", type: "image/png" },
       { url: "/icon.svg", type: "image/svg+xml" },
     ],
-    apple: [{ url: "/icons/apple-touch-icon.png", sizes: "180x180", type: "image/png" }],
+    apple: [{ url: "/icons/apple-touch-icon-v3.png", sizes: "180x180", type: "image/png" }],
   },
   appleWebApp: {
     capable: true,

@@ -1,4 +1,4 @@
-const VERSION = "kids-bible-v25";
+const VERSION = "kids-bible-v26";
 const SHELL_CACHE = `${VERSION}-shell`;
 const PAGES_CACHE = `${VERSION}-pages`;
 const ASSETS_CACHE = `${VERSION}-assets`;
@@ -13,10 +13,10 @@ const SHELL = [
   "/scripture",
   "/offline",
   "/manifest.webmanifest",
-  "/icons/icon-192.png",
-  "/icons/icon-512.png",
-  "/icons/icon-maskable-512.png",
-  "/icons/apple-touch-icon.png",
+  "/icons/icon-192-v3.png",
+  "/icons/icon-512-v3.png",
+  "/icons/icon-maskable-512-v3.png",
+  "/icons/apple-touch-icon-v3.png",
 ];
 
 self.addEventListener("install", (event) => {

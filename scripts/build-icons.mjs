@@ -11,13 +11,14 @@ const icons = path.join(root, "public", "icons");
 
 writeFileSync(path.join(root, "src", "app", "icon.svg"), logoSvgString({ rounded: true }));
 
+// Give the files a new version suffix whenever the logo changes: installed apps only look for a new icon at a new address.
 const targets = [
   // "any" icons keep the rounded tile on a transparent background.
-  { file: "icon-192.png", size: 192, svg: logoSvgString({ rounded: true }) },
-  { file: "icon-512.png", size: 512, svg: logoSvgString({ rounded: true }) },
+  { file: "icon-192-v3.png", size: 192, svg: logoSvgString({ rounded: true }) },
+  { file: "icon-512-v3.png", size: 512, svg: logoSvgString({ rounded: true }) },
   // iOS and maskable icons are full-bleed; the glyph is pulled in to stay inside the safe zone.
-  { file: "apple-touch-icon.png", size: 180, svg: logoSvgString({ rounded: false, glyphScale: 0.9 }) },
-  { file: "icon-maskable-512.png", size: 512, svg: logoSvgString({ rounded: false, glyphScale: 0.74 }) },
+  { file: "apple-touch-icon-v3.png", size: 180, svg: logoSvgString({ rounded: false, glyphScale: 0.9 }) },
+  { file: "icon-maskable-512-v3.png", size: 512, svg: logoSvgString({ rounded: false, glyphScale: 0.74 }) },
 ];
 
 const browser = await chromium.launch();
