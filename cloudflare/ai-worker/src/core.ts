@@ -83,13 +83,13 @@ const OUTPUT_FIELDS: Record<AiFeature, string[]> = {
 
 const OUTPUT_INSTRUCTIONS: Record<AiFeature, string> = {
   passage_help:
-    "Return title, summary, explanation, question, action, and scriptureRefs. Keep the reflection warm, concrete, and concise.",
+    "Return title, summary, explanation, question, action, and scriptureRefs. Keep the reflection warm and concrete. Length: summary one sentence of up to 20 words; explanation two or three short sentences of up to 45 words in total; question and action one sentence of up to 18 words each.",
   word_help:
-    "Return title, summary, question, and scriptureRefs only. The summary explains the word in this verse; the question invites one short reflection.",
+    "Return title, summary, question, and scriptureRefs only. The summary explains the word in this verse; the question invites one short reflection. Length: summary one or two sentences of up to 35 words; question one sentence of up to 18 words.",
   story_help:
-    "Return question, action, and scriptureRefs only. The question must be fresh and the action must be one gentle practice drawn from the story.",
+    "Return question, action, and scriptureRefs only. The question must be fresh and the action must be one gentle practice drawn from the story. Length: question and action one sentence of up to 20 words each.",
   companion_followup:
-    "Return title, summary, explanation, question, action, and scriptureRefs. Keep the response brief, empathetic, and bounded to one follow-up question.",
+    "Return title, summary, explanation, question, action, and scriptureRefs. Keep the response brief, empathetic, and bounded to one follow-up question. Length: summary one sentence of up to 20 words; explanation two or three short sentences of up to 45 words in total; question and action one sentence of up to 18 words each.",
 };
 
 export function outputSchemaFor(feature: AiFeature) {
@@ -136,7 +136,7 @@ Use only the supplied context. Never add Bible quotations, facts, people, or eve
 Do not create a new Scripture verse or alter the wording of Scripture.
 Do not shame, frighten, diagnose, promise healing, encourage revenge, or ask for secrecy.
 If the context is insufficient, say so plainly. Keep the whole answer under 100 words.
-Use concise, complete sentences. Return only the requested JSON fields. Cite only references from ALLOWED REFERENCES.`;
+Use concise, complete sentences. Return only the requested JSON fields. Cite one or two references, only from ALLOWED REFERENCES.`;
 
 const BLOCKED_PATTERNS = [
   /\bi am (jesus|god|the father|the holy spirit)\b/i,
@@ -175,16 +175,18 @@ export function buildMessages(context: AiContext) {
   ];
 }
 
+/**
+ * Room to finish the JSON, not a target length: an answer cut off here is thrown away.
+ * The prompts keep answers short, and only the tokens really used count towards the daily budget.
+ */
 export function maxTokensFor(feature: AiFeature): number {
   switch (feature) {
     case "word_help":
-      return 120;
-    case "story_help":
-      return 90;
-    case "companion_followup":
-      return 250;
-    default:
       return 220;
+    case "story_help":
+      return 200;
+    default:
+      return 420;
   }
 }
 

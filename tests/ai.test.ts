@@ -95,6 +95,9 @@ describe("AI contracts and prompt safety", () => {
       scriptureRefs: ["Psalm 23:1"],
     });
     expect(maxTokensFor("story_help")).toBeLessThan(maxTokensFor("passage_help"));
+    // Real verse answers ran to about 300 tokens; a lower limit cuts the JSON off and the answer is lost.
+    expect(maxTokensFor("passage_help")).toBeGreaterThanOrEqual(400);
+    expect(maxTokensFor("companion_followup")).toBeGreaterThanOrEqual(400);
     expect(outputSchemaFor("story_help").required).toEqual([
       "question",
       "action",
