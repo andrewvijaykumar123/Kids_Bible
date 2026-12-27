@@ -8,6 +8,7 @@ import type { SceneSpec } from "@/components/scene/spec";
 import { buildFilm, readSeconds } from "@/cinema/film";
 import { setFeature } from "@/cinema/store";
 import { StoryPoster } from "@/components/story-poster";
+import { storyVoice } from "@/lib/narration";
 import { narrator } from "@/lib/narrator";
 import { isSoundOn } from "@/lib/sfx";
 import { cn } from "@/lib/utils";
@@ -56,7 +57,7 @@ export function FilmPlayer({ slug, title, scripture, spec, pages, rate, voiceUri
   const [opening, setOpening] = useState(true);
   const root = useRef<HTMLDivElement>(null);
   const line = film[index];
-  const speaking = voice && narrator.supported;
+  const speaking = voice;
 
   const talking = speech.status === "playing";
   useEffect(() => {
@@ -93,7 +94,7 @@ export function FilmPlayer({ slug, title, scripture, spec, pages, rate, voiceUri
   }, [ended]);
 
   const say = useCallback(
-    (from: number) => narrator.play(film.map((item, i) => ({ number: i + 1, text: item.text })), from + 1, { rate, voiceUri }),
+    (from: number) => narrator.play(film.map((item, i) => ({ number: i + 1, text: item.text })), from + 1, { rate, voiceUri, story: storyVoice }),
     [film, rate, voiceUri],
   );
 

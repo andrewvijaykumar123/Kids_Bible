@@ -104,3 +104,40 @@ test.describe("enhancements", () => {
 test("profile fixture keeps tour off by default", () => {
   expect(profile().tourDone).toBe(true);
 });
+
+for (const recorded of [true, false])
+  test(recorded ? "stories play the recorded storyteller" : "without recordings, the device's voice tells the story", async ({ page }, testInfo) => {
+    test.skip(testInfo.project.name !== "desktop-chromium", "feature flows run once");
+    await seedProfile(page);
+    await page.addInitScript(() => {
+      const spoken: { text: string; rate: number; pitch: number }[] = [];
+      Object.assign(window, { spoken });
+      Object.defineProperty(window, "speechSynthesis", {
+        value: {
+          speaking: false, pending: false, getVoices: () => [], cancel() {}, resume() {}, pause() {}, addEventListener() {}, removeEventListener() {},
+          speak: ({ text, rate, pitch }: SpeechSynthesisUtterance) => spoken.push({ text, rate, pitch }),
+        },
+        configurable: true,
+      });
+    });
+    const heard = new Set<string>();
+    await page.route("**/narration/**", (route) => {
+      heard.add(new URL(route.request().url()).pathname);
+      return recorded ? route.continue() : route.abort();
+    });
+    await page.goto("/stories/jesus-calms-the-storm");
+    await page.getByRole("button", { name: /Listen to the whole story/ }).click();
+    const spoken = () => page.evaluate(() => (window as unknown as { spoken: { text: string; rate: number; pitch: number }[] }).spoken);
+    if (recorded) {
+      // The third file is only asked for once the first has played to its end.
+      await expect.poll(() => heard.size, { timeout: 20_000 }).toBeGreaterThan(2);
+      expect(await spoken()).toEqual([]);
+      await page.getByRole("button", { name: "Pause story" }).click();
+      await expect(page.getByRole("button", { name: "Resume story" })).toBeVisible();
+      return;
+    }
+    await expect.poll(async () => (await spoken()).length).toBeGreaterThan(3);
+    const lines = await spoken();
+    expect(new Set(lines.map((line) => line.pitch.toFixed(2))).size).toBeGreaterThan(1);
+    expect(new Set(lines.map((line) => line.rate.toFixed(2))).size).toBeGreaterThan(1);
+  });
