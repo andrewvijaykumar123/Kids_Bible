@@ -131,10 +131,11 @@ function build(position: number[], uv: number[], faces: number[]): BufferGeometr
   return geometry;
 }
 
-/** A soft tube along points with a changing radius; used for sleeves. */
+/** A sleeve along three points: soft folds, then a clean cuff that turns inward so the cloth looks thick. */
 function sleeve(points: Vector3[], radius: (t: number) => number, seed: number): BufferGeometry {
-  const rings = 22;
-  const around = 18;
+  const rings = 34;
+  const lining = 7;
+  const around = 48;
   const position: number[] = [];
   const uv: number[] = [];
   const faces: number[] = [];
@@ -142,19 +143,23 @@ function sleeve(points: Vector3[], radius: (t: number) => number, seed: number):
     const [a, b, c] = points;
     return a.clone().multiplyScalar((1 - t) ** 2).addScaledVector(b, 2 * t * (1 - t)).addScaledVector(c, t * t);
   };
-  for (let j = 0; j <= rings; j += 1) {
-    const t = j / rings;
+  for (let j = 0; j <= rings + lining; j += 1) {
+    // Past the cuff the cloth rounds over and runs back up inside.
+    const inward = Math.max(0, j - rings) / lining;
+    const t = j <= rings ? j / rings : 1 - inward * 0.3;
     const p = at(t);
     const forward = at(Math.min(1, t + 0.02)).sub(at(Math.max(0, t - 0.02))).normalize();
-    const side = new Vector3(0, 0, 1).cross(forward).normalize();
+    // Arms never point sideways, so measuring from X keeps the sleeve from twisting.
+    const side = new Vector3(1, 0, 0).cross(forward).normalize();
     const up = forward.clone().cross(side);
     for (let i = 0; i <= around; i += 1) {
       const a = (i / around) * Math.PI * 2;
-      const r = radius(t) * (1 + 0.14 * Math.sin(a * 5 + seed + t * 5) * t + 0.06 * Math.sin(t * 34 + a * 2));
+      const folds = 0.07 * Math.sin(a * 4 + seed + t * 3) * t + 0.035 * Math.sin(t * 24 + Math.sin(a + seed) * 1.6) * Math.sin(t * Math.PI);
+      const r = radius(t) * (1 + folds) - (inward > 0 ? 0.007 + inward * 0.012 : 0);
       const v = p.clone().addScaledVector(side, Math.cos(a) * r).addScaledVector(up, Math.sin(a) * r);
       position.push(v.x, v.y, v.z);
       uv.push(i / around, t * 3);
-      if (i < around && j < rings) {
+      if (i < around && j < rings + lining) {
         const q = j * (around + 1) + i;
         faces.push(q, q + 1, q + around + 1, q + 1, q + around + 2, q + around + 1);
       }
@@ -289,9 +294,13 @@ export function makePerson(kind: FigKind, seed: number, detail: number, trait?: 
     const lift = side === 1 ? reach : reach * (kind === "jesus" || kind === "angel" ? 1 : 0.2);
     const elbow = new Vector3(side * (0.09 + lift * 0.1), -0.3 + lift * 0.06, 0.03 + lift * 0.05);
     const wrist = new Vector3(side * (0.08 + lift * 0.2), -0.52 + lift * 0.4, 0.13 + lift * 0.28);
-    add(sleeve([new Vector3(-side * 0.02, 0.01, 0), elbow, wrist], (t) => 0.064 + t * 0.03, seed + side), robe, arm);
+    add(sleeve([new Vector3(-side * 0.02, 0.01, 0), elbow, wrist], (t) => (0.064 + t * 0.022) * Math.min(1, 0.4 + 0.6 * Math.sqrt(t / 0.16)), seed + side), robe, arm);
     const hand = add(sculpt(handBlobs(skin), 0.0066), new MeshStandardMaterial({ vertexColors: true, roughness: 0.7 }), arm);
     hand.position.copy(wrist);
+    const along = wrist.clone().sub(elbow).normalize();
+    const forearm = add(new CylinderGeometry(0.024, 0.034, 0.17, 16), plain(skin, 0.7), arm);
+    forearm.position.copy(wrist).addScaledVector(along, -0.075);
+    forearm.quaternion.setFromUnitVectors(new Vector3(0, 1, 0), along);
     hand.lookAt(hand.position.clone().add(new Vector3(side * 0.2, 0.6 - lift * 0.3, 1)));
     hand.rotation.z = side * 0.25;
     if (side === -1) hand.scale.x = -1;

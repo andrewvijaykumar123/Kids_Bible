@@ -5,6 +5,7 @@ import {
 import type { PropId } from "@/components/scene/spec";
 import { bronze, fbm, gold, noise, plain, random, surface } from "@/cinema/materials";
 import { clock, makeTree } from "@/cinema/nature";
+import { sculptLion } from "./lion";
 import { sculpt, type Blob } from "@/cinema/sculpt";
 
 export interface Prop {
@@ -133,12 +134,7 @@ export const sheep = () => animal("sheep", () => beast({ body: "#e5dcc8", legs: 
 const donkey = () => animal("donkey", () => beast({ body: "#85796b", legs: "#6a5f54", long: 1.05, tall: 1.12, thick: 0.25, neck: 0.46, head: 0.23, tail: 0.5, extra: (b) => [-1, 1].map((s): Blob => ({ a: [b.long * 0.5 + 0.2, b.tall + 0.42, s * 0.07], b: [b.long * 0.5 + 0.12, b.tall + 0.74, s * 0.12], r: 0.038, r2: 0.022, color: "#6a5f54", k: 0.02 })) }, 0.036));
 const camel = () => animal("camel", () => beast({ body: "#b98f5c", legs: "#a67d4c", long: 1.35, tall: 1.85, thick: 0.34, neck: 0.82, head: 0.24, tail: 0.5, extra: (b) => [{ a: [-0.05, b.tall + 0.12, 0], r: 0, r3: [0.42, 0.42, 0.26], color: "#a87f4f", k: 0.16 }] }, 0.052));
 const bull = () => animal("bull", () => beast({ body: "#c08a32", legs: "#a97627", long: 1.35, tall: 1.35, thick: 0.38, neck: 0.3, head: 0.3, tail: 0.7, extra: (b) => [-1, 1].map((s): Blob => ({ a: [b.long * 0.5 + 0.2, b.tall + 0.36, s * 0.14], b: [b.long * 0.5 + 0.3, b.tall + 0.62, s * 0.32], r: 0.042, r2: 0.014, color: "#eadfc8", k: 0.015 })) }, 0.046));
-const lion = () => animal("lion", () => beast({ body: "#c89a58", legs: "#bd8d4d", long: 1.25, tall: 0.98, thick: 0.27, neck: 0.2, head: 0.31, tail: 0.6, stout: 1.45, snout: 0.62, fuzz: 0.012, extra: (b) => [
-  { a: [b.long * 0.5 - 0.02, b.tall + 0.05, 0], r: 0, r3: [0.2, 0.42, 0.36], color: "#6b3f1a", k: 0.04 },
-  { a: [b.long * 0.5 - 0.1, b.tall - 0.18, 0], r: 0, r3: [0.24, 0.32, 0.28], color: "#7a4a20", k: 0.06 },
-  { a: [b.long * 0.5 + 0.34, b.tall + 0.02, 0], r: 0.07, color: "#e3cda4", k: 0.03 },
-  { a: [b.long * 0.5 + 0.39, b.tall + 0.09, 0], r: 0.028, color: "#3a221a", k: 0.01 },
-] }, 0.034));
+const lion = () => animal("lion", sculptLion);
 const horse = () => animal("horse", () => beast({ body: "#5b3a24", legs: "#3a2517", long: 1.35, tall: 1.5, thick: 0.31, neck: 0.7, head: 0.28, tail: 0.8 }, 0.05));
 
 function bird(color: string): { group: Group; tick: (time: number) => void } {
