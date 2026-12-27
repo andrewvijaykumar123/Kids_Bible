@@ -22,10 +22,15 @@ export function computeTier(input: TierInput): MotionTier {
 
 let webgl2: boolean | undefined;
 
+/** True only for real graphics hardware: drawing 3D on the processor freezes the page. */
 export function hasWebGL2(): boolean {
   if (webgl2 !== undefined) return webgl2;
   try {
-    webgl2 = Boolean(document.createElement("canvas").getContext("webgl2"));
+    const gl = document.createElement("canvas").getContext("webgl2", { failIfMajorPerformanceCaveat: true });
+    const info = gl?.getExtension("WEBGL_debug_renderer_info");
+    const renderer = gl ? String(gl.getParameter(info ? info.UNMASKED_RENDERER_WEBGL : gl.RENDERER)) : "";
+    webgl2 = Boolean(gl) && !/swiftshader|llvmpipe|softpipe|software|basic render/iu.test(renderer);
+    gl?.getExtension("WEBGL_lose_context")?.loseContext();
   } catch {
     webgl2 = false;
   }

@@ -163,7 +163,6 @@
 }
 
 .save-filter.is-active { color: var(--on-gold); background: var(--gold-soft); }
-.testament-filter { padding-left: 0.45rem; border-left: 1px solid var(--line); }
 
 .story-pagination {
   display: flex;
@@ -299,9 +298,7 @@
   .library-quick-filters { justify-content: flex-start; }
   .library-select { flex: 1 1 132px; }
   .library-select select { width: 100%; max-width: none; }
-  .library-filter-row .testament-filter { padding-left: 0; padding-top: 0.55rem; border-left: 0; border-top: 1px solid var(--line); }
   .search-box { min-width: 0; border-right: 0; border-bottom: 1px solid var(--line); }
-  .testament-filter { padding-left: 0; border-left: 0; }
   .story-pagination { flex-wrap: wrap; justify-content: space-between; }
   .story-pagination > span { order: -1; width: 100%; text-align: center; }
   .save-filter { margin-left: 0; align-self: flex-start; }

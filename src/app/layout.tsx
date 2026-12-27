@@ -3,6 +3,7 @@ import localFont from "next/font/local";
 import type { ReactNode } from "react";
 import "./globals.css";
 import { InstallPrompt } from "@/components/install-prompt";
+import { CinemaStage } from "@/cinema/stage";
 import { MotionRoot } from "@/components/motion";
 import { ProfileProvider } from "@/components/profile-provider";
 import { PwaInstallProvider } from "@/components/pwa-install";
@@ -92,6 +93,7 @@ export default function RootLayout({ children }: Readonly<{ children: ReactNode 
         </a>
         <ProfileProvider>
           <MotionRoot>
+            <CinemaStage />
             <PwaInstallProvider>
               {children}
               <InstallPrompt />

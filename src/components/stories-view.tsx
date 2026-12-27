@@ -12,6 +12,7 @@ import { LIBRARY_CATALOG, bibleOrderKey, bookOf, catalogTestament, catalogTitleF
 import { useReadingPrefs } from "@/components/reading-prefs";
 import { sceneSpecFor } from "@/components/scene/spec";
 import { Scene } from "@/components/scene/scene";
+import { StoryPoster } from "@/components/story-poster";
 import { StoryMap, eraOf } from "@/components/story-map";
 import { cn } from "@/lib/utils";
 
@@ -124,10 +125,11 @@ export function StoriesView() {
           transition={{ duration: reduce ? 0 : 0.42, delay: reduce ? 0 : 0.08 }}
         >
           <Link className="continue-reading-card" href={`/stories/${continueStory.slug}`}>
-            <Scene
-              spec={sceneSpecFor(continueStory)}
+            <StoryPoster
+              slug={continueStory.slug}
               title={continueStory.title}
               className="continue-reading-art"
+              fallback={<Scene spec={sceneSpecFor(continueStory)} title={continueStory.title} className="continue-reading-art" />}
             />
             <span className="continue-reading-copy">
               <span className="eyebrow">

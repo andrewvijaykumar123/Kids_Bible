@@ -3,6 +3,7 @@ import Link from "next/link";
 import { ViewTransition } from "react";
 import { Scene } from "@/components/scene/scene";
 import { sceneSpecFor } from "@/components/scene/spec";
+import { StoryPoster } from "@/components/story-poster";
 import { catalogMinutes, catalogTitleForAge } from "@/content/stories/catalog";
 import type { StoryCatalogEntry } from "@/content/stories/catalog-types";
 import type { AgeId } from "@/content/types";
@@ -26,7 +27,12 @@ export function StoryCard({
       transitionTypes={["story-open"]}
     >
       <ViewTransition name={storyTransitionName(story.slug)} share="morph" default="none">
-        <Scene spec={sceneSpecFor(story)} title={story.title} className="story-card-art" glimpse />
+        <StoryPoster
+          slug={story.slug}
+          title={story.title}
+          className="story-card-art"
+          fallback={<Scene spec={sceneSpecFor(story)} title={story.title} className="story-card-art" glimpse />}
+        />
       </ViewTransition>
       <div className="story-card-body">
         <div className="story-card-meta">

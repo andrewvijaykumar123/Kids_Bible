@@ -160,7 +160,7 @@ test.describe("public and child journeys", () => {
     await seedProfile(page, { ageId: "9-12" });
     await page.goto("/stories");
     await expect(page.getByText(/of [45]\d\d stories explored/u)).toBeVisible();
-    await expect(page.locator(".story-card .scene").first()).toBeVisible();
+    await expect.poll(() => page.locator(".story-card .story-poster img").first().evaluate((img: HTMLImageElement) => img.naturalWidth)).toBeGreaterThan(0);
     await expect(async () => {
       await page.getByLabel("Book").selectOption("Numbers");
       await expect(page.getByRole("heading", { name: "Balaam's Donkey" })).toBeVisible({ timeout: 1000 });
@@ -178,7 +178,7 @@ test.describe("public and child journeys", () => {
     await page.goto("/stories");
     await expect(page.getByRole("button", { name: /Early Church/u })).toBeVisible();
     await page.goto("/stories/the-lions-den");
-    await expect(page.locator(".reader-art.scene")).toBeVisible();
+    await expect.poll(() => page.locator(".reader-art.story-poster img").evaluate((img: HTMLImageElement) => img.naturalWidth)).toBeGreaterThan(0);
     await expect(page.getByText(/Part 1 of [2-4]/u)).toBeVisible();
     await page.goto("/stories/balaams-donkey");
     await expect(page.getByRole("heading", { level: 1 })).toBeVisible();

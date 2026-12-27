@@ -100,3 +100,11 @@ npm run build
 ```
 
 Motion tests cover token ordering, easing validity, safe transition names, and directional page offsets.
+
+## 3D cinema
+
+- `src/cinema/` holds one shared 3D stage that sits behind every page. Pages choose what it shows with `setFeature`; other pages use `backdropFor`.
+- Each story's set comes from its `SceneSpec`. Who appears is set in `src/components/scene/cast.ts`; stories not listed there are cast from keywords.
+- The stage needs real graphics hardware and the `full` motion tier (`lite` is enough on TVs). Everyone else gets the story posters.
+- Posters live in `public/posters/`. After changing a scene, run `node scripts/build-posters.mjs [slug ...]`.
+- Jesus is shown from behind or in profile, never with a detailed face.

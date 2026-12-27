@@ -1,7 +1,7 @@
 import { ArrowRight, BookHeart, Compass, HeartHandshake } from "lucide-react";
 import Link from "next/link";
 import { Reveal, Stagger, StaggerItem } from "@/components/motion";
-import { StoryArtwork } from "@/components/story-artwork";
+import { StoryPoster } from "@/components/story-poster";
 import { AGE_BANDS } from "@/content/ages";
 
 export function AgeSection() {
@@ -53,10 +53,10 @@ export function StoriesSection() {
         </div>
         <div className="showcase-art">
           <div className="showcase-art-back">
-            <StoryArtwork art="creation" title="The world God made" />
+            <StoryPoster slug="the-world-god-made" title="The world God made" className="story-artwork" />
           </div>
           <div className="showcase-art-front">
-            <StoryArtwork art="storm" title="Peace in the storm" />
+            <StoryPoster slug="jesus-calms-the-storm" title="Peace in the storm" className="story-artwork" />
             <span className="showcase-caption">“Peace, be still.”</span>
           </div>
         </div>

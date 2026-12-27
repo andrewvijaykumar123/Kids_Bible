@@ -3,7 +3,7 @@
 import { ArrowLeft, ArrowRight, Bookmark, Clock3, Pause, Play, Sparkles } from "lucide-react";
 import Link from "next/link";
 import { AnimatePresence, motion } from "motion/react";
-import { useEffect, useState, useSyncExternalStore, ViewTransition } from "react";
+import { useCallback, useEffect, useState, useSyncExternalStore, ViewTransition } from "react";
 import { useMotionSettings, ReadingProgress } from "@/components/motion";
 import { AnimatedTitle } from "@/components/titles";
 import { narrator } from "@/lib/narrator";
@@ -11,12 +11,15 @@ import { useReaderData } from "@/lib/reader-store";
 import { emitMascot } from "@/lib/mascot-bus";
 import { duckSfx, feedback } from "@/lib/sfx";
 import { useProfile } from "@/components/profile-provider";
-import { StoryArtwork } from "@/components/story-artwork";
 import { Scene } from "@/components/scene/scene";
 import { SceneDiscover } from "@/components/scene-discover";
 import type { SceneSpec } from "@/components/scene/spec";
 import { StoryJourney } from "@/components/story-journey";
 import { StoryAudio } from "@/components/story-audio";
+import { StoryPoster } from "@/components/story-poster";
+import { FilmPlayer } from "@/components/film-player";
+import type { Move } from "@/cinema/film";
+import { setFeature, useStageLive } from "@/cinema/store";
 import { getAgeBand } from "@/content/ages";
 import type { Story } from "@/content/types";
 import { EASE_OUT, pageTurnOffset, storyTransitionName } from "@/lib/motion";
@@ -30,6 +33,9 @@ function getVoiceReady(): boolean {
   return typeof window !== "undefined" && "speechSynthesis" in window;
 }
 
+/** Each page of the reader looks at the 3D set from a new angle. */
+const PAGE_MOVES: Move[] = ["track", "two", "low", "crane", "aerial"];
+
 function SpokenText({ text, at, end }: { text: string; at: number; end: number }) {
   return (
     <>
@@ -40,7 +46,7 @@ function SpokenText({ text, at, end }: { text: string; at: number; end: number }
   );
 }
 
-export function StoryReader({ story, scene }: { story: Story; scene?: SceneSpec }) {
+export function StoryReader({ story, scene }: { story: Story; scene: SceneSpec }) {
   const { profile, toggleSavedStory, setLastStory } = useProfile();
   const { reduce } = useMotionSettings();
   const activeAgeId = profile?.ageId ?? "9-12";
@@ -62,6 +68,30 @@ export function StoryReader({ story, scene }: { story: Story; scene?: SceneSpec 
   const speaking = narration.status !== "idle";
   const voiceReady = useSyncExternalStore(subscribeToNothing, getVoiceReady, () => false);
   const [direction, setDirection] = useState<1 | -1>(1);
+  const [filming, setFilming] = useState(false);
+  const stageLive = useStageLive();
+  const closeFilm = useCallback(() => setFilming(false), []);
+  const finishFilm = useCallback(() => {
+    setFilming(false);
+    setPhase("journey");
+  }, []);
+
+  useEffect(() => {
+    if (filming) return;
+    setFeature({ spec: scene, key: story.slug, shot: { move: PAGE_MOVES[page % PAGE_MOVES.length] }, film: false });
+  }, [scene, filming, page, story.slug]);
+  useEffect(() => () => setFeature(null), []);
+
+  // "Watch in 3D" links open the film as soon as the stage is ready.
+  useEffect(() => {
+    if (!stageLive) return;
+    const url = new URL(window.location.href);
+    if (url.searchParams.get("film") !== "1") return;
+    url.searchParams.delete("film");
+    window.history.replaceState(window.history.state, "", url);
+    const start = window.setTimeout(() => setFilming(true), 0);
+    return () => window.clearTimeout(start);
+  }, [stageLive, scene]);
 
   useEffect(() => {
     // Nudge mobile browsers to populate their voice list before the first tap.
@@ -164,13 +194,23 @@ export function StoryReader({ story, scene }: { story: Story; scene?: SceneSpec 
             share="morph"
             default="none"
           >
-            {scene ? (
-              <Scene spec={scene} title={variant.title} className="reader-art scene-live" beat={page} />
-            ) : (
-              <StoryArtwork art={story.art} title={variant.title} className="reader-art" priority beat={page} />
-            )}
+            <StoryPoster
+              slug={story.slug}
+              title={variant.title}
+              className="reader-art"
+              priority
+              fallback={<Scene spec={scene} title={variant.title} className="reader-art scene-live" beat={page} />}
+            />
           </ViewTransition>
-          {scene && <SceneDiscover spec={scene} />}
+          {stageLive && (
+            <div className="film-invite">
+              <button type="button" onClick={() => { narrator.stop(); setFilming(true); }}>
+                <span><Play size={22} fill="currentColor" aria-hidden="true" /></span>
+                <em style={{ fontStyle: "normal", textAlign: "left" }}>Watch the film<small>3D, narrated, with captions</small></em>
+              </button>
+            </div>
+          )}
+          <SceneDiscover spec={scene} />
           <article className="reader-card">
             <div className="reader-progress">
               <div className="reader-progress-track">
@@ -259,6 +299,19 @@ export function StoryReader({ story, scene }: { story: Story; scene?: SceneSpec 
       )}
         </motion.div>
       </AnimatePresence>
+      {filming && (
+        <FilmPlayer
+          slug={story.slug}
+          title={variant.title}
+          scripture={story.scripture}
+          spec={scene}
+          pages={variant.pages}
+          rate={Math.min(settings.rate, age.speechRate + 0.15)}
+          voiceUri={settings.voiceUri}
+          onClose={closeFilm}
+          onFinish={finishFilm}
+        />
+      )}
     </div>
   );
 }

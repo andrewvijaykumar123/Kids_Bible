@@ -1,16 +1,17 @@
 "use client";
 
-import { ArrowRight, BookHeart, Clock3, Compass, Sparkles } from "lucide-react";
+import { ArrowRight, BookHeart, Clock3, Compass, Play, Sparkles } from "lucide-react";
 import Link from "next/link";
 import { motion } from "motion/react";
-import { useMemo, ViewTransition } from "react";
+import { useEffect, useMemo, ViewTransition } from "react";
 import { useMotionSettings } from "@/components/motion";
 import { AnimatedTitle } from "@/components/titles";
 import { ContinueCard } from "@/components/continue-card";
 import { TodayExtras } from "@/components/today-extras";
 import { Achievements } from "@/components/achievements";
 import { ProgressRing } from "@/components/progress-ring";
-import { StoryArtwork } from "@/components/story-artwork";
+import { Scene } from "@/components/scene/scene";
+import { StoryPoster } from "@/components/story-poster";
 import { BrandMark } from "@/components/brand";
 import { useProfile } from "@/components/profile-provider";
 import { RhythmSection } from "@/components/today-rhythm";
@@ -18,7 +19,11 @@ import { getAgeBand } from "@/content/ages";
 import { SCRIPTURE_TRANSLATION } from "@/content/scriptures";
 import { CORE_STORY_DAYS } from "@/content/stories/catalog";
 import { buildDailyPlan } from "@/lib/daily";
-import { HeroBook } from "@/components/hero-book";
+import { sceneSpecFor } from "@/components/scene/spec";
+import { litForTheme } from "@/cinema/backdrops";
+import { useDarkTheme } from "@/cinema/stage";
+import { setFeature, useStageLive } from "@/cinema/store";
+import { getCatalogStory } from "@/content/stories/catalog";
 import { storyTransitionName } from "@/lib/motion";
 import { useT } from "@/lib/i18n";
 import { clamp } from "@/lib/utils";
@@ -43,6 +48,16 @@ export function TodayView() {
     () => (profile ? buildDailyPlan(profile.ageId, [], new Date()) : null),
     [profile],
   );
+  const dark = useDarkTheme();
+  const stageLive = useStageLive();
+  const todaySlug = plan?.story.slug;
+  const entry = todaySlug ? getCatalogStory(todaySlug) : undefined;
+  useEffect(() => {
+    if (!entry) return;
+    // Today opens onto the set of today's story.
+    setFeature({ spec: litForTheme(sceneSpecFor(entry), dark), key: `today-${entry.slug}-${dark}`, shot: { move: "track" }, film: false });
+    return () => setFeature(null);
+  }, [entry, dark]);
   const nowInfo = useMemo(() => {
     if (typeof window === "undefined") {
       return { greetingKey: "greeting.morning" as const, dateLabel: "", dayPart: "morning" as const };
@@ -89,7 +104,6 @@ export function TodayView() {
   return (
     <div className="today-page" data-day-part={dayPart}>
       <motion.section className="today-heading" {...enter()}>
-        <HeroBook />
         <div>
           <span className="eyebrow"><Sparkles size={14} /> {dateLabel}, Day {plan.day} of {plan.totalDays}{plan.leapDay ? ", Leap-day bonus" : ""}</span>
           <AnimatedTitle text={`${greeting}${profile.nickname ? `, ${profile.nickname}` : ""}.`} />
@@ -105,19 +119,6 @@ export function TodayView() {
         </div>
       </motion.section>
 
-      <ContinueCard />
-
-      <TodayExtras />
-
-      <Achievements />
-
-      {profile.completedStories.length >= CORE_STORY_DAYS && (
-        <motion.div className="celebration-strip" {...enter(0.08)}>
-          <Sparkles size={18} />
-          You have explored every story. Revisit one, or follow today’s life question.
-        </motion.div>
-      )}
-
       <section className="today-grid">
         <motion.article className="today-story" {...enter(0.1)}>
           <ViewTransition
@@ -125,7 +126,13 @@ export function TodayView() {
             share="morph"
             default="none"
           >
-            <StoryArtwork art={plan.story.art} title={plan.story.title} priority />
+            <StoryPoster
+              slug={plan.story.slug}
+              title={plan.story.title}
+              className="story-artwork"
+              priority
+              fallback={entry && <Scene spec={sceneSpecFor(entry)} title={plan.story.title} className="story-artwork" />}
+            />
           </ViewTransition>
           <div className="today-story-overlay">
             <div className="today-story-tags">
@@ -142,6 +149,11 @@ export function TodayView() {
             >
               Begin today’s story <ArrowRight size={17} aria-hidden="true" />
             </Link>
+            {stageLive && (
+              <Link className="button today-film" href={`/stories/${plan.story.slug}?film=1`}>
+                <Play size={17} fill="currentColor" aria-hidden="true" /> Watch in 3D
+              </Link>
+            )}
           </div>
         </motion.article>
 
@@ -175,6 +187,19 @@ export function TodayView() {
           </motion.article>
         </div>
       </section>
+
+      <ContinueCard />
+
+      <TodayExtras />
+
+      <Achievements />
+
+      {profile.completedStories.length >= CORE_STORY_DAYS && (
+        <motion.div className="celebration-strip" {...enter(0.08)}>
+          <Sparkles size={18} />
+          You have explored every story. Revisit one, or follow today’s life question.
+        </motion.div>
+      )}
 
       <RhythmSection plan={plan} />
     </div>

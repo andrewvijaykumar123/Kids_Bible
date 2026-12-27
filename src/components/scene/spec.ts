@@ -1,3 +1,5 @@
+import { castFor, type Trait } from "./cast";
+
 export type Sky = "day" | "dawn" | "dusk" | "night" | "storm" | "fire" | "desert" | "gold";
 export type Land =
   | "garden" | "desert" | "wilderness" | "river" | "sea" | "mountain" | "city" | "temple"
@@ -18,6 +20,8 @@ export interface SceneSpec {
   hue: number;
   /** Figures as [kind, x percent]. */
   figs: [FigKind, number][];
+  /** Extra detail for each figure, in the same order. */
+  traits?: (Trait | undefined)[];
   /** Props; the first is the signature element that moves in the glimpse. */
   props: PropId[];
   fx: Fx[];
@@ -300,13 +304,13 @@ export function sceneSpecFor(input: SceneInput): SceneSpec {
   if (props.length === 0) props.push("star");
   const kinds = all(text, FIG_RULES, 3);
   if (kinds.length === 0) kinds.push(THEME_FIG[input.theme] ?? PLAIN_KINDS[h % PLAIN_KINDS.length]);
-  if (kinds.length === 1 && h % 2 === 0) kinds.push(PLAIN_KINDS[(h >> 3) % PLAIN_KINDS.length] === kinds[0] ? "child" : PLAIN_KINDS[(h >> 3) % PLAIN_KINDS.length]);
+  if (kinds.length === 1 && h % 2 === 0) kinds.push(PLAIN_KINDS[(h >>> 3) % PLAIN_KINDS.length] === kinds[0] ? "child" : PLAIN_KINDS[(h >>> 3) % PLAIN_KINDS.length]);
 
   const xs = kinds.length === 1 ? [46 + (h % 9)] : kinds.length === 2 ? [32, 60] : [22, 48, 74];
   const figs = kinds.map((kind, i): [FigKind, number] => [kind, xs[i]]);
   const fx = all(text, FX_RULES, 2);
 
-  const base: SceneSpec = { sky, land, hue: (h % 37) - 18, figs, props, fx };
+  const base: SceneSpec = { sky, land, hue: (h % 37) - 18, figs, props, fx, ...castFor(input.slug) };
   const tuned = TUNED[input.slug];
   const override = OVERRIDES[input.slug] ?? (tuned && { sky: tuned[0], land: tuned[1], props: tuned[2], ...(tuned[3] && { fx: tuned[3] }) });
   return override ? { ...base, ...override } : base;

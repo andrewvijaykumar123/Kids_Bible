@@ -177,7 +177,6 @@
 .bible-reader-ref { margin: 0.45rem 0 0; color: var(--ink-soft); font-size: 0.84rem; font-weight: 750; }
 .bible-reader-tools { display: flex; align-items: center; gap: 0.5rem; flex-shrink: 0; }
 .bible-reader-tools .button { min-height: 44px; padding: 0.6rem 0.95rem; font-size: 0.89rem; }
-.bible-stop-button { border: 1px solid var(--line); background: var(--paper); }
 .bible-voice-note { max-width: 170px; color: var(--ink-soft); font-size: 0.75rem; line-height: 1.4; }
 
 .bible-chapter-strip {

@@ -2,7 +2,7 @@ import { ArrowRight, BookHeart, Check, Sparkles, Star } from "lucide-react";
 import Link from "next/link";
 import { Reveal } from "@/components/motion";
 import { PwaInstallButton } from "@/components/pwa-install";
-import { StoryArtwork } from "@/components/story-artwork";
+import { StoryPoster } from "@/components/story-poster";
 import { catalogMinutes } from "@/content/stories/catalog";
 
 export function LandingHero() {
@@ -44,7 +44,7 @@ export function LandingHero() {
 
       <Reveal className="hero-stage" delay={0.12}>
         <div className="hero-art">
-          <StoryArtwork art="shepherd" title="The good shepherd" priority />
+          <StoryPoster slug="the-good-shepherd" title="The good shepherd" className="story-artwork" priority />
           <span className="hero-orb hero-orb-one" aria-hidden="true">✦</span>
           <span className="hero-orb hero-orb-two" aria-hidden="true">✦</span>
         </div>
