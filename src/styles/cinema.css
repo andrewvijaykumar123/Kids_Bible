@@ -30,6 +30,10 @@ html[data-cinema="on"] .app-main :is(.library-heading, .today-heading, .bible-he
 }
 html[data-cinema="on"] .app-main .reader-topbar { margin-bottom: 0.8rem; padding: 0.4rem 0.9rem; }
 html[data-cinema="on"] .marketing main > section:not(.hero) { border-radius: 34px; background-color: rgba(var(--cream-rgb), 0.88); backdrop-filter: blur(14px); padding-inline: clamp(1rem, 3vw, 2.6rem); margin-block: 1.2rem; }
+/* These carry a small top and large bottom padding for the plain page; on a visible panel that reads as off-centre. */
+html[data-cinema="on"] .marketing main > :is(.stories-section, .verse-section) { padding-block: clamp(2.5rem, 6vw, 4.5rem); }
+/* The safety card is the only thing on its panel, so the frame around it is even on all four sides. */
+html[data-cinema="on"] .marketing main > .safe-section { padding-block: clamp(1rem, 3vw, 2.6rem); }
 html[data-cinema="on"] :is(.site-footer, .welcome-shell .product-signature) { border-radius: 26px 26px 0 0; background: rgba(var(--cream-rgb), 0.92); padding-inline: 1.4rem; }
 html[data-cinema="on"] .hero-copy { border-radius: 34px; background: rgba(var(--cream-rgb), 0.92); backdrop-filter: blur(16px) saturate(1.3); box-shadow: 0 30px 80px rgba(8, 24, 30, 0.24); padding: clamp(1.2rem, 3vw, 2.4rem); }
 html[data-cinema="on"] :is(.hero-art, .hero-sticker) { visibility: hidden; }
