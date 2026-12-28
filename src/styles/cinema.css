@@ -34,6 +34,10 @@ html[data-cinema="on"] .marketing main > section:not(.hero) { border-radius: 34p
 html[data-cinema="on"] .marketing main > :is(.stories-section, .verse-section) { padding-block: clamp(2.5rem, 6vw, 4.5rem); }
 /* The safety card is the only thing on its panel, so the frame around it is even on all four sides. */
 html[data-cinema="on"] .marketing main > .safe-section { padding-block: clamp(1rem, 3vw, 2.6rem); }
+/* This section is a dark band on the plain page; on the themed panel its pale text needs the theme's own ink. */
+html[data-cinema="on"] .marketing .final-cta h2 { color: var(--ink); }
+html[data-cinema="on"] .marketing .final-cta :is(p, .eyebrow) { color: var(--ink-soft); }
+html[data-cinema="on"] .marketing .final-cta .button-cream { color: #fffdf7; background: var(--ink-fill); }
 html[data-cinema="on"] :is(.site-footer, .welcome-shell .product-signature) { border-radius: 26px 26px 0 0; background: rgba(var(--cream-rgb), 0.92); padding-inline: 1.4rem; }
 /* On the welcome page this strip floats above the page bottom, so it is a closed panel with even padding. */
 html[data-cinema="on"] .welcome-shell .product-signature { border-radius: 26px; padding-block: 1rem; }
