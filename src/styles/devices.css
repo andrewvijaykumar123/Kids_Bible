@@ -126,7 +126,7 @@
   :root[data-tv="true"] .app-header,
   :root[data-tv="true"] .bottom-nav { display: none; }
   :root[data-tv="true"] .desktop-rail { display: flex; }
-  :root[data-tv="true"] .app-main { width: auto; margin-left: calc(1.4rem + 205px); }
+  :root[data-tv="true"] .app-main { width: auto; margin-left: calc(1.4rem + var(--rail-w)); }
 }
 
 /* ---------- Stories library: a clear control bar and a readable story map ---------- */
@@ -318,11 +318,10 @@ html[data-motion="reduced"] .era-node, html[data-motion="off"] .era-node { trans
 
 /* ---------- Side menu on short screens: small TVs and low laptop windows ---------- */
 @media (min-width: 900px) and (max-height: 640px) {
-  .desktop-rail { top: 0.8rem; bottom: 0.8rem; padding-block: 0.8rem; overflow-y: auto; }
-  .desktop-rail > .brand { margin-block: 0 0.6rem; }
-  .desktop-rail nav { gap: 0.1rem; }
-  .rail-note { display: none; }
-  .rail-theme { margin-block: 0.5rem 0; }
+  .app-frame .desktop-rail { top: 0.8rem; bottom: 0.8rem; padding-block: 0.8rem; }
+  .app-frame .desktop-rail > .brand { margin-block: 0 0.6rem; }
+  .app-frame .desktop-rail nav { gap: 0.1rem; }
+  .app-frame .rail-theme { margin-block: 0.5rem 0; }
   :root[data-tv="true"] .rail-link { min-height: 46px; }
 }
 
