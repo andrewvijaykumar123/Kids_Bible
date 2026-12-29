@@ -17,6 +17,12 @@ rmSync(work, { recursive: true });
 const browser = await chromium.launch({ channel: "chromium", args: ["--ignore-gpu-blocklist", "--enable-gpu", ...(process.platform === "win32" ? ["--use-angle=d3d11"] : [])] });
 const open = async () => {
   const page = await browser.newPage({ viewport: { width: 640, height: 400 } });
+  // The studio needs a real address so that it can fetch the 3D figures.
+  await page.route("http://studio.test/**", (route) => {
+    const { pathname } = new URL(route.request().url());
+    return pathname.startsWith("/actors/") ? route.fulfill({ path: path.join(process.cwd(), "public", path.normalize(pathname)) }) : route.fulfill({ contentType: "text/html", body: "<!doctype html>" });
+  });
+  await page.goto("http://studio.test/");
   await page.setContent('<div id="host" style="width:640px;height:400px"></div>');
   await page.addScriptTag({ content: code });
   return page;

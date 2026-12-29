@@ -5,8 +5,8 @@ import { bronze, gold, noise, plain, random, surface } from "@/cinema/materials"
 import { sculpt, type Blob } from "@/cinema/sculpt";
 
 const SKIN = ["#cf9468", "#b97f58", "#dba679", "#a56e4a"];
-const HAIR = ["#33231f", "#46302a", "#5e3f2e"];
-const ROBES: Record<FigKind, string[]> = {
+export const HAIR = ["#33231f", "#46302a", "#5e3f2e"];
+export const ROBES: Record<FigKind, string[]> = {
   man: ["#c39458", "#7f9a72", "#b56a4c"],
   woman: ["#c4606a", "#5f8fb8", "#d9a552"],
   child: ["#e8b45c", "#93b574", "#e08468"],
@@ -17,7 +17,7 @@ const ROBES: Record<FigKind, string[]> = {
   prophet: ["#a8a294", "#8b7a68"],
   jesus: ["#f8f0de"],
 };
-const MANTLES: Record<FigKind, string | null> = {
+export const MANTLES: Record<FigKind, string | null> = {
   man: "#6d5a4c", woman: "#ecd8b0", child: null, king: "#d8a03c", angel: null,
   shepherd: "#7f6a4c", warrior: "#8c3834", prophet: "#c4b8a0", jesus: "#b8504a",
 };

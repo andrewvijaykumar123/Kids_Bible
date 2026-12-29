@@ -1,4 +1,4 @@
-import { BoxGeometry, CylinderGeometry, DoubleSide, ExtrudeGeometry, Group, LatheGeometry, Mesh, MeshBasicMaterial, MeshStandardMaterial, PlaneGeometry, PointLight, Shape, Vector2, type BufferGeometry, type Material } from "three";
+import { BoxGeometry, CylinderGeometry, DoubleSide, ExtrudeGeometry, Group, LatheGeometry, Mesh, MeshBasicMaterial, MeshStandardMaterial, PlaneGeometry, PointLight, Shape, Vector2, type BufferGeometry, type Material, type Object3D } from "three";
 import type { Land } from "@/components/scene/spec";
 import { fbm, plain, random, surface } from "@/cinema/materials";
 import { makeTree } from "@/cinema/nature";
@@ -8,7 +8,7 @@ import { sculpt } from "@/cinema/sculpt";
 interface Place { group: Group; ticks: Array<(time: number) => void> }
 
 /** Builds the setting behind the actors for each kind of place. */
-export function makePlace(land: Land, seed: number, height: (x: number, z: number) => number, options: { night: boolean; leaves: number; rich: boolean; room: boolean }): Place {
+export function makePlace(land: Land, seed: number, height: (x: number, z: number) => number, options: { night: boolean; leaves: number; rich: boolean; room: boolean; home: (() => Object3D) | null }): Place {
   const group = new Group();
   const ticks: Place["ticks"] = [];
   const next = random(seed + 21);
@@ -26,6 +26,14 @@ export function makePlace(land: Land, seed: number, height: (x: number, z: numbe
   const dark = plain("#1f150d");
 
   const house = (x: number, z: number, scale = 1) => {
+    const modelled = options.home?.();
+    if (modelled) {
+      modelled.scale.setScalar(scale * (1 + next() * 0.18));
+      modelled.position.set(x, height(x, z) - 0.05, z);
+      modelled.rotation.y = (next() - 0.5) * 0.6 + Math.atan2(-x, 14) * 0.6;
+      group.add(modelled);
+      return;
+    }
     const home = new Group();
     const [w, h, d] = [(2.6 + next() * 1.8) * scale, (2.3 + next() * 1.3) * scale, (2.4 + next() * 1.4) * scale];
     const wall = walls[Math.floor(next() * walls.length)];

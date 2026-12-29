@@ -1,4 +1,4 @@
-const VERSION = "kids-bible-v27";
+const VERSION = "kids-bible-v28";
 const SHELL_CACHE = `${VERSION}-shell`;
 const PAGES_CACHE = `${VERSION}-pages`;
 const ASSETS_CACHE = `${VERSION}-assets`;
@@ -178,8 +178,8 @@ self.addEventListener("fetch", (event) => {
     return;
   }
 
-  // Pictures keep the same address when they are redrawn, so show the saved one and refresh it.
-  if (request.destination === "image" && !url.pathname.startsWith("/_next/static/")) {
+  // Pictures and 3D figures keep the same address when they are redrawn, so show the saved one and refresh it.
+  if ((request.destination === "image" || url.pathname.startsWith("/actors/")) && !url.pathname.startsWith("/_next/static/")) {
     event.respondWith(staleWhileRevalidate(request, event, ASSETS_CACHE));
     return;
   }

@@ -17,7 +17,7 @@ export function setPalette(light: Light, power: number): void {
   palette.level.value = light.level;
 }
 
-export type Finish = "solid" | "skin" | "leaf" | "ground" | "water";
+export type Finish = "solid" | "skin" | "cloth" | "leaf" | "ground" | "water";
 
 const PARS = /* glsl */ `#include <common>
 uniform float pKey, pLevel, pMask; uniform vec3 pShade; varying vec3 vPaint;
@@ -65,11 +65,11 @@ export function paint(material: MeshStandardMaterial, finish: Finish = "solid"):
   material.roughness = 1;
   material.normalScale.multiplyScalar(finish === "leaf" ? 0 : 0.45);
   const defines = [
-    `#define PAINT_BRUSH ${finish === "skin" ? ".03" : finish === "solid" ? ".16" : ".34"}`,
-    `#define PAINT_EDGE ${finish === "ground" ? ".2" : finish === "skin" ? ".34" : finish === "leaf" ? ".12" : ".07"}`,
+    `#define PAINT_BRUSH ${finish === "skin" ? ".03" : finish === "cloth" ? ".09" : finish === "solid" ? ".16" : ".34"}`,
+    `#define PAINT_EDGE ${finish === "ground" ? ".2" : finish === "skin" ? ".34" : finish === "leaf" ? ".12" : finish === "cloth" ? ".17" : ".07"}`,
     // Alpha tells the ink pass how strongly to outline; glass and water must keep theirs for blending.
-    `#define PAINT_INK ${material.transparent ? "1." : finish === "solid" || finish === "skin" ? "1." : "0."}`,
-    finish === "solid" ? "#define PAINT_RIM" : "",
+    `#define PAINT_INK ${material.transparent ? "1." : finish === "solid" || finish === "skin" || finish === "cloth" ? "1." : "0."}`,
+    finish === "solid" || finish === "cloth" ? "#define PAINT_RIM" : "",
     finish === "water" ? "#define PAINT_WATER" : "",
     shine ? "#define PAINT_SHINE" : "",
   ].filter(Boolean).join("\n");

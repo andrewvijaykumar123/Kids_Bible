@@ -136,7 +136,9 @@ function beast(b: Beast, cell: number): Group {
 const animalCache = new Map<string, Group>();
 function animal(name: string, make: () => Group): Group {
   if (!animalCache.has(name)) animalCache.set(name, make());
-  return animalCache.get(name)!.clone();
+  const one = animalCache.get(name)!.clone();
+  one.name = name;
+  return one;
 }
 
 export const sheep = () => animal("sheep", () => beast({ body: "#e5dcc8", legs: "#40352b", long: 0.62, tall: 0.66, thick: 0.22, neck: 0.16, head: 0.15, fuzz: 0.055, tail: 0.1 }, 0.026));
