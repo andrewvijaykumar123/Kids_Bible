@@ -34,9 +34,14 @@ html[data-cinema="on"] .marketing main > section:not(.hero) { border-radius: 34p
 html[data-cinema="on"] .marketing main > :is(.stories-section, .verse-section) { padding-block: clamp(2.5rem, 6vw, 4.5rem); }
 /* The safety card is the only thing on its panel, so the frame around it is even on all four sides. */
 html[data-cinema="on"] .marketing main > .safe-section { padding-block: clamp(1rem, 3vw, 2.6rem); }
-html[data-cinema="on"] :is(.site-footer, .welcome-shell .product-signature) { border-radius: 26px 26px 0 0; background: rgba(var(--cream-rgb), 0.92); padding-inline: 1.4rem; }
-/* On the welcome page this strip floats above the page bottom, so it is a closed panel with even padding. */
-html[data-cinema="on"] .welcome-shell .product-signature { border-radius: 26px; padding-block: 1rem; }
+/* This section is a dark band on the plain page; on the themed panel its pale text needs the theme's own ink. */
+html[data-cinema="on"] .marketing .final-cta h2 { color: var(--ink); }
+html[data-cinema="on"] .marketing .final-cta :is(p, .eyebrow) { color: var(--ink-soft); }
+html[data-cinema="on"] .marketing .final-cta .button-cream { color: #fffdf7; background: var(--ink-fill); }
+html[data-cinema="on"] :is(.site-footer, .welcome-shell .product-signature) { border-radius: 26px; background: rgba(var(--cream-rgb), 0.92); padding-inline: 1.4rem; }
+/* Both float above the page bottom, so each is a closed panel with scenery showing all the way round. */
+html[data-cinema="on"] .site-footer { margin-bottom: calc(1.2rem + env(safe-area-inset-bottom, 0px)); padding-block: clamp(1.4rem, 3vw, 2.2rem); }
+html[data-cinema="on"] .welcome-shell .product-signature { padding-block: 1rem; }
 html[data-cinema="on"] .hero-copy { border-radius: 34px; background: rgba(var(--cream-rgb), 0.92); backdrop-filter: blur(16px) saturate(1.3); box-shadow: 0 30px 80px rgba(8, 24, 30, 0.24); padding: clamp(1.2rem, 3vw, 2.4rem); }
 html[data-cinema="on"] :is(.hero-art, .hero-sticker) { visibility: hidden; }
 
