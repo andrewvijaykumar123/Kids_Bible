@@ -7,21 +7,23 @@ import type { Land, Sky } from "@/components/scene/spec";
 import { fbm, noise, random, RELIEF, surface } from "@/cinema/materials";
 
 export interface Light {
-  top: string; mid: string; low: string; sun: string; power: number; fill: number;
+  top: string; mid: string; low: string; sun: string; power: number;
   /** Sun height and direction in degrees. */
   height: number; turn: number;
-  clouds: number; cloudLit: string; cloudDark: string; stars: number; haze: number; exposure: number; ground: string;
+  clouds: number; cloudLit: string; cloudDark: string; stars: number; haze: number; exposure: number;
+  /** Colour washed over everything the sun does not reach, and how bright the sunlit side is. */
+  shade: string; level: number;
 }
 
 export const LIGHTS: Record<Sky, Light> = {
-  day: { top: "#2f6fb5", mid: "#7fb2dc", low: "#dbe8ec", sun: "#fff0d2", power: 3.6, fill: 0.75, height: 42, turn: 48, clouds: 0.5, cloudLit: "#ffffff", cloudDark: "#a9bccd", stars: 0, haze: 0.0085, exposure: 0.82, ground: "#8a7a5c" },
-  dawn: { top: "#31507f", mid: "#c98d86", low: "#ffcf94", sun: "#ffbf80", power: 3.5, fill: 0.85, height: 13, turn: 128, clouds: 0.55, cloudLit: "#ffc9a0", cloudDark: "#7e6c86", stars: 0.1, haze: 0.008, exposure: 0.95, ground: "#6d5a4a" },
-  dusk: { top: "#262f5c", mid: "#8b5c78", low: "#f0a878", sun: "#ffb27d", power: 3.1, fill: 0.75, height: 11, turn: 222, clouds: 0.6, cloudLit: "#ff9f76", cloudDark: "#4d3f5e", stars: 0.25, haze: 0.0085, exposure: 1, ground: "#5a4a48" },
-  night: { top: "#050a1e", mid: "#0f1d40", low: "#26365e", sun: "#a9c0ff", power: 1.5, fill: 0.8, height: 38, turn: 70, clouds: 0.3, cloudLit: "#5d6f9c", cloudDark: "#0d1530", stars: 1, haze: 0.009, exposure: 1.75, ground: "#1a2030" },
-  storm: { top: "#1d242d", mid: "#39444f", low: "#6e7a82", sun: "#b9c8d6", power: 1.2, fill: 0.8, height: 48, turn: 30, clouds: 0.95, cloudLit: "#76828d", cloudDark: "#161b22", stars: 0, haze: 0.022, exposure: 0.95, ground: "#33393c" },
-  fire: { top: "#1c1116", mid: "#5b2620", low: "#e0702c", sun: "#ff8a42", power: 2.8, fill: 0.5, height: 8, turn: 165, clouds: 0.8, cloudLit: "#e8733a", cloudDark: "#22141a", stars: 0.1, haze: 0.018, exposure: 0.95, ground: "#4a2c22" },
-  desert: { top: "#4b86bd", mid: "#b9cbd0", low: "#f5dcae", sun: "#ffe4b0", power: 3.9, fill: 0.7, height: 34, turn: 60, clouds: 0.18, cloudLit: "#fff7e8", cloudDark: "#d2bfa0", stars: 0, haze: 0.012, exposure: 0.8, ground: "#b08d5c" },
-  gold: { top: "#2f69a8", mid: "#a9c3cf", low: "#ffdf9f", sun: "#ffcf82", power: 4.3, fill: 0.8, height: 21, turn: 118, clouds: 0.5, cloudLit: "#ffe4b2", cloudDark: "#9fa6b4", stars: 0, haze: 0.0065, exposure: 0.88, ground: "#8a6f48" },
+  day: { top: "#1f6fd0", mid: "#57aeea", low: "#c4ecf5", sun: "#fff3d6", power: 3.6, height: 46, turn: 48, clouds: 0.62, cloudLit: "#fffdf4", cloudDark: "#a5c6e8", stars: 0, haze: 0.0062, exposure: 1, shade: "#93a5d8", level: 1.12 },
+  dawn: { top: "#5a86c8", mid: "#f0b3b0", low: "#ffe0ac", sun: "#ffd6a0", power: 3.5, height: 16, turn: 118, clouds: 0.6, cloudLit: "#ffe6cb", cloudDark: "#c39cbd", stars: 0.08, haze: 0.0068, exposure: 1, shade: "#a89acb", level: 1.08 },
+  dusk: { top: "#3b4a94", mid: "#c9789a", low: "#ffbd85", sun: "#ffc08c", power: 3.1, height: 14, turn: 226, clouds: 0.64, cloudLit: "#ffb992", cloudDark: "#7c5f96", stars: 0.25, haze: 0.0072, exposure: 1, shade: "#8276b4", level: 1 },
+  night: { top: "#0b1a4a", mid: "#1d3f7d", low: "#4a78a8", sun: "#c3d6ff", power: 1.5, height: 38, turn: 70, clouds: 0.42, cloudLit: "#6f8fc6", cloudDark: "#203a72", stars: 1, haze: 0.0075, exposure: 1, shade: "#33468a", level: 0.66 },
+  storm: { top: "#506878", mid: "#5b7786", low: "#9db3b4", sun: "#cfdfe4", power: 1.2, height: 48, turn: 30, clouds: 0.95, cloudLit: "#93a8b0", cloudDark: "#3a4f5e", stars: 0, haze: 0.016, exposure: 1, shade: "#62788f", level: 0.84 },
+  fire: { top: "#3a1f3a", mid: "#94403c", low: "#ff9a4a", sun: "#ffae6a", power: 2.8, height: 10, turn: 150, clouds: 0.8, cloudLit: "#ff9a5c", cloudDark: "#5e2c42", stars: 0.1, haze: 0.014, exposure: 1, shade: "#8a5478", level: 0.98 },
+  desert: { top: "#2f86cf", mid: "#86c8e2", low: "#fbeac2", sun: "#fff0c8", power: 3.9, height: 38, turn: 60, clouds: 0.4, cloudLit: "#fffaf0", cloudDark: "#c9cfdc", stars: 0, haze: 0.0085, exposure: 1, shade: "#a79dc8", level: 1.12 },
+  gold: { top: "#2c7ccb", mid: "#8ccbe0", low: "#fff0c0", sun: "#ffe2a4", power: 4.1, height: 28, turn: 104, clouds: 0.6, cloudLit: "#fff4d8", cloudDark: "#b3bfdc", stars: 0, haze: 0.0056, exposure: 1, shade: "#9c9ecb", level: 1.14 },
 };
 
 export function sunDirection(light: Light): Vector3 {
@@ -38,30 +40,59 @@ varying vec3 vDir;
 float hash(vec2 p){ p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
 float vnoise(vec2 p){ vec2 i = floor(p), f = fract(p); f = f*f*(3.0-2.0*f);
   return mix(mix(hash(i), hash(i+vec2(1,0)), f.x), mix(hash(i+vec2(0,1)), hash(i+vec2(1,1)), f.x), f.y); }
-float fbm(vec2 p){ float v = 0.0, a = 0.5; for(int i=0;i<6;i++){ v += a*vnoise(p); p = mat2(1.6,1.2,-1.2,1.6)*p; a *= 0.5; } return v; }
+float fbm(vec2 p){ float v = 0.0, a = 0.5; for(int i=0;i<4;i++){ v += a*vnoise(p); p = mat2(1.6,1.2,-1.2,1.6)*p; a *= 0.5; } return v; }
+// Round puffs of three sizes, packed like a cauliflower.
+float puff(vec2 p){ vec2 i = floor(p), f = fract(p); float d = 1.0;
+  for(int y=-1;y<=1;y++) for(int x=-1;x<=1;x++){ vec2 g = vec2(x, y); float r = hash(i + g); vec2 o = g + vec2(r, hash(i + g + 17.0)) * 0.7 + 0.15 - f; d = min(d, dot(o, o)); }
+  return 1.0 - sqrt(d); }
+float billow(vec2 p){ return puff(p) * 0.56 + puff(p * 2.3 + 3.1) * 0.28 + puff(p * 5.1 + 7.7) * 0.16; }
+// Height of a bank of cumulus standing on the horizon: positive inside the cloud.
+float bank(vec2 q, float seed, float tall){
+  float mass = smoothstep(0.32, 0.72, vnoise(vec2(q.x * 0.75 + seed, seed)) * 0.7 + vnoise(vec2(q.x * 1.9 + seed, 4.0)) * 0.3);
+  return mass * tall - q.y + (billow(q * 2.6 + seed) - 0.62) * 0.55 * (0.06 + mass * 1.15);
+}
 void main(){
   vec3 d = normalize(vDir);
   float h = max(d.y, 0.0);
-  vec3 col = mix(low, mid, smoothstep(0.0, 0.22, h));
-  col = mix(col, top, smoothstep(0.12, 0.75, h));
+  float brush = fbm(vec2(atan(d.x, -d.z) * 3.0, d.y * 9.0)) - 0.45;
+  float hh = h + brush * 0.045;
+  vec3 col = mix(low, mid, smoothstep(0.0, 0.26, hh));
+  col = mix(col, top, smoothstep(0.16, 0.7, hh));
   float s = max(dot(d, sunDir), 0.0);
-  col += sunColor * (pow(s, 7.0) * 0.26 + pow(s, 60.0) * 0.45) * (1.0 - moon * 0.72);
+  col += sunColor * (pow(s, 7.0) * 0.12 + pow(s, 60.0) * 0.25) * (1.0 - moon * 0.72);
   if(stars > 0.0 && d.y > 0.0){
-    vec2 g = d.xz / (d.y + 0.35) * 90.0; vec2 c = floor(g); float r = hash(c);
+    vec2 g = d.xz / (d.y + 0.35) * 70.0; vec2 c = floor(g); float r = hash(c);
     float dist = length(fract(g) - 0.5 - (vec2(hash(c+7.0), hash(c+3.0)) - 0.5) * 0.6);
     float twinkle = 0.75 + 0.25 * sin(time * (1.0 + r * 3.0) + r * 40.0);
-    col += vec3(0.9,0.94,1.0) * step(0.93, r) * smoothstep(0.13, 0.0, dist) * twinkle * stars * smoothstep(0.02, 0.3, d.y) * 1.6;
+    col += vec3(1.0,0.97,0.86) * step(0.92, r) * smoothstep(0.16, 0.05, dist) * twinkle * stars * smoothstep(0.02, 0.3, d.y);
     float band = fbm(d.xz * 3.0 + d.y) * smoothstep(0.55, 0.0, abs(d.x * 0.7 + d.z * 0.5 - d.y * 0.2));
-    col += vec3(0.28,0.32,0.5) * band * 0.35 * stars;
+    col += vec3(0.24,0.34,0.56) * band * 0.4 * stars;
   }
-  col += sunColor * smoothstep(0.99935, 0.99965, s) * mix(5.0, 1.7, moon);
-  if(d.y > 0.0){
-    vec2 p = d.xz / (d.y + 0.14) * 1.15 + vec2(time * 0.006, time * 0.002);
-    float n = fbm(p + fbm(p * 0.7) * 0.7);
-    float cover = smoothstep(1.02 - clouds * 0.72, 1.28 - clouds * 0.62, n * 1.55);
-    float lit = clamp(fbm(p + sunDir.xz * 0.22) * -1.6 + n * 1.6 + 0.55, 0.0, 1.0);
-    vec3 cc = mix(cloudDark, cloudLit, lit) + sunColor * pow(s, 10.0) * 0.35 * (1.0 - moon);
-    col = mix(col, cc, cover * smoothstep(0.0, 0.16, d.y) * 0.94);
+  col = mix(col, sunColor * 1.15, smoothstep(0.9985, 0.9989, s) * mix(0.9, 1.0, moon));
+  if(d.y > -0.05){
+    // Thin brushed cloud high overhead.
+    vec2 p = d.xz / (max(d.y, 0.0) + 0.2) * vec2(0.8, 1.5) + vec2(time * 0.004, 0.0);
+    float veil = smoothstep(1.05 - clouds * 0.6, 1.4 - clouds * 0.6, fbm(p + fbm(p * 0.6)) * 1.6);
+    col = mix(col, mix(cloudDark, cloudLit, 0.75), veil * smoothstep(0.12, 0.45, d.y) * mix(0.55, 0.95, smoothstep(0.75, 0.95, clouds)));
+    // Two banks of cumulus; the nearer one drifts faster and stands taller.
+    float az = atan(d.x, -d.z);
+    vec2 toSun = normalize(vec2(sin(atan(sunDir.x, -sunDir.z) - az), 0.75)) * 0.09;
+    for(int i = 0; i < 2; i++){
+      float near = float(i);
+      vec2 q = vec2(az * mix(2.6, 1.9, near) + time * mix(0.0015, 0.003, near), (d.y - 0.01) * mix(3.4, 2.5, near));
+      float seed = mix(11.0, 4.0, near), tall = clouds * mix(0.75, 1.25, near);
+      float body = bank(q, seed, tall);
+      float cover = smoothstep(0.0, 0.035, body);
+      if(cover > 0.0){
+        float lit = (body - bank(q + toSun, seed, tall)) * 2.6 + 0.46 + brush * 0.3 + smoothstep(0.5, 0.0, body) * 0.25;
+        vec3 cc = mix(cloudDark, mix(cloudDark, cloudLit, 0.6), smoothstep(0.1, 0.34, lit));
+        cc = mix(cc, cloudLit, smoothstep(0.46, 0.64, lit));
+        // Feet of the clouds melt into the haze.
+        cc = mix(mix(low, cc, 0.35), cc, smoothstep(0.0, 0.4, q.y));
+        cc = mix(mix(cc, mid, 0.3), cc, near);
+        col = mix(col, cc, cover);
+      }
+    }
   }
   gl_FragColor = vec4(col, 1.0);
   #include <tonemapping_fragment>
@@ -90,19 +121,19 @@ export function makeSky(light: Light): { mesh: Mesh; material: ShaderMaterial } 
 interface Soil { low: string; high: string; rock: string; hills: number; near: number; grass: number; grassColor: string; rocks: number }
 
 export const SOIL: Record<Land, Soil> = {
-  garden: { low: "#4c5a2c", high: "#6d7a3c", rock: "#7d766a", hills: 9, near: 0.35, grass: 1, grassColor: "#5f8a35", rocks: 14 },
-  field: { low: "#75683a", high: "#95864c", rock: "#857b68", hills: 11, near: 0.4, grass: 1, grassColor: "#93993f", rocks: 16 },
-  desert: { low: "#c39a62", high: "#dbb880", rock: "#a67c50", hills: 13, near: 0.7, grass: 0.03, grassColor: "#a39050", rocks: 26 },
-  wilderness: { low: "#a8845a", high: "#c09c6e", rock: "#8d6a4a", hills: 24, near: 0.6, grass: 0.09, grassColor: "#938a4c", rocks: 70 },
-  river: { low: "#6b6038", high: "#84784a", rock: "#7f786c", hills: 12, near: 0.3, grass: 0.8, grassColor: "#6f8d3c", rocks: 34 },
-  sea: { low: "#b89c70", high: "#cdb385", rock: "#7c7266", hills: 12, near: 0.2, grass: 0.05, grassColor: "#8a8a4a", rocks: 34 },
-  mountain: { low: "#77705a", high: "#8f8670", rock: "#6f685e", hills: 42, near: 0.8, grass: 0.3, grassColor: "#7c8348", rocks: 80 },
-  city: { low: "#a48d68", high: "#b8a27c", rock: "#8f8068", hills: 14, near: 0.15, grass: 0.04, grassColor: "#8b8a4c", rocks: 16 },
-  temple: { low: "#a99878", high: "#bcab8a", rock: "#978870", hills: 12, near: 0.1, grass: 0, grassColor: "#8b8a4c", rocks: 6 },
-  palace: { low: "#a08d6c", high: "#b3a07c", rock: "#978870", hills: 10, near: 0.05, grass: 0, grassColor: "#8b8a4c", rocks: 4 },
-  village: { low: "#9d835c", high: "#b39a70", rock: "#8c7c64", hills: 13, near: 0.25, grass: 0.16, grassColor: "#8c8f4a", rocks: 24 },
-  tomb: { low: "#7c7450", high: "#948a62", rock: "#8c8272", hills: 16, near: 0.35, grass: 0.6, grassColor: "#728a40", rocks: 40 },
-  prison: { low: "#5d564c", high: "#6d655a", rock: "#5d564c", hills: 2, near: 0.04, grass: 0, grassColor: "#777", rocks: 0 },
+  garden: { low: "#5f9a3c", high: "#8fc04e", rock: "#9aa09a", hills: 9, near: 0.35, grass: 1, grassColor: "#79b843", rocks: 14 },
+  field: { low: "#7fa746", high: "#b4c65a", rock: "#a5a294", hills: 11, near: 0.4, grass: 1, grassColor: "#9cc24c", rocks: 16 },
+  desert: { low: "#dfb272", high: "#f2d294", rock: "#c58c5c", hills: 13, near: 0.7, grass: 0.03, grassColor: "#b3a852", rocks: 26 },
+  wilderness: { low: "#c79c66", high: "#dbbb80", rock: "#a97e5c", hills: 24, near: 0.6, grass: 0.12, grassColor: "#a3aa50", rocks: 70 },
+  river: { low: "#7ea348", high: "#a5bf5c", rock: "#9aa09c", hills: 12, near: 0.3, grass: 0.9, grassColor: "#83ba48", rocks: 34 },
+  sea: { low: "#dcc08a", high: "#f0dca6", rock: "#94938e", hills: 12, near: 0.2, grass: 0.05, grassColor: "#9fae56", rocks: 34 },
+  mountain: { low: "#7f9a56", high: "#a9b56c", rock: "#8d929a", hills: 42, near: 0.8, grass: 0.5, grassColor: "#8aae50", rocks: 80 },
+  city: { low: "#cdb084", high: "#dfc79a", rock: "#b0a084", hills: 14, near: 0.15, grass: 0.06, grassColor: "#95ac52", rocks: 16 },
+  temple: { low: "#d2c09a", high: "#e4d6b2", rock: "#b8aa8c", hills: 12, near: 0.1, grass: 0, grassColor: "#95ac52", rocks: 6 },
+  palace: { low: "#c8b088", high: "#dac8a0", rock: "#b8aa8c", hills: 10, near: 0.05, grass: 0, grassColor: "#95ac52", rocks: 4 },
+  village: { low: "#c2a672", high: "#d6bf88", rock: "#aa9c80", hills: 13, near: 0.25, grass: 0.3, grassColor: "#93b550", rocks: 24 },
+  tomb: { low: "#80a04e", high: "#a4b866", rock: "#a29f98", hills: 16, near: 0.35, grass: 0.8, grassColor: "#82b44a", rocks: 40 },
+  prison: { low: "#7c7680", high: "#8e8890", rock: "#7c7680", hills: 2, near: 0.04, grass: 0, grassColor: "#777", rocks: 0 },
 };
 
 /** Ground height; flat enough to act on near the middle, rising to hills far away. */
@@ -164,6 +195,7 @@ export function makeGround(land: Land, seed: number, height: (x: number, z: numb
   if (paved) material.normalMap.repeat.setScalar(0.8);
   material.normalMap.needsUpdate = true;
   material.normalScale = new Vector2(1.1, 1.1);
+  material.userData.finish = "ground";
   const mesh = new Mesh(geometry, material);
   mesh.receiveShadow = true;
   return mesh;
@@ -180,11 +212,19 @@ export function makeWater(light: Light, level: number, wide: boolean): Mesh {
     const f = (v: number) => (Math.sign(v) * (Math.abs(v) / 160) ** 2.1) * 160;
     position.setXYZ(i, f(position.getX(i)), 0, f(position.getZ(i)));
   }
-  const material = new MeshStandardMaterial({ color: new Color(light.mid).multiplyScalar(0.16).lerp(new Color("#08262e"), 0.5), roughness: 0.09, metalness: 0.02, envMapIntensity: 1.25, transparent: true, opacity: 0.95 });
+  const material = new MeshStandardMaterial({ transparent: true, opacity: 0.96 });
+  material.userData.finish = "water";
+  const tones = {
+    uDeep: { value: new Color("#1f7f96").lerp(new Color(light.top), 0.45) },
+    uClear: { value: new Color("#6fd0c4").lerp(new Color(light.mid), 0.45) },
+    uSky: { value: new Color(light.low).lerp(new Color(light.mid), 0.4) },
+    uFoam: { value: new Color("#ffffff").lerp(new Color(light.low), 0.35) },
+  };
+  for (const tone of [tones.uDeep, tones.uClear]) tone.value.multiplyScalar(light.level * 0.85);
   material.onBeforeCompile = (shader: WebGLProgramParametersWithUniforms) => {
     shader.uniforms.uTime = clock.time;
     shader.uniforms.uSwell = clock.swell;
-    shader.uniforms.uRipple = { value: RELIEF.water() };
+    Object.assign(shader.uniforms, tones);
     shader.vertexShader = shader.vertexShader
       .replace("#include <common>", `#include <common>
 uniform float uTime, uSwell; varying vec3 vW; varying vec3 vN;
@@ -197,20 +237,26 @@ transformed += wave(wp, normalize(vec2(.1,.9)), 19., .12*max(0.,uSwell-1.), 3.4,
 vN = normalize(wn); vW = (modelMatrix * vec4(transformed,1.)).xyz;`);
     shader.fragmentShader = shader.fragmentShader
       .replace("#include <common>", `#include <common>
-uniform float uTime, uSwell; uniform sampler2D uRipple; varying vec3 vW; varying vec3 vN;`)
-      .replace("#include <normal_fragment_maps>", `
-vec3 r1 = texture2D(uRipple, vW.xz*.11 + vec2(uTime*.018, uTime*.011)).xyz*2.-1.;
-vec3 r2 = texture2D(uRipple, vW.xz*.31 - vec2(uTime*.021, -uTime*.016)).xyz*2.-1.;
-float fade = 1. / (1. + length(vViewPosition)*.045);
-vec3 wnorm = normalize(vN + vec3(r1.x+r2.x, 0., r1.y+r2.y) * (.2 + .16*uSwell) * fade);
-normal = normalize((viewMatrix * vec4(wnorm, 0.)).xyz);`)
-      .replace("#include <color_fragment>", `#include <color_fragment>
-float crest = smoothstep(.55, 1., vW.y*2.2/max(uSwell,.6) + texture2D(uRipple, vW.xz*.22 + uTime*.02).x*.55 - .1);
-diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.82,.88,.9), crest*.55*smoothstep(1.2,3.,uSwell));`);
+uniform float uTime, uSwell; uniform vec3 uDeep, uClear, uSky, uFoam; varying vec3 vW; varying vec3 vN;`)
+      .replace("#include <opaque_fragment>", `
+float wDist = length(vViewPosition);
+vec2 wp = vW.xz * vec2(.55, 1.15);
+float w1 = pNoise(vec3(wp * .8 + vec2(uTime * .12, 0.), uTime * .16));
+float w2 = pNoise(vec3(wp * 2.4 - vec2(uTime * .1, uTime * .07), uTime * .22));
+float wBody = w1 * .65 + w2 * .35;
+vec3 wEye = normalize(cameraPosition - vW);
+float wGlance = pow(1. - max(dot(normalize(vN * vec3(1.6, 1., 1.6)), wEye), 0.), 2.5);
+vec3 water = mix(uDeep, uClear, smoothstep(.34, .42, wBody) * .4 + smoothstep(.56, .62, wBody) * .35);
+water = mix(water, uSky, smoothstep(.3, .75, wGlance + (wBody - .5) * .5) * .72);
+// Lines of white where ripples meet, and caps on big waves.
+float wLine = abs(w1 - w2 * .6 - .2);
+float wFoam = smoothstep(.022, .008, wLine) * smoothstep(34., 6., wDist) * .7;
+wFoam = max(wFoam, smoothstep(.155, .175, vW.y / max(uSwell, .8) + (w2 - .5) * .16 + (w1 - .5) * .1) * smoothstep(1.1, 2.2, uSwell) * smoothstep(.57, .64, wBody) * .85);
+outgoingLight = mix(water, uFoam, wFoam);
+#include <opaque_fragment>`);
   };
   const mesh = new Mesh(geometry, material);
   mesh.position.y = level;
-  mesh.receiveShadow = true;
   return mesh;
 }
 
@@ -231,6 +277,9 @@ float gust = sin(iw.x*.35 + iw.z*.25 + uTime*1.3)*.6 + sin(iw.x*1.7 + uTime*2.9)
 transformed.x += gust * uWind * ${strength.toFixed(3)} * ${byHeight ? "position.y * position.y" : "1."};
 transformed.z += cos(iw.z*.9 + uTime*1.9) * uWind * ${(strength * 0.4).toFixed(3)} * ${byHeight ? "position.y * position.y" : "1."};`);
   };
+  // The strength is written into the shader, so each strength needs a program of its own.
+  material.customProgramCacheKey = () => `wind-${strength}-${byHeight}`;
+  material.userData.finish = "leaf";
   return material;
 }
 
@@ -252,11 +301,11 @@ export function makeGrass(land: Land, seed: number, height: (x: number, z: numbe
     const start = position.length / 3;
     for (let j = 0; j <= 3; j += 1) {
       const t = j / 3;
-      const w = 0.026 * (1 - t * 0.92) * (wheat && j === 3 ? 7 : 1);
+      const w = 0.042 * (1 - t * 0.9) * (wheat && j === 3 ? 6 : 1);
       const bend = lean * t * t;
       for (const s of [-1, 1]) {
         position.push(ox + Math.cos(a) * bend - Math.sin(a) * w * s, tall * t, oz + Math.sin(a) * bend + Math.cos(a) * w * s);
-        const shade = 0.42 + t * 0.75;
+        const shade = 0.7 + t * 0.42;
         colors.push(shade, shade, shade * 0.9);
       }
       if (j < 3) {
@@ -274,7 +323,7 @@ export function makeGrass(land: Land, seed: number, height: (x: number, z: numbe
   const matrix = new Matrix4();
   const quaternion = new Quaternion();
   const up = new Vector3(0, 1, 0);
-  const base = new Color(wheat ? "#d0a548" : soil.grassColor);
+  const base = new Color(wheat ? "#eabf55" : soil.grassColor);
   const c = new Color();
   for (let i = 0; i < count; i += 1) {
     const r = 1.2 + next() ** 0.62 * 27;
@@ -284,12 +333,60 @@ export function makeGrass(land: Land, seed: number, height: (x: number, z: numbe
     const h = height(x, z);
     const clump = noise(x * 0.35, z * 0.35, 12);
     const lying = (land === "sea" && z < -1) || (land === "river" && h < -0.25);
-    const size = lying ? 0 : (wheat ? 0.95 : 0.34) * (0.45 + clump * 1.1) * (r < 3.6 && !wheat ? 0.55 : 1) * (wheat && r < 4.5 ? 0.12 : 1);
+    const size = lying ? 0 : (wheat ? 0.95 : 0.4) * (0.45 + clump * 1.1) * (r < 3.6 && !wheat ? 0.55 : 1) * (wheat && r < 4.5 ? 0.12 : 1);
     matrix.compose(new Vector3(x, h - 0.02, z), quaternion.setFromAxisAngle(up, next() * 6.283), new Vector3(size, size, size));
     mesh.setMatrixAt(i, matrix);
     mesh.setColorAt(i, c.copy(base).offsetHSL((next() - 0.5) * 0.04, 0, (next() - 0.5) * 0.1 + (clump - 0.5) * 0.08));
   }
   mesh.receiveShadow = true;
+  mesh.frustumCulled = false;
+  return mesh;
+}
+
+/** Drifts of small wild flowers through the grass. */
+export function makeFlowers(land: Land, seed: number, height: (x: number, z: number) => number, amount: number): InstancedMesh | null {
+  const count = Math.round(amount * Math.max(0, SOIL[land].grass - 0.1));
+  if (count < 10) return null;
+  const position: number[] = [];
+  const normal: number[] = [];
+  const colors: number[] = [];
+  const triangle = (points: number[][], tone: number[]) => {
+    for (const point of points) {
+      position.push(...point);
+      normal.push(0, 1, 0);
+      colors.push(...tone);
+    }
+  };
+  for (let i = 0; i < 5; i += 1) {
+    const at = (turn: number, r: number, y: number) => [Math.cos((i / 5) * 6.283 + turn) * r, y, Math.sin((i / 5) * 6.283 + turn) * r];
+    triangle([[0, 0.3, 0], at(0.5, 0.05, 0.315), at(-0.5, 0.05, 0.315)], [1, 1, 1]);
+    triangle([at(-0.5, 0.05, 0.315), at(0.5, 0.05, 0.315), at(0, 0.075, 0.31)], [1, 1, 1]);
+    triangle([[0, 0.325, 0], at(0.63, 0.018, 0.32), at(-0.63, 0.018, 0.32)], [1.1, 0.75, 0.2]);
+  }
+  const geometry = new BufferGeometry();
+  geometry.setAttribute("position", new Float32BufferAttribute(position, 3));
+  geometry.setAttribute("normal", new Float32BufferAttribute(normal, 3));
+  geometry.setAttribute("color", new Float32BufferAttribute(colors, 3));
+  const mesh = new InstancedMesh(geometry, windy(new MeshStandardMaterial({ vertexColors: true, side: DoubleSide }), 0.16, true), count);
+  const next = random(seed + 57);
+  const tones = ["#fffaf0", "#ffe26a", "#ff9fb0", "#b9a5f0", "#ff8464"].map((tone) => new Color(tone));
+  const matrix = new Matrix4();
+  const quaternion = new Quaternion();
+  const tilt = new Vector3();
+  for (let i = 0; i < count; i += 1) {
+    const r = 1.6 + next() ** 0.7 * 20;
+    const a = next() * 6.283;
+    const [x, z] = [Math.cos(a) * r, Math.sin(a) * r];
+    const h = height(x, z);
+    const drift = noise(x * 0.28 + 40, z * 0.28, 21);
+    const hidden = drift < 0.42 || (land === "river" && h < -0.25);
+    const size = hidden ? 0 : 0.75 + next() * 0.7;
+    // Faces lean towards the audience so the petals can be seen.
+    quaternion.setFromAxisAngle(tilt.set(1, 0, (next() - 0.5) * 0.8).normalize(), 0.55 + next() * 0.4);
+    matrix.compose(new Vector3(x, h, z), quaternion, new Vector3(size, size, size));
+    mesh.setMatrixAt(i, matrix);
+    mesh.setColorAt(i, tones[Math.floor(noise(x * 0.16, z * 0.16 + 70, 33) * 3 + next() * 2.4) % tones.length]);
+  }
   mesh.frustumCulled = false;
   return mesh;
 }
@@ -332,7 +429,7 @@ export type TreeKind = "olive" | "palm" | "cypress";
 export function makeTree(kind: TreeKind, seed: number, leaves: number): Group {
   const next = random(seed);
   const tree = new Group();
-  const bark = surface("wood", kind === "palm" ? "#7d6242" : "#5d4a38", 2, { relief: 1.4 });
+  const bark = surface("wood", kind === "palm" ? "#a07c50" : "#84644a", 2, { relief: 1.4 });
   const limb = (from: Vector3, to: Vector3, r: number, bend: number) => {
     const middle = from.clone().lerp(to, 0.5).add(new Vector3((next() - 0.5) * bend, 0, (next() - 0.5) * bend));
     const geometry = new TubeGeometry(new CatmullRomCurve3([from, middle, to]), 10, r, 9);
@@ -384,7 +481,7 @@ export function makeTree(kind: TreeKind, seed: number, leaves: number): Group {
     frond.setAttribute("position", new Float32BufferAttribute(position, 3));
     frond.setIndex(faces);
     frond.computeVertexNormals();
-    const fronds = new InstancedMesh(frond, windy(new MeshStandardMaterial({ color: "#587536", side: DoubleSide, roughness: 0.75 }), 0.05, false), 17);
+    const fronds = new InstancedMesh(frond, windy(new MeshStandardMaterial({ color: "#74ac42", side: DoubleSide }), 0.05, false), 17);
     const matrix = new Matrix4();
     const q = new Quaternion();
     for (let i = 0; i < 17; i += 1) {
@@ -397,23 +494,24 @@ export function makeTree(kind: TreeKind, seed: number, leaves: number): Group {
     return tree;
   }
   const leaf = new BufferGeometry();
-  leaf.setAttribute("position", new Float32BufferAttribute([0, 0, 0, 0.034, 0.075, 0.012, 0, 0.17, 0, -0.034, 0.075, 0.012], 3));
-  leaf.setIndex([0, 1, 2, 0, 2, 3]);
-  leaf.computeVertexNormals();
+  leaf.setAttribute("position", new Float32BufferAttribute([0, -0.04, 0, 0.085, 0.03, 0.02, 0.06, 0.13, 0.01, 0, 0.18, 0, -0.06, 0.13, 0.01, -0.085, 0.03, 0.02], 3));
+  // Each dab of leaves faces out from the middle of its clump, so a whole clump catches the light together.
+  leaf.setAttribute("normal", new Float32BufferAttribute([0, 0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 1], 3));
+  leaf.setIndex([0, 1, 2, 0, 2, 3, 0, 3, 4, 0, 4, 5]);
   const foliage = new InstancedMesh(leaf, windy(new MeshStandardMaterial({ side: DoubleSide, roughness: 0.72 }), 0.022, false), leaves);
   const matrix = new Matrix4();
   const q = new Quaternion();
   const c = new Color();
-  const tint = new Color(kind === "olive" ? "#6f8250" : "#34502c");
+  const tint = new Color(kind === "olive" ? "#7fae4c" : "#4a8a4c");
   for (let i = 0; i < leaves; i += 1) {
     const [centre, radius] = clusters[i % clusters.length];
     const d = new Vector3(next() - 0.5, next() - 0.5, next() - 0.5).normalize();
     const p = centre.clone().addScaledVector(d, radius * next() ** 0.38);
-    q.setFromUnitVectors(new Vector3(0, 1, 0), d.clone().add(new Vector3(next() - 0.5, next() - 0.5, next() - 0.5)).normalize());
+    q.setFromUnitVectors(new Vector3(0, 0, 1), d.clone().add(new Vector3(next() - 0.5, next() - 0.5, next() - 0.5).multiplyScalar(0.5)).normalize());
     const size = 0.75 + next() * 0.8;
     matrix.compose(p, q, new Vector3(size, size, size));
     foliage.setMatrixAt(i, matrix);
-    foliage.setColorAt(i, c.copy(tint).offsetHSL((next() - 0.5) * 0.05, 0, d.y * 0.05 + (next() - 0.5) * 0.09));
+    foliage.setColorAt(i, c.copy(tint).offsetHSL((next() - 0.5) * 0.03 - d.y * 0.012, 0, d.y * 0.05 + (next() - 0.5) * 0.05));
   }
   foliage.castShadow = true;
   foliage.receiveShadow = true;

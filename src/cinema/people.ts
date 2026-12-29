@@ -1,25 +1,25 @@
-import { BufferGeometry, CylinderGeometry, DoubleSide, Float32BufferAttribute, Group, Mesh, MeshStandardMaterial, PointLight, SphereGeometry, TorusGeometry, Vector3 } from "three";
+import { BufferGeometry, Color, CylinderGeometry, DoubleSide, Float32BufferAttribute, Group, Mesh, MeshStandardMaterial, PointLight, SphereGeometry, TorusGeometry, Vector3 } from "three";
 import type { FigKind } from "@/components/scene/spec";
 import type { Trait } from "@/components/scene/cast";
 import { bronze, gold, noise, plain, random, surface } from "@/cinema/materials";
 import { sculpt, type Blob } from "@/cinema/sculpt";
 
-const SKIN = ["#b07a55", "#9a6444", "#c08c66", "#875538"];
-const HAIR = ["#1d130d", "#2b1b12", "#3a2618"];
+const SKIN = ["#cf9468", "#b97f58", "#dba679", "#a56e4a"];
+const HAIR = ["#33231f", "#46302a", "#5e3f2e"];
 const ROBES: Record<FigKind, string[]> = {
-  man: ["#8b6f4e", "#5f6d5a", "#7a4f3a"],
-  woman: ["#7d3f45", "#45617a", "#8a6a3c"],
-  child: ["#b98d55", "#7f8f6a", "#a8654d"],
-  king: ["#5b1f3a", "#3a2a63"],
-  angel: ["#fff8e6"],
-  shepherd: ["#9c8462", "#7d6a4c"],
-  warrior: ["#7a2f28", "#4f4a3e"],
-  prophet: ["#7b7466", "#5c5346"],
-  jesus: ["#ece3d0"],
+  man: ["#c39458", "#7f9a72", "#b56a4c"],
+  woman: ["#c4606a", "#5f8fb8", "#d9a552"],
+  child: ["#e8b45c", "#93b574", "#e08468"],
+  king: ["#8a3a6c", "#5a4aa0"],
+  angel: ["#fffaf0"],
+  shepherd: ["#c8ad7c", "#a08a60"],
+  warrior: ["#b04a40", "#70705c"],
+  prophet: ["#a8a294", "#8b7a68"],
+  jesus: ["#f8f0de"],
 };
 const MANTLES: Record<FigKind, string | null> = {
-  man: "#4a3a2c", woman: "#c9b28c", child: null, king: "#a87a25", angel: null,
-  shepherd: "#5a4a35", warrior: "#5d2320", prophet: "#8f8673", jesus: "#8c3b32",
+  man: "#6d5a4c", woman: "#ecd8b0", child: null, king: "#d8a03c", angel: null,
+  shepherd: "#7f6a4c", warrior: "#8c3834", prophet: "#c4b8a0", jesus: "#b8504a",
 };
 
 const heads = new Map<string, BufferGeometry>();
@@ -35,12 +35,8 @@ function headGeometry(kind: FigKind, skin: string, hair: string, cell: number, y
     { a: [0, 0.14, 0.022], r: 0, r3: [0.061, 0.078, 0.066], color: skin, k: 0.03 },
     { a: [0, 0.082, 0.052], r: 0.022, color: skin, k: 0.03 },
     { a: [0, -0.07, -0.02], b: [0, 0.1, -0.008], r: 0.054, r2: 0.046, color: skin, k: 0.03 },
-    { a: [-0.036, 0.193, 0.07], b: [0.036, 0.193, 0.07], r: 0.012, color: skin, k: 0.018 },
-    { a: [-0.04, 0.142, 0.056], b: [0.04, 0.142, 0.056], r: 0.018, color: skin, k: 0.03 },
-    { a: [-0.031, 0.17, 0.092], r: 0, r3: [0.017, 0.011, 0.014], color: skin, k: 0.012, carve: true },
-    { a: [0.031, 0.17, 0.092], r: 0, r3: [0.017, 0.011, 0.014], color: skin, k: 0.012, carve: true },
-    { a: [0, 0.182, 0.079], b: [0, 0.143, 0.098], r: 0.007, r2: 0.0125, color: skin, k: 0.012 },
-    { a: [-0.018, 0.113, 0.077], b: [0.018, 0.113, 0.077], r: 0.0065, color: "#8f4f3f", k: 0.008 },
+    { a: [-0.036, 0.14, 0.046], b: [0.036, 0.14, 0.046], r: 0.034, color: skin, k: 0.03 },
+    { a: [0, 0.156, 0.08], b: [0, 0.144, 0.088], r: 0.005, r2: 0.0075, color: skin, k: 0.012 },
     { a: [-0.078, 0.165, -0.006], r: 0, r3: [0.01, 0.026, 0.016], color: skin, k: 0.01 },
     { a: [0.078, 0.165, -0.006], r: 0, r3: [0.01, 0.026, 0.016], color: skin, k: 0.01 },
     { a: [0, 0.222, -0.026], r: 0, r3: [0.086, 0.092, 0.096], color: hair, k: 0.006 },
@@ -51,7 +47,8 @@ function headGeometry(kind: FigKind, skin: string, hair: string, cell: number, y
       { a: [0, 0.072, 0.05], r: 0, r3: [0.046, 0.046, 0.036], color: hair, k: 0.014 },
       { a: [-0.062, 0.14, 0.012], b: [-0.034, 0.082, 0.046], r: 0.015, r2: 0.019, color: hair, k: 0.012 },
       { a: [0.062, 0.14, 0.012], b: [0.034, 0.082, 0.046], r: 0.015, r2: 0.019, color: hair, k: 0.012 },
-      { a: [-0.021, 0.124, 0.079], b: [0.021, 0.124, 0.079], r: 0.0062, color: hair, k: 0.006 },
+      { a: [-0.024, 0.121, 0.077], b: [0, 0.127, 0.086], r: 0.0075, color: hair, k: 0.006 },
+      { a: [0.024, 0.121, 0.077], b: [0, 0.127, 0.086], r: 0.0075, color: hair, k: 0.006 },
     );
   if (long)
     face.push(
@@ -60,6 +57,18 @@ function headGeometry(kind: FigKind, skin: string, hair: string, cell: number, y
       { a: [0, 0.15, -0.06], b: [0, -0.06, -0.085], r: 0.062, r2: 0.045, color: hair, k: 0.03 },
     );
   const geometry = sculpt(face, cell);
+  // Warm cheeks, painted straight onto the skin.
+  const { position, color } = geometry.attributes;
+  const base = new Color(skin);
+  const cheek = base.clone().lerp(new Color("#ee6f5c"), 0.42);
+  const tone = new Color();
+  for (let i = 0; i < position.count; i += 1) {
+    tone.setRGB(color.getX(i), color.getY(i), color.getZ(i));
+    if (position.getZ(i) < 0.03 || Math.abs(tone.r - base.r) + Math.abs(tone.g - base.g) > 0.01) continue;
+    const away = Math.hypot(Math.abs(position.getX(i)) - 0.044, (position.getY(i) - 0.135) * 1.3);
+    tone.lerp(cheek, Math.max(0, 1 - away / 0.024));
+    color.setXYZ(i, tone.r, tone.g, tone.b);
+  }
   heads.set(key, geometry);
   return geometry;
 }
@@ -240,31 +249,55 @@ export function makePerson(kind: FigKind, seed: number, detail: number, trait?: 
   const mantle = MANTLES[kind];
   if (mantle) add(drape(seed, 0.021, kind === "warrior" ? 0.45 : 0.24, kind === "king" ? 1.5 : 1.15, 1.475), cloth(mantle, holy * 0.6));
 
-  const belt = add(new TorusGeometry(0.166, 0.017, 8, 40), kind === "king" ? gold() : plain("#3f2a1a"));
+  const belt = add(new TorusGeometry(0.16, 0.017, 8, 40), kind === "king" ? gold() : plain("#3f2a1a"));
   belt.rotation.x = Math.PI / 2;
   belt.scale.set(1, 0.68, 1.6);
   belt.position.y = 1.01;
 
   const head = new Group();
-  head.position.set(0, 1.5, 0.01);
+  head.position.set(0, 1.475, 0.01);
   body.add(head);
-  const faceMaterial = new MeshStandardMaterial({ vertexColors: true, roughness: 0.68 });
+  const faceMaterial = new MeshStandardMaterial({ vertexColors: true });
+  faceMaterial.userData.finish = "skin";
   if (kind === "angel") {
     faceMaterial.emissive.set("#ffdfae");
     faceMaterial.emissiveIntensity = 0.06;
   }
   add(headGeometry(kind, skin, hair, detail, trait === "young"), faceMaterial, head);
-  const lids: Mesh[] = [];
+  const eyes: Group[] = [];
+  const brow = plain(new Color(hair).multiplyScalar(0.8).getStyle());
   for (const side of [-1, 1]) {
-    const eye = add(new SphereGeometry(0.0108, 14, 12), plain("#cfc6b8", 0.3), head);
-    eye.position.set(side * 0.031, 0.169, 0.0735);
-    const lid = add(new SphereGeometry(0.0121, 16, 10, 0, Math.PI * 2, 0, Math.PI * 0.42), plain(skin, 0.7), head);
-    lid.position.copy(eye.position);
-    lid.rotation.x = 0.42;
-    lids.push(lid);
-    const iris = add(new SphereGeometry(0.0064, 10, 8), plain("#24150d", 0.12), head);
-    iris.position.set(side * 0.0305, 0.168, 0.0788);
+    const eye = new Group();
+    eye.position.set(side * 0.031, 0.17, 0.0765);
+    eye.rotation.set(-0.06, side * 0.3, 0);
+    eye.scale.setScalar(1.3);
+    head.add(eye);
+    const dab = (material: MeshStandardMaterial, x: number, y: number, z: number, size: [number, number, number]) => {
+      const mesh = new Mesh(new SphereGeometry(1, 18, 14), material);
+      mesh.position.set(x, y, z);
+      mesh.scale.set(...size);
+      eye.add(mesh);
+    };
+    dab(plain("#fffaf2"), 0, 0, 0, [0.0125, 0.0155, 0.007]);
+    dab(plain("#3b241a"), -side * 0.0012, -0.0008, 0.0035, [0.0086, 0.0125, 0.0055]);
+    const glint = plain("#ffffff");
+    glint.emissive.set("#ffffff");
+    glint.emissiveIntensity = 0.6;
+    dab(glint, 0.0028, 0.0045, 0.0085, [0.0026, 0.0032, 0.0016]);
+    eyes.push(eye);
+    const lash = new Mesh(new TorusGeometry(0.0168, 0.002, 6, 16, Math.PI * 0.8), brow);
+    lash.position.set(side * 0.031, 0.1755, 0.0815);
+    lash.rotation.set(0, side * 0.3, Math.PI * 0.1);
+    const line = new Mesh(new TorusGeometry(0.028, 0.0024, 6, 14, Math.PI * 0.32), brow);
+    line.position.set(side * 0.033, 0.179, 0.076);
+    line.rotation.set(-0.12, side * 0.32, Math.PI * 0.34);
+    head.add(lash, line);
   }
+
+  const mouth = new Mesh(new TorusGeometry(0.02, 0.0018, 6, 14, Math.PI * 0.36), plain("#8e4238"));
+  mouth.position.set(0, 0.13, 0.0885);
+  mouth.rotation.set(0.12, 0, Math.PI * 1.32);
+  head.add(mouth);
 
   const covered = kind === "woman" || (kind === "shepherd" && trait !== "young") || kind === "prophet" || (kind === "man" && next() > 0.35);
   if (covered) {
@@ -333,7 +366,8 @@ export function makePerson(kind: FigKind, seed: number, detail: number, trait?: 
 
   const scale = kind === "child" ? 0.64 : kind === "woman" ? 0.94 : kind === "warrior" ? 1.05 : trait === "young" ? 0.88 : 0.97 + next() * 0.06;
   body.scale.setScalar(scale * (trait === "giant" ? 1.6 : 1));
-  if (kind === "child") head.scale.setScalar(1.24);
+  // Storybook proportions: a slightly larger head, larger still for the young.
+  head.scale.setScalar(kind === "child" ? 1.7 : trait === "young" ? 1.45 : 1.3);
   const phase = next() * 6;
   let energy = 0;
   const person: Person = {
@@ -353,7 +387,7 @@ export function makePerson(kind: FigKind, seed: number, detail: number, trait?: 
       head.rotation.x = (noise(t * 0.2, 9 + (seed % 89)) - 0.45) * 0.22;
       // A quick blink every few seconds.
       const blink = Math.max(0, 1 - Math.abs(((t * 0.27) % 1) - 0.5) * 48);
-      for (const lid of lids) lid.rotation.x = 0.42 + blink * 0.95;
+      for (const eye of eyes) eye.scale.y = 1.3 * (1 - blink * 0.92);
       arms[1].arm.rotation.x = Math.sin(t * 0.8) * 0.05 * (1 + reach) - energy * (0.24 + Math.sin(t * 1.7) * 0.13);
       arms[0].arm.rotation.x = Math.sin(t * 0.7 + 2) * 0.04 * (1 + reach) - energy * (0.1 + Math.sin(t * 1.3 + 1) * 0.08);
     },
