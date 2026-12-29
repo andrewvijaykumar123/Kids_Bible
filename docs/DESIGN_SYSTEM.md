@@ -109,7 +109,10 @@ Motion tests cover token ordering, easing validity, safe transition names, and d
 - The stage needs real graphics hardware and the `full` motion tier (`lite` is enough on TVs). Everyone else gets the story posters.
 - Posters live in `public/posters/`. After changing a scene, run `node scripts/build-posters.mjs [slug ...]`.
 - Jesus is shown from behind or in profile, never with a detailed face.
-- `lens.ts` adds shallow focus and a colour grade on high-quality devices. `score.ts` plays the music and natural sounds; both are generated on the device.
+- The look is hand-painted: flat washes of warm light and cool shade, coloured ink outlines, brushed skies with standing cumulus, wild flowers, and simple round-eyed faces. Keep it original: never copy a film studio's characters, scenes or name.
+- `paint.ts` turns every `MeshStandardMaterial` in a finished set into gouache, so props are still modelled with ordinary materials. Set `material.userData.finish` to `leaf`, `ground`, `skin` or `water` when the default does not suit. Each sky's shade colour and brightness live in `LIGHTS` in `nature.ts`.
+- `lens.ts` draws the ink outlines (high and medium quality) and the brush strokes and soft focus (high only). Low quality keeps the painted surfaces without either. Painted surfaces store how strongly to ink them in alpha, so anything transparent must not write alpha; `paintAll` takes care of that.
+- `score.ts` plays the music and natural sounds, generated on the device.
 - A storm calms from the first line that matches `PEACE` in `film.ts`.
 - Film collections live in `src/content/sagas.ts`. The next film never starts by itself: the child chooses it.
 - The stage sets `data-sky` on `<html>`. Accents use `--scene`, which always takes dark text.

@@ -1,6 +1,6 @@
 import {
-  ACESFilmicToneMapping, Color, DepthTexture, DirectionalLight, FogExp2, Group, HalfFloatType, HemisphereLight, type LineBasicMaterial, type LineSegments, Mesh, type Material, type Object3D, PCFSoftShadowMap, PerspectiveCamera, PMREMGenerator, PointLight, Scene,
-  type ShaderMaterial, type Texture, Vector2, Vector3, WebGLRenderer, WebGLRenderTarget,
+  Color, DepthTexture, DirectionalLight, FogExp2, Group, HalfFloatType, type LineBasicMaterial, type LineSegments, type Mesh, type MeshStandardMaterial, type Material, NeutralToneMapping, type Object3D, PCFSoftShadowMap, PerspectiveCamera, PointLight, Scene,
+  type ShaderMaterial, Vector2, Vector3, WebGLRenderer, WebGLRenderTarget,
 } from "three";
 import { EffectComposer } from "three/examples/jsm/postprocessing/EffectComposer.js";
 import { OutputPass } from "three/examples/jsm/postprocessing/OutputPass.js";
@@ -10,8 +10,9 @@ import type { SceneSpec } from "@/components/scene/spec";
 import type { Shot } from "@/cinema/film";
 import { LensPass } from "@/cinema/lens";
 import {
-  clock, groundHeight, LIGHTS, makeDust, makeEmbers, makeGrass, makeGround, makeRain, makeRays, makeRocks, makeSky, makeSparkles, makeWater, sunDirection, type Weather,
+  clock, groundHeight, LIGHTS, makeDust, makeEmbers, makeFlowers, makeGrass, makeGround, makeRain, makeRays, makeRocks, makeSky, makeSparkles, makeWater, sunDirection, type Weather,
 } from "@/cinema/nature";
+import { paintAll, palette, setPalette } from "@/cinema/paint";
 import { makePerson, type Person } from "@/cinema/people";
 import { makePlace } from "@/cinema/places";
 import { boat as makeBoat, makeProp, type Prop } from "@/cinema/props";
@@ -21,9 +22,9 @@ import { audioOutput } from "@/lib/sfx";
 export type Quality = "high" | "medium" | "low";
 
 const LEVELS = {
-  high: { ratio: 1.75, ground: 210, grass: 15000, leaves: 5200, shadow: 2048, head: 0.0058, drops: 2600, motes: 170, post: true },
-  medium: { ratio: 1.3, ground: 140, grass: 6500, leaves: 2200, shadow: 1024, head: 0.0078, drops: 1300, motes: 90, post: false },
-  low: { ratio: 0.85, ground: 90, grass: 1800, leaves: 900, shadow: 0, head: 0.011, drops: 600, motes: 40, post: false },
+  high: { ratio: 1.75, ground: 210, grass: 15000, leaves: 5200, shadow: 2048, head: 0.0046, drops: 2600, motes: 170, flowers: 1500, post: "painted" },
+  medium: { ratio: 1.3, ground: 140, grass: 6500, leaves: 2200, shadow: 1024, head: 0.0078, drops: 1300, motes: 90, flowers: 700, post: "ink" },
+  low: { ratio: 0.85, ground: 90, grass: 1800, leaves: 900, shadow: 0, head: 0.011, drops: 600, motes: 40, flowers: 250, post: null },
 } as const;
 
 /** Props big enough to stand behind the actors rather than beside them. */
@@ -40,7 +41,11 @@ function release(root: Object3D): void {
     const mesh = object as Mesh;
     mesh.geometry?.dispose();
     const list = Array.isArray(mesh.material) ? mesh.material : mesh.material ? [mesh.material] : [];
-    list.forEach((material: Material) => material.dispose());
+    list.forEach((material: Material) => {
+      // Each surface has its own copy of the relief texture.
+      (material as MeshStandardMaterial).normalMap?.dispose();
+      material.dispose();
+    });
   });
 }
 
@@ -88,7 +93,6 @@ export class CinemaEngine {
   private tone = new Color();
   onPins: ((pins: Pin[]) => void) | null = null;
   private stage: Stage | null = null;
-  private environment: Texture | null = null;
   private job = 0;
   private frame = 0;
   private last = 0;
@@ -111,19 +115,20 @@ export class CinemaEngine {
   ) {
     this.level = LEVELS[quality];
     this.renderer = new WebGLRenderer({ antialias: quality !== "low", powerPreference: "high-performance" });
-    this.renderer.toneMapping = ACESFilmicToneMapping;
+    this.renderer.toneMapping = NeutralToneMapping;
     this.renderer.shadowMap.enabled = this.level.shadow > 0;
     this.renderer.shadowMap.type = PCFSoftShadowMap;
     this.renderer.domElement.addEventListener("webglcontextlost", onLost, { once: true });
     host.append(this.renderer.domElement);
     this.scene.add(this.key);
+    palette.mask.value = this.level.post ? 1 : 0;
     if (this.level.post) {
       const target = new WebGLRenderTarget(4, 4, { type: HalfFloatType, samples: 4, depthTexture: new DepthTexture(4, 4) });
       this.composer = new EffectComposer(this.renderer, target);
       this.composer.addPass(new RenderPass(this.scene, this.camera));
-      this.lens = new LensPass(this.camera);
+      this.lens = new LensPass(this.camera, this.level.post === "painted");
       this.composer.addPass(this.lens);
-      this.composer.addPass(new UnrealBloomPass(new Vector2(4, 4), 0.32, 0.65, 0.92));
+      if (this.level.post === "painted") this.composer.addPass(new UnrealBloomPass(new Vector2(4, 4), 0.2, 0.7, 0.96));
       this.composer.addPass(new OutputPass());
     }
     this.observer = new ResizeObserver(() => this.resize());
@@ -263,23 +268,12 @@ export class CinemaEngine {
 
     const sky = makeSky(light);
     ticks.push((time) => { sky.material.uniforms.time.value = time; });
-    this.environment?.dispose();
-    const generator = new PMREMGenerator(this.renderer);
-    const skyScene = new Scene();
-    skyScene.add(sky.mesh);
-    // The captured sky lights every surface, which is what makes materials look real.
-    const mapping = this.renderer.toneMapping;
-    this.renderer.toneMapping = 0;
-    this.environment = generator.fromScene(skyScene, 0, 0.1, 1000).texture;
-    this.renderer.toneMapping = mapping;
-    generator.dispose();
-    this.scene.environment = this.environment;
-    this.scene.environmentIntensity = light.fill * (indoors ? 0.6 : 1);
     this.scene.fog = new FogExp2(new Color(light.low).lerp(new Color(light.mid), 0.35), light.haze);
     root.add(sky.mesh);
 
     const direction = sunDirection(light);
     const power = light.power * (indoors ? 0.15 : 1);
+    setPalette(light, indoors ? 1.7 : light.power);
     const sun = new DirectionalLight(light.sun, power);
     sun.position.copy(direction).multiplyScalar(45);
     if (direction.y < 0.25) sun.position.y = 13;
@@ -290,7 +284,7 @@ export class CinemaEngine {
       sun.shadow.bias = -0.0004;
       sun.shadow.normalBias = 0.035;
     }
-    root.add(sun, sun.target, new HemisphereLight(light.mid, light.ground, light.fill * (indoors ? 1 : 0.85)));
+    root.add(sun, sun.target);
 
     const sailing = spec.land === "sea" && spec.props.includes("boat") && wet;
     const afloat = spec.land === "sea" && flood && spec.props.includes("ark") ? "ark" : sailing ? "boat" : null;
@@ -300,7 +294,7 @@ export class CinemaEngine {
       root.add(makeGround(land, seed, height, this.level.ground));
       if (!(await breathe())) return null;
       const wheat = spec.props.includes("wheat") && spec.land === "field";
-      for (const extra of [makeGrass(land, seed, height, this.level.grass, wheat), makeRocks(land, seed, height)]) if (extra) root.add(extra);
+      for (const extra of [makeGrass(land, seed, height, this.level.grass, wheat), wheat ? null : makeFlowers(land, seed, height, this.level.flowers), makeRocks(land, seed, height)]) if (extra) root.add(extra);
       if (!(await breathe())) return null;
       const place = makePlace(spec.land, seed, height, { night: night || spec.sky === "dusk", leaves: this.level.leaves, rich: this.quality === "high", room });
       root.add(place.group);
@@ -383,6 +377,7 @@ export class CinemaEngine {
       ticks.push(item.tick);
     }
     if ((spec.fx.includes("rays") || spec.sky === "gold" || indoors) && !wet) root.add(makeRays(direction, light.sun, 0.09));
+    paintAll(root);
     for (const { person } of people) ticks.push(person.tick);
     for (const { prop } of props) if (prop.tick) ticks.push(prop.tick);
     return { root, people, props, ticks, height, floating, flash: spec.fx.includes("flash"), shake: spec.fx.includes("shake"), sun, power, indoors, spec, sky: sky.material, rain: (rain?.object as LineSegments | undefined) ?? null, swell: clock.swell.value, peace: 0 };
@@ -511,7 +506,9 @@ export class CinemaEngine {
     const fog = this.scene.fog as FogExp2;
     fog.color.copy(u.low.value).lerp(u.mid.value, 0.35);
     fog.density = from.haze + (to.haze - from.haze) * p;
-    this.scene.environmentIntensity = from.fill * (1 + p * 0.7);
+    palette.key.value = Math.PI / Math.max(stage.power, 0.9);
+    palette.shade.value.set(from.shade).lerp(this.tone.set(to.shade), p);
+    palette.level.value = from.level + (to.level - from.level) * p;
     this.renderer.toneMappingExposure = from.exposure + (to.exposure - from.exposure) * p;
     clock.swell.value = stage.swell + (0.5 - stage.swell) * p;
     if (stage.rain) {
@@ -606,7 +603,6 @@ export class CinemaEngine {
     if (this.stage) release(this.stage.root);
     this.score?.dispose();
     this.lens?.dispose();
-    this.environment?.dispose();
     this.composer?.dispose();
     this.renderer.dispose();
     this.renderer.domElement.remove();

@@ -21,11 +21,13 @@ export function WelcomeFlow({ initialAge }: { initialAge?: string }) {
   const { profile, begin, mutate } = useProfile();
   const { reduce } = useMotionSettings();
   const [step, setStep] = useState(1);
-  const [ageId, setAgeId] = useState<AgeId>(
-    isAgeId(initialAge) ? initialAge : profile?.ageId ?? DEFAULT_AGE,
-  );
-  const [nickname, setNickname] = useState(profile?.nickname ?? "");
-  const [tradition, setTradition] = useState<TraditionId>(profile?.tradition ?? "protestant");
+  // Until something is chosen, show what is saved: the profile only arrives after the first paint.
+  const [chosenAge, setAgeId] = useState<AgeId | null>(null);
+  const ageId = chosenAge ?? (isAgeId(initialAge) ? initialAge : profile?.ageId ?? DEFAULT_AGE);
+  const [typedName, setNickname] = useState<string | null>(null);
+  const nickname = typedName ?? profile?.nickname ?? "";
+  const [chosenTradition, setTradition] = useState<TraditionId | null>(null);
+  const tradition = chosenTradition ?? profile?.tradition ?? "protestant";
   const [grownUpKnows, setGrownUpKnows] = useState(false);
   const selected = AGE_BANDS.find((age) => age.id === ageId) ?? AGE_BANDS[2];
 

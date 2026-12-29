@@ -77,6 +77,8 @@ html[data-tier="minimal"] .bible-paper[data-turn] { animation-name: reader-fade;
 .narrator-bar { bottom: var(--dock); flex-wrap: wrap; justify-content: center; }
 .selection-toolbar { bottom: var(--dock); overflow-x: auto; }
 .bible-reader:has(.narrator-bar) .selection-toolbar { bottom: calc(var(--dock) + 66px); }
+@media (max-width: 600px) { .bible-reader:has(.narrator-bar) .selection-toolbar { bottom: calc(var(--dock) + 116px); } }
+.verse-select:focus-visible { position: static; width: auto; height: auto; min-height: 32px; margin: 0 .4rem 0 0; padding: 0 .6rem; overflow: visible; clip: auto; clip-path: none; border: 1px solid var(--line); border-radius: 10px; color: var(--ink); background: var(--paper); font-size: .8rem; }
 .selection-toolbar .tool { display: grid; justify-items: center; gap: 1px; min-width: 44px; min-height: 44px; padding: .25rem .35rem; border: 0; border-radius: 12px; color: var(--ink); background: transparent; font-size: 0.75rem; font-weight: 800; cursor: pointer; }
 .selection-toolbar .tool:hover, .selection-toolbar .tool.is-on { background: rgba(246, 205, 105, .4); }
 .swatches { display: flex; align-items: center; gap: .3rem; padding-right: .4rem; border-right: 1px solid var(--line); }

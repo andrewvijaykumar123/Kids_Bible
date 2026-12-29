@@ -98,7 +98,9 @@ See [AI.md](AI.md) for model selection, quota math, deployment, rotation, and pr
 
 - Pre-caches the marketing shell, offline page, Bible bookshelf, manifest, and icons.
 - Uses network-first navigation with an 8-second timeout. A saved page is shown after 3 seconds on a slow connection, and offline.
-- Uses cache-first for hashed Next.js assets, scripts, styles, images, fonts, and opened `/bible-data/` and `/bible/` chapter files.
+- Uses cache-first for hashed Next.js assets, scripts, styles and fonts. Pictures, and opened `/bible-data/` and `/bible/` chapter files, show the saved copy and refresh it in the background.
+- Keeps Bible text in its own cache, which survives version changes.
+- Saves the HTML of pages reached through in-app links, so they open offline too.
 - Never intercepts `/api/`, `/parent`, or the service worker itself.
 - Deletes caches from older version prefixes during activation.
 - Requests immediate activation through a controlled `SKIP_WAITING` message.

@@ -16,6 +16,7 @@ import { recordGame } from "@/lib/games";
 import { isDue, reviewCard } from "@/lib/memory";
 import {
   STORAGE_EVENT,
+  STORY_LIMIT,
   clearProfile,
   makeProfile,
   parseProfile,
@@ -98,10 +99,9 @@ export function ProfileProvider({ children }: { children: ReactNode }) {
     writeProfile(updater(current));
   }, []);
 
-  const value = useMemo<ProfileContextValue>(
+  // Kept apart from the profile so these functions stay the same when it changes; timers depend on them.
+  const actions = useMemo<Omit<ProfileContextValue, "profile" | "ready">>(
     () => ({
-      profile,
-      ready,
       begin: (ageId, nickname, tradition) => {
         const next = makeProfile(ageId, nickname, tradition);
         writeProfile(next);
@@ -114,7 +114,7 @@ export function ProfileProvider({ children }: { children: ReactNode }) {
           track("story_completed", current.ageId);
           return active({
             ...current,
-            completedStories: [...current.completedStories, slug].slice(-400),
+            completedStories: [...current.completedStories, slug].slice(-STORY_LIMIT),
             moments: current.moments + 1,
           });
         }),
@@ -123,7 +123,7 @@ export function ProfileProvider({ children }: { children: ReactNode }) {
           ...current,
           savedStories: current.savedStories.includes(slug)
             ? current.savedStories.filter((item) => item !== slug)
-            : [...current.savedStories, slug].slice(-400),
+            : [...current.savedStories, slug].slice(-STORY_LIMIT),
         })),
       completeScenario: (id) =>
         commit((current) => {
@@ -185,8 +185,9 @@ export function ProfileProvider({ children }: { children: ReactNode }) {
         clearProfile();
       },
     }),
-    [commit, profile, ready],
+    [commit],
   );
+  const value = useMemo<ProfileContextValue>(() => ({ ...actions, profile, ready }), [actions, profile, ready]);
 
   return <ProfileContext.Provider value={value}>{children}</ProfileContext.Provider>;
 }

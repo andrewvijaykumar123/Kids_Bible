@@ -89,6 +89,14 @@ test.describe("public and child journeys", () => {
     await expect(page.getByText("6 to 8 telling")).toBeVisible();
   });
 
+  test("a returning reader finds their own details on the welcome page", async ({ page }) => {
+    await seedProfile(page, { ageId: "13-15", nickname: "Ruth" });
+    await page.goto("/welcome");
+    await expect(page.getByRole("radio").nth(3)).toHaveAttribute("aria-checked", "true");
+    await page.getByRole("button", { name: /Continue as/ }).click();
+    await expect(page.getByLabel(/Nickname/)).toHaveValue("Ruth");
+  });
+
   test("Today exposes the selected age telling", async ({ page }) => {
     await seedProfile(page, { ageId: "3-5", nickname: "Sam" });
     await page.goto("/home");

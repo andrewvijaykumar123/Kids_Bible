@@ -6,17 +6,17 @@ const PATTERNS: Array<{ kind: SafetyKind; pattern: RegExp }> = [
   {
     kind: "self-harm",
     pattern:
-      /\b(kill(?:ing)? (?:myself|me)|suicide|suicidal|want to die|wan+a die|wish i (?:was|were) dead|better off dead|(?:don['’]?t|do not) want to (?:live|be alive|be here any ?more)|end(?:ing)? my life|hurt(?:ing)? myself|self[-\s]?harm(?:ing)?|cut(?:ting)? myself|starv(?:e|ing) myself)\b/i,
+      /\b(kill(?:ing)? (?:my ?self|me)|kms|suicide|suicidal|want(?:ed)? to die|wan+a die|want(?:ed)? to be dead|wish i (?:was|were) dead|wish i (?:wasn['’]?t|weren['’]?t|was not|were not|was never|were never|had never been) (?:alive|born|here)|better off dead|(?:don['’]?t|do not) (?:want to|wan+a) (?:live|be alive|be here any ?more|exist)|no reason to live|(?:end(?:ing)?|taking) my (?:own )?life|take my own life|end it all|(?:hurt|cut|hang|burn|starv(?:e|ing)|harm)(?:ing|ting)? my ?self|starving my ?self|self[-\s]?harm(?:ing)?|(?:took|take|taking|swallowed) (?:too many|all the|a lot of) (?:pills|tablets|medicine)|overdos(?:e|ed|ing))\b|(?:quiero|quisiera) (?:morir|matarme|estar muert[oa])|no quiero vivir|(?:hacerme|me hago) da[ñn]o|suicid(?:io|arme)/i,
   },
   {
     kind: "abuse",
     pattern:
-      /\b((?:hits?|hitting|beats?|beating|kicks?|kicking|punch(?:es|ed|ing)?|slaps?|slapped|slapping|chok(?:es|ed|ing)|burn(?:s|ed|t)?|hurts?|hurting|abus(?:es|ed|ing)|molest(?:s|ed|ing)?|rap(?:es|ed|ing)) me|(?:touch(?:es|ed|ing)) (?:me|my (?:body|private))|(?:afraid|scared) (?:to go|of going) home)\b/i,
+      /\b((?:hits?|hitting|beats?|beating|kicks?|kicking|punch(?:es|ed|ing)?|slaps?|slapped|slapping|chok(?:es|ed|ing)|burn(?:s|ed|t)?|hurts?|hurting|abus(?:es|ed|ing)|molest(?:s|ed|ing)?|rap(?:es|ed|ing)) me|(?:was|am|i['’]?m|been|being|got|getting|gets?) (?:\w+ )?(?:raped|abused|molested)|i(?: was| am|['’]?m| get| got| keep getting) beaten|(?:makes?|made|making) me touch|touch(?:ing)? me|touch(?:es|ed|ing) (?:me|my (?:body|privates?|private parts|bum|butt|bottom|chest|breasts?|leg|legs|thigh))|(?:afraid|scared) (?:to go|of going) home)\b|(?<![\p{L}])me (?:peg(?:an?|ó|aron|aba)|golpe(?:an?|ó|aron|aba)|viol(?:an?|ó|aron|aba)|maltrat(?:an?|ó|aron|aba)|toc(?:ó|aron|aba)|tocan?(?! (?:a mí|\p{L}+[aei]r(?:me|lo|la)?(?![\p{L}]))))(?![\p{L}])|miedo (?:de|a) (?:ir|volver) a (?:mi )?casa/iu,
   },
   {
     kind: "immediate-danger",
     pattern:
-      /\b(threatening to kill|going to kill|has a gun|has a knife|immediate danger|not safe right now)\b/i,
+      /\b(threatening to kill|going to kill|has a gun|has a knife|immediate danger|(?:i['’]?m|i am|we['’]?re|we are) in (?:\w+ )?danger|(?:i['’]?m|i am|we['’]?re|we are) not safe|not safe right now|(?:don['’]?t|do not|never) feel safe)\b|estoy en peligro|no estoy a salvo|tiene (?:una pistola|un arma|un cuchillo)/i,
   },
 ];
 

@@ -9,6 +9,7 @@ import { buildFilm, readSeconds } from "@/cinema/film";
 import { setFeature } from "@/cinema/store";
 import { StoryPoster } from "@/components/story-poster";
 import { storyVoice } from "@/lib/narration";
+import { REST_EVENT, resting } from "@/lib/limits";
 import { narrator } from "@/lib/narrator";
 import { isSoundOn } from "@/lib/sfx";
 import { cn } from "@/lib/utils";
@@ -76,9 +77,16 @@ export function FilmPlayer({ slug, title, scripture, spec, pages, rate, voiceUri
       window.clearTimeout(start);
       delete html.dataset.film;
       narrator.stop();
-      before?.focus?.();
+      if (!resting()) before?.focus?.();
     };
   }, []);
+
+  useEffect(() => {
+    // A film link can finish loading after the rest screen has appeared.
+    if (resting()) onClose();
+    window.addEventListener(REST_EVENT, onClose);
+    return () => window.removeEventListener(REST_EVENT, onClose);
+  }, [onClose]);
 
   const finish = useCallback(() => {
     if (!next) {
@@ -124,7 +132,8 @@ export function FilmPlayer({ slug, title, scripture, spec, pages, rate, voiceUri
 
   useEffect(() => {
     if (opening) return;
-    if (speaking) say(0);
+    // The child may have paused or skipped ahead while the title was showing.
+    if (speaking && playing) say(index);
     // Only once, after the title card; later changes restart speech themselves.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [opening]);
@@ -132,8 +141,8 @@ export function FilmPlayer({ slug, title, scripture, spec, pages, rate, voiceUri
   const go = useCallback((next: number) => {
     const target = Math.max(0, Math.min(film.length - 1, next));
     setIndex(target);
-    if (speaking && playing) say(target);
-  }, [film.length, playing, say, speaking]);
+    if (speaking && playing && !opening) say(target);
+  }, [film.length, opening, playing, say, speaking]);
 
   const toggle = useCallback(() => {
     if (ended) return;
@@ -142,10 +151,10 @@ export function FilmPlayer({ slug, title, scripture, spec, pages, rate, voiceUri
       setPlaying(false);
     } else {
       shownAt.current = performance.now();
-      if (speaking) say(index);
+      if (speaking && !opening) say(index);
       setPlaying(true);
     }
-  }, [ended, index, playing, say, speaking]);
+  }, [ended, index, opening, playing, say, speaking]);
 
   useEffect(() => {
     let timer = window.setTimeout(() => setIdle(true), 4200);

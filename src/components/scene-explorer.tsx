@@ -2,6 +2,7 @@
 
 import { RotateCcw, RotateCw, X, ZoomIn, ZoomOut } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
+import { REST_EVENT, resting } from "@/lib/limits";
 import { createPortal } from "react-dom";
 import type { SceneSpec } from "@/components/scene/spec";
 import { setFeature, stageControl } from "@/cinema/store";
@@ -15,6 +16,12 @@ export function SceneExplorer({ slug, title, spec, onClose }: { slug: string; ti
   const root = useRef<HTMLDivElement>(null);
   const pins = useRef<HTMLDivElement>(null);
   const fact = open === undefined ? null : PROP_FACTS[spec.props[open]];
+
+  useEffect(() => {
+    if (resting()) onClose();
+    window.addEventListener(REST_EVENT, onClose);
+    return () => window.removeEventListener(REST_EVENT, onClose);
+  }, [onClose]);
 
   useEffect(() => {
     setFeature({ spec, key: slug, shot: { move: "free", prop: open }, film: true, sound: isSoundOn() ? "full" : "off" });
@@ -53,7 +60,7 @@ export function SceneExplorer({ slug, title, spec, onClose }: { slug: string; ti
       window.removeEventListener("keydown", key, true);
       stageControl()?.watchPins(null);
       delete html.dataset.film;
-      before?.focus?.();
+      if (!resting()) before?.focus?.();
     };
   }, [onClose]);
 

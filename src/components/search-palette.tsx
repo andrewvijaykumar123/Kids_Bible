@@ -5,15 +5,20 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useMotionSettings } from "@/components/motion";
+import { useReadingPrefs } from "@/components/reading-prefs";
 import { searchAll } from "@/lib/search";
+import { useDialogFocus } from "@/lib/use-dialog-focus";
 
 export default function SearchPalette({ onClose }: { onClose: () => void }) {
   const router = useRouter();
   const { reduce } = useMotionSettings();
+  const { tradition } = useReadingPrefs();
   const [query, setQuery] = useState("");
   const [active, setActive] = useState(0);
   const input = useRef<HTMLInputElement>(null);
-  const hits = useMemo(() => searchAll(query), [query]);
+  const hits = useMemo(() => searchAll(query, 8, tradition), [query, tradition]);
+  const box = useRef<HTMLDivElement>(null);
+  useDialogFocus(box);
 
   useEffect(() => input.current?.focus(), []);
 
@@ -30,7 +35,7 @@ export default function SearchPalette({ onClose }: { onClose: () => void }) {
     } else if (event.key === "ArrowUp") {
       event.preventDefault();
       setActive((value) => Math.max(value - 1, 0));
-    } else if (event.key === "Enter" && hits[active]) {
+    } else if (event.key === "Enter" && event.target === input.current && hits[active]) {
       event.preventDefault();
       go(hits[active].href);
     }
@@ -39,6 +44,7 @@ export default function SearchPalette({ onClose }: { onClose: () => void }) {
   return (
     <div className="search-scrim" onPointerDown={(event) => event.target === event.currentTarget && onClose()}>
       <motion.div
+        ref={box}
         className="palette-box"
         role="dialog"
         aria-modal="true"
@@ -75,6 +81,7 @@ export default function SearchPalette({ onClose }: { onClose: () => void }) {
                     event.preventDefault();
                     go(hit.href);
                   }}
+                  onFocus={() => setActive(index)}
                   onMouseEnter={() => setActive(index)}
                 >
                   <span>{hit.label}</span>

@@ -8,6 +8,7 @@ import type { AgeId } from "@/content/types";
 import { requestAi } from "@/lib/ai/client";
 import type { AiApiResponse } from "@/lib/ai/contracts";
 import { AI_COMPANION_ENABLED } from "@/lib/ai/flags";
+import { detectSafetyConcern, getSafetyMessage } from "@/lib/safety";
 
 export function AiCompanionFollowUp({
   topicId,
@@ -20,6 +21,7 @@ export function AiCompanionFollowUp({
   const [result, setResult] = useState<AiApiResponse | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(false);
+  const [urgent, setUrgent] = useState(false);
   const [open, setOpen] = useState(true);
   const controller = useRef<AbortController | null>(null);
   const aiEnabled = useAiEnabled("companion", AI_COMPANION_ENABLED);
@@ -58,6 +60,15 @@ export function AiCompanionFollowUp({
     const trimmed = question.trim();
     if (trimmed.length < 2) return;
     controller.current?.abort();
+    // Checked on the device first, so help appears even offline and the words never leave it.
+    const concern = detectSafetyConcern(trimmed) !== null;
+    setUrgent(concern);
+    if (concern) {
+      setLoading(false);
+      setError(false);
+      setResult(null);
+      return;
+    }
     const next = new AbortController();
     controller.current = next;
     setLoading(true);
@@ -118,6 +129,7 @@ export function AiCompanionFollowUp({
         <p className="ai-companion-safety">
           <ShieldCheck size={14} /> {safetyNote}
         </p>
+        {urgent && <p className="ai-inline-error" role="alert">{getSafetyMessage(ageId)}</p>}
         {loading && <AiLoading label="Thinking carefully with you…" />}
         {error && (
           <p className="ai-inline-error" role="alert">

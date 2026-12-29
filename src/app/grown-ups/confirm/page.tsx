@@ -28,7 +28,8 @@ export default function ConfirmSignInPage() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ token }),
       });
-      window.history.replaceState(null, "", window.location.pathname);
+      // Keep the code after a temporary fault so the same link can be tried again.
+      if (response.ok || response.status === 400 || response.status === 410) window.history.replaceState(null, "", window.location.pathname);
       if (response.ok) {
         setState("done");
       } else {

@@ -3,6 +3,16 @@ import { MERGED_STORY_SLUGS } from "./src/content/stories/merged";
 
 const isProduction = process.env.NODE_ENV === "production";
 
+/** Anonymous usage counts may go to another host, which the browser must be told to allow. */
+const analyticsOrigin = (() => {
+  try {
+    const url = process.env.NEXT_PUBLIC_ANALYTICS_URL;
+    return url && /^https?:/u.test(url) ? ` ${new URL(url).origin}` : "";
+  } catch {
+    return "";
+  }
+})();
+
 const securityHeaders = [
   { key: "X-Content-Type-Options", value: "nosniff" },
   { key: "X-Frame-Options", value: "DENY" },
@@ -23,7 +33,7 @@ const securityHeaders = [
             "style-src 'self' 'unsafe-inline'",
             "img-src 'self' data: blob:",
             "font-src 'self'",
-            "connect-src 'self'",
+            `connect-src 'self'${analyticsOrigin}`,
             "media-src 'self' blob:",
             "worker-src 'self'",
             "manifest-src 'self'",

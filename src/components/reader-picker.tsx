@@ -3,6 +3,7 @@
 import { Plus, Trash2, Users } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useId, useMemo, useState } from "react";
+import { ParentGate } from "@/components/parent-gate";
 import { useProfile } from "@/components/profile-provider";
 import { AGE_BANDS } from "@/content/ages";
 import { AVATARS } from "@/content/avatars";
@@ -17,6 +18,8 @@ import {
 import { makeProfile } from "@/lib/profile-storage";
 import { cn } from "@/lib/utils";
 
+const FULL = "There is no room left on this device to save another change. Nothing was lost. Ask a grownup to free some space, then try again.";
+
 /** "Who's reading?" lets several children share one device, each with their own progress. */
 export function ReaderPicker() {
   const router = useRouter();
@@ -27,6 +30,7 @@ export function ReaderPicker() {
   const [ageId, setAgeId] = useState<AgeId>("9-12");
   const [avatar, setAvatar] = useState<string>(AVATARS[1]);
   const [error, setError] = useState("");
+  const [removing, setRemoving] = useState<{ id: string; who: string } | null>(null);
   const nameId = useId();
   const ageFieldId = useId();
 
@@ -41,12 +45,14 @@ export function ReaderPicker() {
 
   const choose = (id: string) => {
     if (switchToReader(id)) router.push("/home");
+    else setError(FULL);
   };
 
   const create = () => {
-    const next = { ...makeProfile(ageId, name, profile.tradition), avatar };
+    // The family's time limit follows the device, so a new reader is not a way around it.
+    const next = { ...makeProfile(ageId, name, profile.tradition), avatar, limits: profile.limits, usage: profile.usage };
     if (!addNewReader(next)) {
-      setError("This device already has the most readers it can hold.");
+      setError(FULL);
       return;
     }
     setError("");
@@ -57,10 +63,27 @@ export function ReaderPicker() {
   };
 
   const remove = (id: string, who: string) => {
-    if (!window.confirm(`Remove ${who} and all of their progress from this device?`)) return;
-    deleteReader(id);
-    setVersion((v) => v + 1);
+    if (window.confirm(`Remove ${who} and all of their progress from this device?`)) {
+      deleteReader(id);
+      setVersion((v) => v + 1);
+    }
+    setRemoving(null);
   };
+
+  if (removing) {
+    return (
+      <ParentGate>
+        <div className="who-page">
+          <h1>Remove {removing.who}?</h1>
+          <p className="who-lead">Their stories, streak, verses, notes and quiz progress will be erased from this device.</p>
+          <div className="who-actions">
+            <button type="button" className="button button-primary" onClick={() => remove(removing.id, removing.who)}>Remove {removing.who}</button>
+            <button type="button" className="button button-soft" onClick={() => setRemoving(null)}>Keep</button>
+          </div>
+        </div>
+      </ParentGate>
+    );
+  }
 
   return (
     <div className="who-page">
@@ -84,13 +107,15 @@ export function ReaderPicker() {
                 <small>{years(reader.profile.ageId)}</small>
                 <span className="sr-only">Switch to {who}</span>
               </button>
-              <button type="button" className="icon-button who-remove" aria-label={`Remove ${who}`} onClick={() => remove(reader.id, who)}>
+              <button type="button" className="icon-button who-remove" aria-label={`Remove ${who}`} onClick={() => setRemoving({ id: reader.id, who })}>
                 <Trash2 size={16} aria-hidden="true" />
               </button>
             </li>
           );
         })}
       </ul>
+
+      {error && <p role="alert">{error}</p>}
 
       <fieldset className="who-avatars">
         <legend>Your picture</legend>
@@ -131,7 +156,6 @@ export function ReaderPicker() {
               </button>
             ))}
           </div>
-          {error && <p role="alert">{error}</p>}
           <div className="who-actions">
             <button type="submit" className="button button-primary">Add reader</button>
             <button type="button" className="button button-soft" onClick={() => setAdding(false)}>Cancel</button>

@@ -11,7 +11,7 @@ import {
   type Variants,
 } from "motion/react";
 import { usePathname } from "next/navigation";
-import { useEffect, useSyncExternalStore, type ReactNode } from "react";
+import { Fragment, useEffect, useSyncExternalStore, type ReactNode } from "react";
 import { useProfile } from "@/components/profile-provider";
 import { feedback, unlockAudio } from "@/lib/sfx";
 import { enableDpadNavigation } from "@/lib/spatial-nav";
@@ -156,16 +156,19 @@ export function PageTransition({ children }: { children: ReactNode }) {
   const { reduce, disabled } = useMotionSettings();
 
   return (
-    <AnimatePresence mode="wait" initial={false}>
-      <motion.div
-        key={pathname}
-        initial={reduce || disabled ? false : { opacity: 0, y: 10 }}
-        animate={{ opacity: 1, y: 0 }}
-        exit={reduce || disabled ? undefined : { opacity: 0, y: -6 }}
-        transition={{ duration: reduce ? 0 : 0.32, ease: EASE }}
-      >
-        {children}
-      </motion.div>
+    // Entrance only: a leaving page would already hold the next route, mounting every screen twice.
+    // The presence wrapper only keeps the very first screen still, entrance animations included.
+    <AnimatePresence initial={false}>
+      <Fragment key="page">
+        <motion.div
+          key={pathname}
+          initial={reduce || disabled ? false : { opacity: 0, y: 10 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: reduce ? 0 : 0.32, ease: EASE }}
+        >
+          {children}
+        </motion.div>
+      </Fragment>
     </AnimatePresence>
   );
 }

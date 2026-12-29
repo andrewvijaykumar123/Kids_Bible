@@ -23,6 +23,7 @@ import {
 import {
   TRANSLATIONS,
   booksForTradition,
+  highestChapter,
   translationFor,
 } from "@/content/bible/translations";
 import { prefetchBibleChapter } from "@/lib/bible";
@@ -38,7 +39,7 @@ function bookmarkFor(value: string): { book: BibleBook; chapter: number } | null
   const [slug, chapterText] = value.split(":");
   const chapter = Number.parseInt(chapterText ?? "", 10);
   const book = slug ? getBibleBook(slug) : undefined;
-  if (!book || !Number.isFinite(chapter) || chapter < 1 || chapter > book.chapters) {
+  if (!book || !Number.isFinite(chapter) || chapter < 1 || chapter > highestChapter(book.slug)) {
     return null;
   }
   return { book, chapter };

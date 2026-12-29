@@ -224,9 +224,23 @@ function load(): ReaderData {
   }
 }
 
+let watching = false;
+
+/** Another tab may switch reader at any time, so this copy must never outlive what is stored. */
+function watchOtherTabs(): void {
+  if (watching || typeof window.addEventListener !== "function") return;
+  watching = true;
+  window.addEventListener("storage", (event) => {
+    if (event.key !== STORAGE_KEY && event.key !== null) return;
+    snapshot = null;
+    emit();
+  });
+}
+
 export function getReaderData(): ReaderData {
   if (typeof window === "undefined") return EMPTY;
   snapshot ??= load();
+  watchOtherTabs();
   return snapshot;
 }
 
@@ -245,6 +259,9 @@ export function updateReaderData(change: (data: ReaderData) => ReaderData): void
   emit();
 }
 
+/** Puts another reader's notes, highlights and settings in place. */
+export const replaceReaderData = (data: ReaderData): void => updateReaderData(() => data);
+
 /** Forgets notes, highlights, bookmarks and reading history on this device. */
 export function clearReaderData(): void {
   snapshot = emptyReaderData();
@@ -258,15 +275,8 @@ export function clearReaderData(): void {
 
 function subscribe(listener: () => void): () => void {
   listeners.add(listener);
-  const onStorage = (event: StorageEvent) => {
-    if (event.key !== STORAGE_KEY) return;
-    snapshot = null;
-    listener();
-  };
-  window.addEventListener("storage", onStorage);
   return () => {
     listeners.delete(listener);
-    window.removeEventListener("storage", onStorage);
   };
 }
 

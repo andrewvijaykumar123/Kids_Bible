@@ -6,17 +6,25 @@ import { usePwaInstall } from "@/components/pwa-install";
 
 const DISMISS_KEY = "kids-bible:install-dismissed";
 
+function dismissed(): boolean {
+  try {
+    return window.localStorage.getItem(DISMISS_KEY) === "true";
+  } catch {
+    return true;
+  }
+}
+
 export function InstallPrompt() {
   const { canInstall, installed, promptInstall } = usePwaInstall();
   const [visible, setVisible] = useState(false);
 
   useEffect(() => {
-    if (installed || !canInstall || window.localStorage.getItem(DISMISS_KEY) === "true") {
+    if (installed || !canInstall || dismissed()) {
       return;
     }
 
     const timer = window.setTimeout(() => {
-      if (window.localStorage.getItem(DISMISS_KEY) !== "true") setVisible(true);
+      if (!dismissed()) setVisible(true);
     }, 12000);
 
     return () => window.clearTimeout(timer);
@@ -26,7 +34,11 @@ export function InstallPrompt() {
 
   const dismiss = () => {
     setVisible(false);
-    window.localStorage.setItem(DISMISS_KEY, "true");
+    try {
+      window.localStorage.setItem(DISMISS_KEY, "true");
+    } catch {
+      // Storage is blocked; it is hidden for this visit.
+    }
   };
 
   return (

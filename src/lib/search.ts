@@ -1,4 +1,5 @@
-import { BIBLE_BOOKS, searchBibleBooks } from "@/content/bible/books";
+import { getBibleBook } from "@/content/bible/books";
+import { bookChapterNumbers, booksForTradition, type TraditionId } from "@/content/bible/translations";
 import { LIBRARY_CATALOG } from "@/content/stories/catalog";
 import { chapterHref } from "@/lib/bible";
 
@@ -33,20 +34,29 @@ const PAGES: readonly SearchHit[] = [
 const REFERENCE = /^(.+?)\s+(\d{1,3})(?::(\d{1,3}))?$/u;
 
 /** One box for "John 3:16", book names, story titles and pages. */
-export function searchAll(query: string, limit = 8): SearchHit[] {
+export function searchAll(query: string, limit = 8, tradition: TraditionId = "protestant"): SearchHit[] {
   const q = query.trim();
   if (!q) return [];
   const lower = q.toLowerCase();
   const hits: SearchHit[] = [];
 
+  // Exactly the books and chapters this family's Bible has.
+  const shelf = booksForTradition(tradition, "standard").flatMap((item) => {
+    const book = getBibleBook(item.slug);
+    return book ? [{ ...book, numbers: bookChapterNumbers(item) }] : [];
+  });
+  const named = (name: string, test: "startsWith" | "includes") =>
+    shelf.filter((item) => item.name.toLowerCase()[test](name) || item.shortName.toLowerCase()[test](name));
+
   const ref = REFERENCE.exec(q);
   if (ref) {
     const name = ref[1].toLowerCase();
     const book =
-      BIBLE_BOOKS.find((item) => item.name.toLowerCase() === name || item.shortName.toLowerCase() === name) ??
-      searchBibleBooks(name)[0];
+      shelf.find((item) => item.name.toLowerCase() === name || item.shortName.toLowerCase() === name) ??
+      named(name, "startsWith")[0] ??
+      named(name, "includes")[0];
     const chapter = Number(ref[2]);
-    if (book && chapter >= 1 && chapter <= book.chapters) {
+    if (book && book.numbers.includes(chapter)) {
       hits.push({
         id: `r-${book.slug}-${chapter}`,
         label: `${book.name} ${chapter}${ref[3] ? `:${ref[3]}` : ""}`,
@@ -58,7 +68,7 @@ export function searchAll(query: string, limit = 8): SearchHit[] {
 
   for (const page of PAGES) if (page.label.toLowerCase().includes(lower)) hits.push(page);
 
-  for (const book of searchBibleBooks(q).slice(0, 4)) {
+  for (const book of named(lower, "includes").slice(0, 4)) {
     hits.push({ id: `b-${book.slug}`, label: book.name, hint: "Bible book", href: `/bible/${book.slug}` });
   }
 

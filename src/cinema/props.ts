@@ -61,9 +61,18 @@ export function flame(size: number, light = 16): { group: Group; tick: (time: nu
   const next = random(Math.round(size * 991));
   for (let i = 0; i < 13; i += 1) {
     const inner = i > 7;
-    const geometry = new ConeGeometry((inner ? 0.09 : 0.15) * size, (inner ? 0.5 : 0.85) * size, 10, 6, true);
+    const geometry = new ConeGeometry((inner ? 0.09 : 0.15) * size, (inner ? 0.5 : 0.85) * size, 12, 9, true);
     geometry.translate(0, (inner ? 0.25 : 0.42) * size, 0);
-    const mesh = new Mesh(geometry, new MeshBasicMaterial({ color: inner ? "#ffe39a" : i % 2 ? "#ff7a1f" : "#ff9d33", transparent: true, opacity: inner ? 0.85 : 0.5, blending: AdditiveBlending, depthWrite: false, side: DoubleSide }));
+    // Round at the foot and curling at the tip, like a brushed flame.
+    const shape = geometry.attributes.position as BufferAttribute;
+    const tall = (inner ? 0.5 : 0.85) * size;
+    const curl = (next() - 0.5) * 0.5 * size;
+    for (let j = 0; j < shape.count; j += 1) {
+      const t = Math.min(1, Math.max(0, shape.getY(j) / tall));
+      const round = t > 0.98 ? 0 : Math.sin(Math.PI * (0.18 + 0.82 * t) ** 0.8) / (1 - t);
+      shape.setXYZ(j, shape.getX(j) * round + Math.sin(t * 2.6) * t * curl, shape.getY(j), shape.getZ(j) * round);
+    }
+    const mesh = new Mesh(geometry, new MeshBasicMaterial({ color: inner ? "#fff0a0" : i % 2 ? "#ff6a2a" : "#ffa63c", transparent: true, opacity: inner ? 0.95 : 0.82, depthWrite: false, side: DoubleSide }));
     const a = next() * 6.283;
     const r = next() * 0.2 * size;
     mesh.position.set(Math.cos(a) * r, 0, Math.sin(a) * r);
@@ -71,7 +80,7 @@ export function flame(size: number, light = 16): { group: Group; tick: (time: nu
     group.add(mesh);
     tongues.push(mesh);
   }
-  const glow = halo("#ff9440", size * 3.4, 0.42);
+  const glow = halo("#ff9440", size * 3.4, 0.24);
   glow.position.y = size * 0.45;
   group.add(glow);
   const lamp = new PointLight("#ff9b4a", light, 14 * Math.max(0.6, size), 1.7);
@@ -412,9 +421,11 @@ diffuseColor = vec4(c, smoothstep(0., .25, q) * smoothstep(1., .75, q) * .34 * s
     case "fire": {
       if (context.bush) {
         const shrub = makeTree("olive", seed, Math.round(context.leaves * 0.7));
-        shrub.position.y = -0.75;
+        // Small enough for the flames to stand clear of the leaves, which they never burn.
+        shrub.scale.setScalar(0.62);
+        shrub.position.y = -0.4;
         group.add(shrub);
-        const fires = [[0, 0.7, 0, 1.5], [0.6, 1.1, 0.2, 1.1], [-0.6, 1.15, 0.1, 1.15], [0.1, 1.7, -0.1, 1]].map(([x, y, z, s], i) => {
+        const fires = [[0, 0.5, 1.3, 1.1], [0.85, 0.65, 1.05, 0.9], [-0.85, 0.7, 1.05, 0.95], [0.15, 1.4, 0.5, 1.5], [-0.65, 1.25, 0.6, 1.2], [0.85, 1.2, 0.4, 1.15]].map(([x, y, z, s], i) => {
           const f = flame(s, i ? 5 : 22);
           f.group.position.set(x, y, z);
           group.add(f.group);

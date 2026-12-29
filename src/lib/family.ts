@@ -1,6 +1,7 @@
 import type { Profile } from "@/content/types";
 import type { QuizProgress } from "@/content/quiz/types";
 import { loadQuizProgress, parseQuizProgress, saveQuizProgress } from "@/lib/quiz";
+import { emptyReaderData, getReaderData, parseReaderData, replaceReaderData, type ReaderData } from "@/lib/reader-store";
 import { FAMILY_KEY, parseProfile, readProfile, writeProfile } from "@/lib/profile-storage";
 
 /**
@@ -13,6 +14,8 @@ export interface Reader {
   id: string;
   profile: Profile;
   quiz: QuizProgress;
+  /** Bible notes, highlights, bookmarks and reading settings. */
+  bible: ReaderData;
 }
 
 export interface FamilyStore {
@@ -24,6 +27,7 @@ export interface FamilyStore {
 export interface ActiveReader {
   profile: Profile;
   quiz: QuizProgress;
+  bible: ReaderData;
 }
 
 export function emptyFamily(id: string): FamilyStore {
@@ -38,11 +42,11 @@ export function parseFamily(value: unknown, fallbackId: string): FamilyStore {
   const seen = new Set([activeId]);
   if (Array.isArray(raw.others)) {
     for (const item of raw.others.slice(0, MAX_READERS)) {
-      const r = item as { id?: unknown; profile?: unknown; quiz?: unknown };
+      const r = item as { id?: unknown; profile?: unknown; quiz?: unknown; bible?: unknown };
       const profile = parseProfile(r?.profile);
       if (typeof r?.id !== "string" || !/^[a-z0-9-]{4,40}$/u.test(r.id) || seen.has(r.id) || !profile) continue;
       seen.add(r.id);
-      others.push({ id: r.id, profile, quiz: parseQuizProgress(r.quiz) });
+      others.push({ id: r.id, profile, quiz: parseQuizProgress(r.quiz), bible: parseReaderData(r.bible) });
     }
   }
   return { activeId, others };
@@ -69,7 +73,7 @@ export function switchReader(
       activeId: target.id,
       others: [...family.others.filter((r) => r.id !== targetId), { id: family.activeId, ...active }],
     },
-    active: { profile: target.profile, quiz: target.quiz },
+    active: { profile: target.profile, quiz: target.quiz, bible: target.bible },
   };
 }
 
@@ -82,7 +86,7 @@ export function addReader(
   if (!canAddReader(family) || newId === family.activeId || family.others.some((r) => r.id === newId)) return null;
   return {
     family: { activeId: newId, others: [...family.others, { id: family.activeId, ...active }] },
-    active: { profile, quiz: {} },
+    active: { profile, quiz: {}, bible: emptyReaderData() },
   };
 }
 
@@ -103,21 +107,24 @@ export function loadFamily(): FamilyStore {
   }
 }
 
-export function saveFamily(family: FamilyStore): void {
+/** Returns false when the device has no room, so nothing else may be overwritten. */
+export function saveFamily(family: FamilyStore): boolean {
   try {
     window.localStorage.setItem(FAMILY_KEY, JSON.stringify(family));
+    return true;
   } catch {
-    // Storage can be blocked; readers then last only for this visit.
+    return false;
   }
 }
 
 export function currentActive(): ActiveReader | null {
   const profile = readProfile();
-  return profile ? { profile, quiz: loadQuizProgress() } : null;
+  return profile ? { profile, quiz: loadQuizProgress(), bible: getReaderData() } : null;
 }
 
 function applyActive(active: ActiveReader): void {
   saveQuizProgress(active.quiz);
+  replaceReaderData(active.bible);
   writeProfile(active.profile);
 }
 
@@ -126,7 +133,8 @@ export function switchToReader(targetId: string): boolean {
   if (!active) return false;
   const result = switchReader(loadFamily(), active, targetId);
   if (!result) return false;
-  saveFamily(result.family);
+  // The reader being parked must be safely stored before their place is taken.
+  if (!saveFamily(result.family)) return false;
   applyActive(result.active);
   return true;
 }
@@ -136,7 +144,8 @@ export function addNewReader(profile: Profile): boolean {
   if (!active) return false;
   const result = addReader(loadFamily(), active, profile, newReaderId());
   if (!result) return false;
-  saveFamily(result.family);
+  // The reader being parked must be safely stored before their place is taken.
+  if (!saveFamily(result.family)) return false;
   applyActive(result.active);
   return true;
 }

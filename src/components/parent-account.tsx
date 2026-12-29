@@ -6,6 +6,29 @@ import { useProfile } from "@/components/profile-provider";
 import { accountApi } from "@/lib/account-api";
 import { mergeRestored, parseProfile, profileForSync, readProfile, writeProfile } from "@/lib/profile-storage";
 
+const SYNCED_KEY = "kb:synced";
+
+/** Marks which reader, account and version were last saved together; anything else must be confirmed. */
+const syncMark = (email: string, reader: string, version: number) => JSON.stringify([email, reader, version]);
+
+function lastSynced(): string | null {
+  try {
+    return window.localStorage.getItem(SYNCED_KEY);
+  } catch {
+    return null;
+  }
+}
+
+function rememberSync(mark: string): void {
+  try {
+    window.localStorage.setItem(SYNCED_KEY, mark);
+  } catch {
+    // Without storage the grownup is simply asked again next time.
+  }
+}
+
+const nameOf = (nickname: string | undefined) => nickname || "a reader with no nickname";
+
 type Status = "loading" | "signed-out" | "signed-in";
 
 export function ParentAccount() {
@@ -53,7 +76,10 @@ export function ParentAccount() {
       if (!profile) return "Create a profile first.";
       const current = await accountApi.pull();
       if (!current.ok) return current.error;
+      const stored = parseProfile(current.data.data);
+      if (stored && lastSynced() !== syncMark(signedInAs, profile.onboardedAt, current.data.version) && !window.confirm(`Your account already holds progress for ${nameOf(stored.nickname)}, saved from another device or reader. Replace it with ${nameOf(profile.nickname)}?`)) return "";
       const saved = await accountApi.push(current.data.version, profileForSync(profile));
+      if (saved.ok) rememberSync(syncMark(signedInAs, profile.onboardedAt, saved.data.version));
       return saved.ok ? "Saved to your account." : saved.error;
     });
 
@@ -63,7 +89,10 @@ export function ParentAccount() {
       if (!current.ok) return current.error;
       const restored = parseProfile(current.data.data);
       if (!restored) return "Nothing has been saved to this account yet.";
-      writeProfile(mergeRestored(restored, readProfile()));
+      const local = readProfile();
+      if (local && !window.confirm(`Replace the progress of ${nameOf(local.nickname)} on this device with the saved progress of ${nameOf(restored.nickname)}?`)) return "";
+      writeProfile(mergeRestored(restored, local));
+      rememberSync(syncMark(signedInAs, restored.onboardedAt, current.data.version));
       return "Restored from your account.";
     });
 

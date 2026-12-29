@@ -31,3 +31,9 @@ export function addUsage(usage: Record<string, number>, day: string, minutes: nu
   for (const key of keys.slice(0, Math.max(0, keys.length - MAX_USAGE_DAYS))) delete next[key];
   return next;
 }
+
+/** Sent when it is time to rest, so a film that is playing closes itself. */
+export const REST_EVENT = "kids-bible:rest";
+
+/** True while the rest screen is up; nothing may open, play or take focus behind it. */
+export const resting = (): boolean => document.documentElement.dataset.rest === "on";

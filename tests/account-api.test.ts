@@ -24,6 +24,15 @@ describe("account API client", () => {
     expect(await accountApi.push(0, {})).toEqual({ ok: false, status: 409, error: "Another device saved first." });
   });
 
+  it("never repeats a save, and treats a repeated delete as done", async () => {
+    const lost = vi.fn().mockRejectedValue(new TypeError("reply lost"));
+    vi.stubGlobal("fetch", lost);
+    expect((await accountApi.push(1, {})).ok).toBe(false);
+    expect(lost).toHaveBeenCalledTimes(1);
+    vi.stubGlobal("fetch", vi.fn().mockRejectedValueOnce(new TypeError("reply lost")).mockResolvedValueOnce(new Response("{}", { status: 401 })));
+    expect((await accountApi.deleteAccount()).ok).toBe(true);
+  });
+
   it("degrades to a friendly message when the network fails", async () => {
     vi.stubGlobal("fetch", vi.fn().mockRejectedValue(new TypeError("offline")));
     const result = await accountApi.session();

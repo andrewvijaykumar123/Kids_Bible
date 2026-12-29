@@ -10,6 +10,7 @@ import {
   useState,
   type ReactNode,
 } from "react";
+import { useDialogFocus } from "@/lib/use-dialog-focus";
 
 interface BeforeInstallPromptEvent extends Event {
   prompt: () => Promise<void>;
@@ -80,7 +81,8 @@ export function PwaInstallProvider({ children }: { children: ReactNode }) {
   const [guidePlatform, setGuidePlatform] = useState<InstallPlatform>("desktop");
   const [guideOpen, setGuideOpen] = useState(false);
   const closeButtonRef = useRef<HTMLButtonElement>(null);
-  const previousFocusRef = useRef<HTMLElement | null>(null);
+  const guideRef = useRef<HTMLDivElement>(null);
+  useDialogFocus(guideRef, guideOpen);
 
   useEffect(() => {
     const standalone =
@@ -112,7 +114,6 @@ export function PwaInstallProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     if (!guideOpen) return;
 
-    previousFocusRef.current = document.activeElement as HTMLElement | null;
     closeButtonRef.current?.focus();
 
     const previousOverflow = document.body.style.overflow;
@@ -126,7 +127,6 @@ export function PwaInstallProvider({ children }: { children: ReactNode }) {
     return () => {
       document.removeEventListener("keydown", onKeyDown);
       document.body.style.overflow = previousOverflow;
-      previousFocusRef.current?.focus();
     };
   }, [guideOpen]);
 
@@ -169,6 +169,7 @@ export function PwaInstallProvider({ children }: { children: ReactNode }) {
         >
           <section
             className="pwa-install-card"
+            ref={guideRef}
             role="dialog"
             aria-modal="true"
             aria-labelledby="pwa-install-title"

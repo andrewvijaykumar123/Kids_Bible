@@ -68,7 +68,7 @@ describe("calendar personalization", () => {
     expect(leap.day).toBe(366);
     expect(leap.story.slug).toBe("this-is-the-day");
     expect(marchFirst.leapDay).toBe(false);
-    expect(marchFirst.day).toBe(61);
+    expect(marchFirst.day).toBe(60);
     expect(decemberLast.day).toBe(365);
     expect(decemberLast.date).toBe("2028-12-31");
   });

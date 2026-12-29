@@ -1,3 +1,4 @@
+import { emptyReaderData } from "@/lib/reader-store";
 import { describe, expect, it } from "vitest";
 import { makeProfile, parseProfile } from "@/lib/profile-storage";
 import {
@@ -12,7 +13,7 @@ import {
 } from "@/lib/family";
 import { LOCALES, messageKeys, missingKeys, translate } from "@/lib/i18n";
 
-const active = (name: string) => ({ profile: makeProfile("9-12", name), quiz: {} });
+const active = (name: string) => ({ profile: makeProfile("9-12", name), quiz: {}, bible: emptyReaderData() });
 
 describe("multiple readers", () => {
   it("parks the active reader and swaps another in without losing either", () => {
@@ -44,7 +45,7 @@ describe("multiple readers", () => {
   });
 
   it("sanitises stored family data", () => {
-    const good = { id: "r-good1", profile: makeProfile("3-5", "Kit"), quiz: {} };
+    const good = { id: "r-good1", profile: makeProfile("3-5", "Kit"), quiz: {}, bible: emptyReaderData() };
     const parsed = parseFamily(
       { activeId: "r-main", others: [good, { id: "r-good1", profile: good.profile }, { id: "BAD", profile: good.profile }, { id: "r-nope", profile: { version: 9 } }] },
       "r-fallback",

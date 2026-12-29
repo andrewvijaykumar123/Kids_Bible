@@ -28,7 +28,12 @@ let cachedPrefs: Prefs = DEFAULT_PREFS;
 
 function guestSnapshot(): Prefs {
   if (typeof window === "undefined") return DEFAULT_PREFS;
-  const raw = window.localStorage.getItem(GUEST_KEY);
+  let raw: string | null = null;
+  try {
+    raw = window.localStorage.getItem(GUEST_KEY);
+  } catch {
+    // Storage is blocked; the family default stays in use.
+  }
   if (raw === cachedRaw) return cachedPrefs;
   cachedRaw = raw;
   try {
