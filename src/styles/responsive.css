@@ -143,7 +143,7 @@
   :root[data-tv="true"] { font-size: 20px; }
   :root[data-tv="true"][data-type-scale="large"] { font-size: 22px; }
   :root[data-tv="true"] .app-frame {
-    padding-left: calc(max(1.4rem, 5vw) + 205px);
+    padding-left: calc(max(1.4rem, 5vw) + var(--rail-w));
   }
   :root[data-tv="true"] .app-main {
     width: auto;
@@ -161,8 +161,8 @@
   }
   :root[data-tv="true"] .bible-text { max-width: 760px; }
   :root[data-tv="true"] .desktop-rail {
-    top: max(1.4rem, 5vw);
-    bottom: max(1.4rem, 5vw);
+    top: max(1.4rem, 5vh);
+    bottom: max(1.4rem, 5vh);
     left: max(1.4rem, 5vw);
   }
   :root[data-tv="true"] .button, :root[data-tv="true"] .rail-link, :root[data-tv="true"] .chapter-step, :root[data-tv="true"] .bible-chapter-select select, :root[data-tv="true"] .text-link, :root[data-tv="true"] .quiet-link, :root[data-tv="true"] .life-card-link, :root[data-tv="true"] .back-link {
@@ -180,7 +180,7 @@
   html[data-type-scale="large"] { font-size: 24px; }
 
   .app-frame {
-    padding-left: calc(max(1.4rem, 5vw) + 205px);
+    padding-left: calc(max(1.4rem, 5vw) + var(--rail-w));
   }
 
   .app-main {
@@ -205,8 +205,8 @@
   }
   .bible-text { max-width: 900px; }
   .desktop-rail {
-    top: max(1.4rem, 5vw);
-    bottom: max(1.4rem, 5vw);
+    top: max(1.4rem, 5vh);
+    bottom: max(1.4rem, 5vh);
     left: max(1.4rem, 5vw);
   }
   .today-story { min-height: 600px; }
@@ -231,8 +231,8 @@
 @media (min-width: 2400px) {
   html { font-size: 28px; }
   html[data-type-scale="large"] { font-size: 30px; }
-  .app-frame { padding-left: calc(2rem + 12rem); }
-  .desktop-rail { top: 2.5rem; bottom: 2.5rem; left: 2rem; width: 12rem; }
+  .app-frame { padding-left: calc(2rem + var(--rail-w)); }
+  .desktop-rail { top: 2.5rem; bottom: 2.5rem; left: 2rem; }
   .app-main { width: auto; max-width: 2400px; margin-inline: auto; padding: 3rem clamp(2rem, 3vw, 4rem) 3.5rem; }
   .today-page, .bible-page, .library-page, .scripture-page, .companion-page, .parent-page { width: min(100%, 2000px); max-width: 2000px; }
   .reader-page { width: min(100%, 1500px); max-width: 1500px; }
