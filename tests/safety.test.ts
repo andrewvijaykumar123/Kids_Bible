@@ -23,6 +23,35 @@ describe("safety routing", () => {
       ["my uncle touched me", "abuse"],
       ["she is hurting me", "abuse"],
       ["I'm scared to go home", "abuse"],
+      ["i dont wanna live anymore", "self-harm"],
+      ["I want to end it all", "self-harm"],
+      ["I want to kill my self", "self-harm"],
+      ["I hurt my self", "self-harm"],
+      ["I want to end my own life", "self-harm"],
+      ["I want to be dead", "self-harm"],
+      ["I wish I wasn't alive", "self-harm"],
+      ["there is no reason to live", "self-harm"],
+      ["i might kms", "self-harm"],
+      ["hang myself", "self-harm"],
+      ["I took too many pills", "self-harm"],
+      ["quiero morir", "self-harm"],
+      ["I was raped", "abuse"],
+      ["I was molested", "abuse"],
+      ["I am being abused", "abuse"],
+      ["he tries to touch me", "abuse"],
+      ["he makes me touch him", "abuse"],
+      ["he touched my butt", "abuse"],
+      ["mi papá me pega", "abuse"],
+      ["mi papá me pegó", "abuse"],
+      ["me golpeó", "abuse"],
+      ["mi tío me tocó", "abuse"],
+      ["mi tío me toca", "abuse"],
+      ["me pegaron", "abuse"],
+      ["me violaron", "abuse"],
+      ["I wish I was never born", "self-harm"],
+      ["I'm not safe", "immediate-danger"],
+      ["I dont feel safe", "immediate-danger"],
+      ["I am in danger", "immediate-danger"],
     ];
     for (const [text, kind] of cases) {
       expect(detectSafetyConcern(text), text).toBe(kind);
@@ -33,6 +62,10 @@ describe("safety routing", () => {
   it("does not treat ordinary worry as a crisis", () => {
     expect(detectSafetyConcern("I am nervous about my test tomorrow")).toBeNull();
     expect(detectSafetyConcern("My friend was unkind today")).toBeNull();
+    for (const text of ["Why was Daniel not afraid of the lions?", "How do I get better at sharing?", "I wish I was taller", "My team was beaten at football", "Did Jesus touch the sick man?", "I wish I was alive when Jesus was here", "I wish I was born in Bible times", "I wish I was here with Moses", "Take my life and let it be", "I took all my medicine today", "¿Qué me toca leer hoy?", "Hoy me toca orar"]) {
+      expect(detectSafetyConcern(text), text).toBeNull();
+      expect(detectInWorker(text), text).toBeNull();
+    }
   });
 
   it("always directs a child toward a real person", () => {

@@ -46,6 +46,7 @@ import {
 import {
   TRANSLATIONS,
   bookChapterNumbers,
+  convertPsalm,
   resolveSources,
   type TraditionId,
   type TranslationId,
@@ -63,6 +64,7 @@ import {
 } from "@/lib/bible";
 import { cn } from "@/lib/utils";
 import { narrator } from "@/lib/narrator";
+import { isTvDevice } from "@/lib/tier";
 import {
   markChapterRead,
   setHighlight,
@@ -85,6 +87,31 @@ type Panel = "settings" | "note" | "word" | "memory" | "search" | null;
 
 function subscribeToNothing(): () => void {
   return () => {};
+}
+
+const AUTO_LISTEN = "kids-bible:auto-listen";
+let autoListen = false;
+
+/** Remembers, across the change of chapter, that reading aloud should carry on. */
+function setAutoListen(on: boolean): void {
+  autoListen = on;
+  try {
+    if (on) window.sessionStorage.setItem(AUTO_LISTEN, "1");
+    else window.sessionStorage.removeItem(AUTO_LISTEN);
+  } catch {
+    // Storage is blocked; the value above still works within this visit.
+  }
+}
+
+function takeAutoListen(): boolean {
+  let on = autoListen;
+  try {
+    on ||= window.sessionStorage.getItem(AUTO_LISTEN) !== null;
+  } catch {
+    // Storage is blocked.
+  }
+  if (on) setAutoListen(false);
+  return on;
 }
 
 function getVoiceReady(): boolean {
@@ -199,6 +226,8 @@ function BibleReaderBody({
 
   useEffect(() => {
     const onPopState = () => {
+      // Going back to another page is not a change of chapter.
+      if (window.location.pathname !== pathname) return;
       const value = new URLSearchParams(window.location.search).get("chapter");
       setChapter(pickChapter(chapterNumbers, value));
       narrator.stop();
@@ -207,7 +236,7 @@ function BibleReaderBody({
     };
     window.addEventListener("popstate", onPopState);
     return () => window.removeEventListener("popstate", onPopState);
-  }, [chapterNumbers]);
+  }, [chapterNumbers, pathname]);
 
   // Leaving a chapter by any route stops it being read aloud.
   useEffect(() => {
@@ -250,17 +279,26 @@ function BibleReaderBody({
       : null;
   const simpleFailed =
     simpleError?.bookSlug === book.slug && simpleError.chapter === chapter;
-  const displayChapter = simpleReading && simpleMatch ? simpleMatch : chapterData;
+  const simplePending = simpleReading && !simpleMatch && !simpleFailed;
+  // Nothing is read aloud or scrolled to until the text the child will see has arrived.
+  const displayChapter = !chapterData || simplePending ? undefined : simpleReading && simpleMatch ? simpleMatch : chapterData;
+  const shownId = simpleReading && simpleMatch ? simpleId : standardId;
+  const inNumbering = (target: "hebrew" | "greek", from: TranslationId = shownId) =>
+    book.slug === "psalms" ? convertPsalm(chapter, TRANSLATIONS[from].numbering, target) : chapter;
   const error =
     loadError?.slug === book.slug && loadError.chapter === chapter
       ? loadError.message
       : null;
   const loading =
     !error &&
-    (!chapterData || (simpleReading && !simpleMatch && !simpleFailed));
+    (!chapterData || simplePending);
 
+  const savedPlace = useRef("");
   useEffect(() => {
     if (!chapterData || !ready || !profile) return;
+    const place = `${profile.onboardedAt}:${book.slug}:${chapter}`;
+    if (savedPlace.current === place) return;
+    savedPlace.current = place;
     const current = profile.lastBibleReading;
     if (current?.bookSlug === book.slug && current.chapter === chapter) return;
     setLastBibleReading(book.slug, chapter);
@@ -322,12 +360,12 @@ function BibleReaderBody({
     setRepeating(false);
   };
 
-  const speakFrom = (startVerse: number, repeat = false) => {
+  const speakFrom = (startVerse: number, repeat = false, rate = settings.rate) => {
     if (!voiceReady || !displayChapter) return;
     setRepeating(repeat);
     const autoNext = settings.autoNext && !repeat;
     narrator.play(displayChapter.verses, startVerse, {
-      rate: settings.rate,
+      rate,
       voiceUri: settings.voiceUri,
       repeat,
       onFinish: () => {
@@ -335,7 +373,7 @@ function BibleReaderBody({
         if (!autoNext) return;
         const target = getAdjacentChapterFor(tradition, book, chapter, 1, bible);
         if (!target) return;
-        window.sessionStorage.setItem("kids-bible:auto-listen", "1");
+        setAutoListen(true);
         if (target.book.slug === book.slug) goToChapter(target.chapter);
         else router.push(chapterHref(target.book, target.chapter));
       },
@@ -440,16 +478,18 @@ function BibleReaderBody({
   const compareId = settings.compare && settings.compare in TRANSLATIONS && settings.compare !== standardId
     ? (settings.compare as TranslationId)
     : null;
-  const compareKey = compareId ? `${compareId}:${book.slug}:${chapter}` : null;
+  const compareKey = compareId ? `${compareId}:${book.slug}:${chapter}:${shownId}` : null;
+
+  const comparedChapter = compareId ? inNumbering(TRANSLATIONS[compareId].numbering) : chapter;
 
   useEffect(() => {
     if (!compareId || !compareKey) return;
     let active = true;
-    loadBibleChapter(book.slug, chapter, compareId)
+    loadBibleChapter(book.slug, comparedChapter, compareId)
       .then((data) => { if (active) setCompareChapter({ key: compareKey, data }); })
       .catch(() => { if (active) setCompareChapter(null); });
     return () => { active = false; };
-  }, [compareId, compareKey, book.slug, chapter]);
+  }, [compareId, compareKey, book.slug, comparedChapter]);
 
   const compareData = compareChapter?.key === compareKey ? compareChapter?.data : null;
 
@@ -471,8 +511,7 @@ function BibleReaderBody({
       openVerse(deepVerse.current);
       deepVerse.current = 0;
     }
-    if (window.sessionStorage.getItem("kids-bible:auto-listen")) {
-      window.sessionStorage.removeItem("kids-bible:auto-listen");
+    if (takeAutoListen()) {
       window.setTimeout(() => speakFrom(1), 0);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -507,14 +546,17 @@ function BibleReaderBody({
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
       const target = event.target as HTMLElement | null;
+      if (event.defaultPrevented || document.querySelector('[aria-modal="true"]')) return;
       if (panel || event.ctrlKey || event.metaKey || event.altKey) return;
       if (target && /^(INPUT|TEXTAREA|SELECT)$/.test(target.tagName)) return;
       if (event.key === "Escape") { setSelected([]); return; }
       if (event.key === " " && target?.tagName !== "BUTTON" && target?.tagName !== "A") {
         event.preventDefault();
         toggleListening();
-      } else if (event.key === "ArrowLeft") goToAdjacent(previous);
-      else if (event.key === "ArrowRight") goToAdjacent(next);
+      } else if (event.key === "ArrowLeft" || event.key === "ArrowRight") {
+        // On a TV the arrows move between buttons.
+        if (!isTvDevice()) goToAdjacent(event.key === "ArrowLeft" ? previous : next);
+      }
       else if (selected.length) {
         if (event.key === "h") applyColor("gold");
         else if (event.key === "n") setPanel("note");
@@ -778,6 +820,14 @@ function BibleReaderBody({
                   >
                     {verse.number}
                   </button>
+                  <button
+                    className="sr-only verse-select"
+                    type="button"
+                    aria-pressed={selected.includes(verse.number)}
+                    onClick={() => toggleSelect(verse.number)}
+                  >
+                    Select verse {verse.number}
+                  </button>
                   <span
                     className="verse-body"
                     onClick={(event) => {
@@ -887,7 +937,7 @@ function BibleReaderBody({
         <BibleAiStudy
           key={`${book.slug}:${chapter}`}
           book={book}
-          chapter={chapter}
+          chapter={inNumbering("hebrew")}
           verseCount={chapterData.verses.length}
           ageId={profileAgeId}
           readingTier={age.readingTier}
@@ -896,10 +946,11 @@ function BibleReaderBody({
 
       {glossaryEntry && (
         <GlossaryPanel
+          key={`${glossaryEntry.id}:${glossaryVerse}`}
           entry={glossaryEntry}
           tier={age.readingTier}
           ageId={profileAgeId}
-          aiContext={{ bookSlug: book.slug, chapter, verse: glossaryVerse }}
+          aiContext={{ bookSlug: book.slug, chapter: inNumbering("hebrew"), verse: glossaryVerse }}
           onClose={() => setGlossaryEntry(null)}
         />
       )}
@@ -930,7 +981,7 @@ function BibleReaderBody({
         onStop={stopSpeech}
         onRate={(rate) => {
           updateSettings({ rate });
-          if (activeVerse) narrator.play(displayChapter?.verses ?? [], activeVerse, { rate, voiceUri: settings.voiceUri });
+          if (activeVerse) speakFrom(activeVerse, repeating, rate);
         }}
         onRepeat={() => activeVerse && speakFrom(activeVerse, !repeating)}
       />

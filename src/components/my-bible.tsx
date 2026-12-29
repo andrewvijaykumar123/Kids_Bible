@@ -4,6 +4,10 @@ import { Flame, Highlighter, Library, StickyNote, Bookmark as BookmarkIcon, Targ
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { getBibleBook } from "@/content/bible/books";
+import { useProfile } from "@/components/profile-provider";
+import { useReadingPrefs } from "@/components/reading-prefs";
+import { getAgeBand } from "@/content/ages";
+import { resolveSources } from "@/content/bible/translations";
 import { loadBibleChapter } from "@/lib/bible";
 import {
   chapterKey,
@@ -33,15 +37,20 @@ type Tab = "highlights" | "notes" | "bookmarks" | "plans";
 function Snippet({ id }: { id: string }) {
   const parsed = parseVerseKey(id);
   const [text, setText] = useState("");
+  const { profile } = useProfile();
+  const { tradition, bible } = useReadingPrefs();
+  // The verse is shown from the Bible this reader reads: psalm numbers differ between editions.
+  const sources = parsed ? resolveSources(tradition, parsed.slug, bible) : null;
+  const translation = getAgeBand(profile?.ageId ?? "9-12").readingTier === "older" ? sources?.standard : sources?.simple;
   useEffect(() => {
     if (!parsed) return;
     let active = true;
-    loadBibleChapter(parsed.slug, parsed.chapter)
+    loadBibleChapter(parsed.slug, parsed.chapter, translation)
       .then((chapter) => { if (active) setText(chapter.verses.find((v) => v.number === parsed.verse)?.text ?? ""); })
       .catch(() => {});
     return () => { active = false; };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [id]);
+  }, [id, translation]);
   const book = parsed ? getBibleBook(parsed.slug) : undefined;
   if (!parsed || !book) return null;
   return (

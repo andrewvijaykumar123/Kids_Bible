@@ -125,7 +125,9 @@ export function getScheduledStory(date = new Date(), ageId: AgeId = "9-12"): Sch
     };
   }
 
-  const day = Math.max(1, Math.min(ordinal, CORE_STORY_DAYS));
+  // After 29 February a leap year is one day ahead of the calendar the stories follow.
+  const leapYear = new Date(date.getFullYear(), 1, 29).getMonth() === 1;
+  const day = Math.max(1, Math.min(leapYear && date.getMonth() > 1 ? ordinal - 1 : ordinal, CORE_STORY_DAYS));
   const index = (day - 1 + AGE_STORY_OFFSETS[ageId]) % CORE_STORY_DAYS;
   return {
     entry: CORE_STORY_CATALOG[index] ?? CORE_STORY_CATALOG[0],

@@ -1,6 +1,6 @@
 import { AGE_IDS, isAgeId } from "@/content/ages";
 import { getBibleBook } from "@/content/bible/books";
-import { isTraditionId, isTranslationId, type TraditionId } from "@/content/bible/translations";
+import { highestChapter, isTraditionId, isTranslationId, type TraditionId } from "@/content/bible/translations";
 import type { AgeId, BibleReading, MemoryCard, MotionPreference, Profile, Streak, StoryReading, ThemePreference } from "@/content/types";
 import { AVATARS, isAvatar } from "@/content/avatars";
 import { EMPTY_STREAK } from "@/lib/gamify";
@@ -13,6 +13,9 @@ export const PROFILE_KEY = "kids-bible:profile:v1";
 export const STORAGE_EVENT = "kids-bible:profile-changed";
 export const FAMILY_KEY = "kids-bible:family:v1";
 export const LAST_REMINDER_KEY = "kb:reminder-last";
+
+/** Comfortably above the size of the story library, so finishing it never forgets the first stories. */
+export const STORY_LIMIT = 1000;
 
 /** Holds the profile for this visit when the browser blocks storage or it is full. */
 let unsaved: string | null = null;
@@ -109,7 +112,7 @@ function bibleBookmarks(value: unknown): string[] {
       if (!chapterText || !/^\d+$/u.test(chapterText)) return false;
       const chapter = Number.parseInt(chapterText, 10);
       const book = slug ? getBibleBook(slug) : undefined;
-      return Boolean(book && chapter >= 1 && chapter <= book.chapters);
+      return Boolean(book && chapter >= 1 && chapter <= highestChapter(book.slug));
     })
     .slice(0, 200);
 }
@@ -126,7 +129,7 @@ function bibleReading(value: unknown): BibleReading | null {
     return null;
   }
   const book = getBibleBook(candidate.bookSlug);
-  if (!book || candidate.chapter > book.chapters) return null;
+  if (!book || candidate.chapter > highestChapter(book.slug)) return null;
   return {
     bookSlug: candidate.bookSlug,
     chapter: Math.round(candidate.chapter),
@@ -168,8 +171,8 @@ export function parseProfile(value: unknown): Profile | null {
     nickname: typeof candidate.nickname === "string" ? candidate.nickname.slice(0, 24) : "",
     onboardedAt:
       typeof candidate.onboardedAt === "string" ? candidate.onboardedAt : new Date().toISOString(),
-    completedStories: stringArray(candidate.completedStories).slice(0, 400),
-    savedStories: stringArray(candidate.savedStories).slice(0, 400),
+    completedStories: stringArray(candidate.completedStories).slice(0, STORY_LIMIT),
+    savedStories: stringArray(candidate.savedStories).slice(0, STORY_LIMIT),
     completedScenarios: stringArray(candidate.completedScenarios).slice(0, 100),
     moments:
       typeof candidate.moments === "number" && Number.isFinite(candidate.moments)

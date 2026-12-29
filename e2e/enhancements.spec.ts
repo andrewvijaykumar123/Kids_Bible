@@ -17,6 +17,53 @@ test.describe("enhancements", () => {
     await expect(page.locator(".tx-plan")).toContainText("day 2");
   });
 
+  test("a Catholic reader can open Daniel 13 and its place is saved once", async ({ page }) => {
+    const errors: string[] = [];
+    page.on("pageerror", (error) => errors.push(error.message));
+    await seedProfile(page, { ageId: "13-15", tradition: "catholic" });
+    await page.addInitScript(() => {
+      const set = Storage.prototype.setItem;
+      Object.assign(window, { writes: 0 });
+      Storage.prototype.setItem = function (key, value) {
+        if (key === "kids-bible:profile:v1") (window as unknown as { writes: number }).writes += 1;
+        return set.call(this, key, value);
+      };
+    });
+    await page.goto("/bible/daniel?chapter=13");
+    await expect(page.locator("#verse-1")).toBeVisible();
+    await page.waitForTimeout(800);
+    expect(await page.evaluate(() => (window as unknown as { writes: number }).writes)).toBeLessThan(8);
+    expect(await page.evaluate(() => JSON.parse(localStorage.getItem("kids-bible:profile:v1")!).lastBibleReading.chapter)).toBe(13);
+    expect(errors).toEqual([]);
+  });
+
+  test("typing a note is not interrupted, and verses can be chosen from the keyboard", async ({ page }) => {
+    await seedProfile(page);
+    await page.goto("/bible/john?chapter=3");
+    const choose = page.getByRole("button", { name: "Select verse 16", exact: true });
+    await choose.focus();
+    await page.keyboard.press("Enter");
+    await expect(choose).toHaveAttribute("aria-pressed", "true");
+    await page.keyboard.press("n");
+    const note = page.getByRole("dialog").locator("textarea");
+    await note.click();
+    await note.pressSequentially("God loves me", { delay: 20 });
+    await expect(note).toHaveValue("God loves me");
+  });
+
+  test("the rest screen covers the page and holds the keyboard", async ({ page }) => {
+    const today = new Date();
+    const key = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, "0")}-${String(today.getDate()).padStart(2, "0")}`;
+    await seedProfile(page, { limits: { minutes: 15, quietFrom: null, quietTo: null }, usage: { [key]: 20 } } as never);
+    await page.goto("/stories");
+    const gate = page.getByRole("dialog", { name: /time to rest/i });
+    await expect(gate).toBeVisible();
+    for (let i = 0; i < 8; i += 1) {
+      await page.keyboard.press("Tab");
+      expect(await gate.evaluate((node) => node.contains(document.activeElement))).toBe(true);
+    }
+  });
+
   test("a film collection opens its next story and leads on to the one after", async ({ page }) => {
     await seedProfile(page, { completedStories: ["the-birth-of-moses"] });
     await page.goto("/stories");

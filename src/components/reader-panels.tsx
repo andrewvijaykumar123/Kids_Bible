@@ -1,13 +1,13 @@
 "use client";
 
 import { Download, Search, Upload, X } from "lucide-react";
-import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { useEffect, useEffectEvent, useMemo, useRef, useState, type ReactNode } from "react";
 import type { GlossaryEntry } from "@/content/bible/glossary";
 import { getGlossaryEntry } from "@/content/bible/glossary";
 import { loadBibleChapter } from "@/lib/bible";
 import { lookupEaston, type EastonEntry } from "@/lib/dictionary";
 import { celebrate } from "@/lib/celebrate";
-import { rankVoices } from "@/lib/narrator";
+import { narrator, rankVoices } from "@/lib/narrator";
 import {
   getReaderData,
   mergeReaderData,
@@ -23,29 +23,21 @@ import {
   type ReaderSettings,
 } from "@/lib/reader-store";
 import { TRANSLATIONS, type TranslationId } from "@/content/bible/translations";
+import { useDialogFocus } from "@/lib/use-dialog-focus";
 import { cn } from "@/lib/utils";
 
 function Sheet({ title, onClose, children }: { title: string; onClose: () => void; children: ReactNode }) {
   const ref = useRef<HTMLElement>(null);
+  const close = useEffectEvent(onClose);
+  useDialogFocus(ref);
   useEffect(() => {
-    const previous = document.activeElement as HTMLElement | null;
     ref.current?.focus();
     const onKey = (event: KeyboardEvent) => {
-      if (event.key === "Escape") onClose();
-      if (event.key !== "Tab" || !ref.current) return;
-      const items = ref.current.querySelectorAll<HTMLElement>("button,input,select,textarea,a[href]");
-      if (!items.length) return;
-      const first = items[0];
-      const last = items[items.length - 1];
-      if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last.focus(); }
-      else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first.focus(); }
+      if (event.key === "Escape") close();
     };
     window.addEventListener("keydown", onKey);
-    return () => {
-      window.removeEventListener("keydown", onKey);
-      previous?.focus?.();
-    };
-  }, [onClose]);
+    return () => window.removeEventListener("keydown", onKey);
+  }, []);
 
   return (
     <div className="reader-sheet-backdrop" onClick={onClose}>
@@ -98,6 +90,7 @@ export function SettingsPanel({ settings, onClose }: { settings: ReaderSettings;
   const preview = (uri: string | null) => {
     updateSettings({ voiceUri: uri });
     const synth = window.speechSynthesis;
+    narrator.stop();
     synth.cancel();
     const sample = new SpeechSynthesisUtterance("The Lord is my shepherd; I shall not want.");
     const voice = voices.find((v) => v.voiceURI === uri);
@@ -206,7 +199,7 @@ export function WordPanel({ initialWord, little, onClose }: { initialWord: strin
 
   const hear = () => {
     if (!("speechSynthesis" in window)) return;
-    window.speechSynthesis.cancel();
+    narrator.stop();
     window.speechSynthesis.speak(new SpeechSynthesisUtterance(word));
   };
 

@@ -264,7 +264,13 @@ class Narrator {
 
   resume() {
     if (this.state.status !== "paused") return;
-    if (this.recorded) void this.audio?.play().catch(() => this.stop());
+    const run = this.run;
+    if (this.recorded) {
+      void this.audio?.play().catch((error: unknown) => {
+        // Pausing or skipping before the clip has loaded is not a failure.
+        if (run === this.run && !(error instanceof DOMException && error.name === "AbortError")) this.stop();
+      });
+    }
     else window.speechSynthesis.resume();
     this.set({ status: "playing" });
   }

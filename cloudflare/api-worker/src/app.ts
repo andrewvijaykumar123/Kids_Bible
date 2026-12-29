@@ -100,15 +100,22 @@ function sessionCookie(value: string, config: AppConfig, maxAge: number): string
 
 async function allow(db: Db, bucket: string, limit: number, windowMs: number, now: Date): Promise<boolean> {
   const since = new Date(now.getTime() - windowMs).toISOString();
-  const result = await db.execute("SELECT COUNT(*) AS n FROM rate_event WHERE bucket = ? AND created_at > ?", [bucket, since]);
-  if (Number(result.rows[0]?.n ?? 0) >= limit) return false;
-  await db.execute("INSERT INTO rate_event (bucket, created_at) VALUES (?, ?)", [bucket, now.toISOString()]);
-  return true;
+  // Counting and recording in one statement, so requests arriving together cannot slip past the limit.
+  const result = await db.execute(
+    "INSERT INTO rate_event (bucket, created_at) SELECT ?, ? WHERE (SELECT COUNT(*) FROM rate_event WHERE bucket = ? AND created_at > ?) < ?",
+    [bucket, now.toISOString(), bucket, since, limit],
+  );
+  return result.rowsAffected === 1;
 }
 
-async function readBody(request: Request, maxBytes = 100_000): Promise<Record<string, unknown> | null> {
+const MAX_BODY = 100_000;
+
+async function readBody(request: Request, maxBytes = MAX_BODY): Promise<Record<string, unknown> | null> {
   const text = await request.text();
-  if (text.length > maxBytes) return null;
+  return text.length > maxBytes ? null : parseBody(text);
+}
+
+function parseBody(text: string): Record<string, unknown> | null {
   try {
     const value: unknown = JSON.parse(text);
     return value && typeof value === "object" && !Array.isArray(value) ? (value as Record<string, unknown>) : null;
@@ -189,7 +196,10 @@ export async function handle(request: Request, deps: Deps): Promise<Response> {
           [crypto.randomUUID(), String(guardian.id), await digest(config.pepper, token), CONSENT_VERSION, nowIso, new Date(now.getTime() + CHALLENGE_MINUTES * 60_000).toISOString()],
         );
         // The token travels in the URL fragment, so link scanners cannot consume it.
-        await deps.sendEmail(email, `${config.appOrigin}/grown-ups/confirm#token=${token}`).catch(() => {});
+        await deps.sendEmail(email, `${config.appOrigin}/grown-ups/confirm#token=${token}`).catch((error: unknown) => {
+          // Never log the address or the link.
+          console.error("sign-in email failed", error instanceof Error ? error.name : "unknown");
+        });
       }
       return json({ message: "If that email can be used, a sign-in link is on its way." }, 202);
     }
@@ -237,7 +247,9 @@ export async function handle(request: Request, deps: Deps): Promise<Response> {
     }
 
     if (path === "/v2/sync" && method === "PUT") {
-      const body = await readBody(request);
+      const text = await request.text();
+      if (text.length > MAX_BODY) return fail("Profile is too large to sync.", 413);
+      const body = parseBody(text);
       const expected = body?.expectedVersion;
       if (!Number.isInteger(expected) || (expected as number) < 0 || !body?.data || typeof body.data !== "object" || Array.isArray(body.data)) {
         return fail("A version and profile data are required.", 400);

@@ -16,7 +16,13 @@ import type { AgeId } from "@/content/types";
 import { EASE_OUT } from "@/lib/motion";
 import { cn } from "@/lib/utils";
 
+/** Starts again once the saved profile is known, so a returning reader sees their own details. */
 export function WelcomeFlow({ initialAge }: { initialAge?: string }) {
+  const { ready } = useProfile();
+  return <WelcomeForm key={ready ? "ready" : "loading"} initialAge={initialAge} />;
+}
+
+function WelcomeForm({ initialAge }: { initialAge?: string }) {
   const router = useRouter();
   const { profile, begin, mutate } = useProfile();
   const { reduce } = useMotionSettings();

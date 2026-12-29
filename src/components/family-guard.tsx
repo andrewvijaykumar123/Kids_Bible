@@ -4,12 +4,15 @@ import { Moon } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { useProfile } from "@/components/profile-provider";
 import { BrandMark } from "@/components/brand";
 import { dayKey } from "@/lib/gamify";
-import { addUsage, restReason } from "@/lib/limits";
+import { addUsage, REST_EVENT, restReason } from "@/lib/limits";
+import { narrator } from "@/lib/narrator";
 import { LAST_REMINDER_KEY } from "@/lib/profile-storage";
 import { reminderDue, reminderStamp } from "@/lib/reminders";
+import { useDialogFocus } from "@/lib/use-dialog-focus";
 
 const UNLOCK_KEY = "kb:rest-unlock";
 const UNLOCK_MS = 15 * 60_000;
@@ -37,6 +40,7 @@ export function RestGate() {
   const limited = Boolean(profile && (profile.limits.minutes > 0 || profile.limits.quietFrom));
   const tracking = Boolean(profile && profile.limits.minutes > 0);
   const button = useRef<HTMLButtonElement>(null);
+  const gate = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     if (!limited) return;
@@ -60,8 +64,17 @@ export function RestGate() {
       ? restReason(profile.limits, profile.usage[dayKey(new Date(now))] ?? 0, new Date(now))
       : null;
 
+  useDialogFocus(gate, Boolean(reason));
   useEffect(() => {
-    if (reason) button.current?.focus();
+    if (!reason) return;
+    const html = document.documentElement;
+    html.dataset.rest = "on";
+    window.dispatchEvent(new Event(REST_EVENT));
+    narrator.stop();
+    button.current?.focus();
+    return () => {
+      delete html.dataset.rest;
+    };
   }, [reason]);
 
   if (!reason) return null;
@@ -84,8 +97,9 @@ export function RestGate() {
     }
   };
 
-  return (
-    <div className="rest-gate" role="dialog" aria-modal="true" aria-labelledby="rest-title">
+  // Placed on the page itself, above films and panels.
+  return createPortal(
+    <div ref={gate} className="rest-gate" role="dialog" aria-modal="true" aria-labelledby="rest-title">
       <div className="rest-card">
         <BrandMark className="rest-mark" />
         <h2 id="rest-title">{reason === "quiet" ? "It’s quiet time" : "Time to rest"}</h2>
@@ -104,6 +118,7 @@ export function RestGate() {
             <div>
               <input
                 id="rest-answer"
+                autoFocus
                 className="text-input"
                 inputMode="numeric"
                 autoComplete="off"
@@ -121,7 +136,8 @@ export function RestGate() {
           </button>
         )}
       </div>
-    </div>
+    </div>,
+    document.body,
   );
 }
 

@@ -18,7 +18,7 @@ import {
   StickyNote,
   X,
 } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useEffect, useEffectEvent, useState } from "react";
 import { HIGHLIGHT_COLORS, type HighlightColor } from "@/lib/reader-store";
 import type { NarratorState } from "@/lib/narrator";
 import { cn } from "@/lib/utils";
@@ -35,6 +35,11 @@ export function SpokenVerse({ text, start, end }: { text: string; start: number;
 }
 
 const SLEEP_OPTIONS = [0, 10, 20, 30] as const;
+type Sleep = (typeof SLEEP_OPTIONS)[number];
+
+/** Kept outside the bar, so moving to another chapter or book does not start the time again. */
+let sleepTimer: { minutes: Sleep; until: number } = { minutes: 0, until: 0 };
+const sleepLeft = (): Sleep => (sleepTimer.until > Date.now() ? sleepTimer.minutes : 0);
 
 export function NarratorBar({
   state,
@@ -57,16 +62,21 @@ export function NarratorBar({
   onRepeat: () => void;
   label: string;
 }) {
-  const [sleep, setSleep] = useState<(typeof SLEEP_OPTIONS)[number]>(0);
+  const [sleep, setSleep] = useState<Sleep>(sleepLeft);
+  const chooseSleep = (minutes: Sleep) => {
+    sleepTimer = { minutes, until: Date.now() + minutes * 60_000 };
+    setSleep(minutes);
+  };
 
+  const rest = useEffectEvent(onStop);
   useEffect(() => {
-    if (!sleep || state.status === "idle") return;
+    if (!sleep) return;
     const timer = window.setTimeout(() => {
-      onStop();
+      rest();
       setSleep(0);
-    }, sleep * 60_000);
+    }, sleepTimer.until - Date.now());
     return () => window.clearTimeout(timer);
-  }, [sleep, state.status, onStop]);
+  }, [sleep]);
 
   if (state.status === "idle") return null;
   return (
@@ -102,7 +112,7 @@ export function NarratorBar({
         </button>
         <label className="narrator-sleep">
           <Moon size={15} aria-hidden />
-          <select value={sleep} onChange={(event) => setSleep(Number(event.target.value) as (typeof SLEEP_OPTIONS)[number])} aria-label="Sleep timer">
+          <select value={sleep} onChange={(event) => chooseSleep(Number(event.target.value) as Sleep)} aria-label="Sleep timer">
             {SLEEP_OPTIONS.map((value) => (
               <option key={value} value={value}>{value ? `${value} min` : "Off"}</option>
             ))}

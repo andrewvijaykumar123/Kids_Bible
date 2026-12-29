@@ -134,6 +134,14 @@ export function bookChapterNumbers(book: CanonBook): number[] {
   return book.chapterNumbers ?? Array.from({ length: book.chapters }, (_, index) => index + 1);
 }
 
+/** The largest chapter number any translation has for a book; Greek editions go beyond the Hebrew count. */
+export function highestChapter(slug: string): number {
+  return Math.max(
+    0,
+    ...Object.values(TRANSLATIONS).flatMap(({ books }) => books.filter((book) => book.slug === slug).flatMap(bookChapterNumbers)),
+  );
+}
+
 const FALLBACK_ORDER: TranslationId[] = ["kjv", "web-c", "dra", "web", "brenton", "bbe"];
 
 export interface ResolvedSources {
