@@ -1,6 +1,6 @@
 import {
   Color, DepthTexture, DirectionalLight, FogExp2, Group, HalfFloatType, type LineBasicMaterial, type LineSegments, type Mesh, type MeshStandardMaterial, type Material, NeutralToneMapping, type Object3D, PCFSoftShadowMap, PerspectiveCamera, PointLight, Scene,
-  type ShaderMaterial, Vector2, Vector3, WebGLRenderer, WebGLRenderTarget,
+  type ShaderMaterial, type SkinnedMesh, Vector2, Vector3, WebGLRenderer, WebGLRenderTarget,
 } from "three";
 import { EffectComposer } from "three/examples/jsm/postprocessing/EffectComposer.js";
 import { OutputPass } from "three/examples/jsm/postprocessing/OutputPass.js";
@@ -12,6 +12,7 @@ import { LensPass } from "@/cinema/lens";
 import {
   clock, groundHeight, LIGHTS, makeDust, makeEmbers, makeFlowers, makeGrass, makeGround, makeRain, makeRays, makeRocks, makeSky, makeSparkles, makeWater, sunDirection, type Weather,
 } from "@/cinema/nature";
+import { builder, castAnimals, loadActors, makeActor, makeHerd, restPictures } from "@/cinema/actors";
 import { paintAll, palette, setPalette } from "@/cinema/paint";
 import { makePerson, type Person } from "@/cinema/people";
 import { makePlace } from "@/cinema/places";
@@ -40,6 +41,7 @@ function release(root: Object3D): void {
   root.traverse((object) => {
     const mesh = object as Mesh;
     mesh.geometry?.dispose();
+    (mesh as Partial<SkinnedMesh>).skeleton?.dispose();
     const list = Array.isArray(mesh.material) ? mesh.material : mesh.material ? [mesh.material] : [];
     list.forEach((material: Material) => {
       // Each surface has its own copy of the relief texture.
@@ -259,6 +261,9 @@ export class CinemaEngine {
     const flood = /noah|flood|rainbow/u.test(key);
     const babel = key.includes("babel");
     const room = /last-supper|washes-the-feet|waiting-together|^pentecost|thomas-sees|the-passover|mary-and-martha|mary-anoints|the-sinful-woman|elishas-oil|dorcas|eutychus|the-early-community|prays-for-his-friends|the-lost-coin|the-yeast|the-birthright/u.test(key);
+    const meadow = key.startsWith("field-sheep");
+    const actors = await loadActors(spec.figs.map(([kind]) => kind), spec.props, room ? "prison" : spec.land);
+    if (!current()) return null;
     const light = LIGHTS[spec.sky];
     const night = spec.sky === "night";
     const wet = spec.sky === "storm" || spec.fx.includes("rain");
@@ -296,7 +301,7 @@ export class CinemaEngine {
       const wheat = spec.props.includes("wheat") && spec.land === "field";
       for (const extra of [makeGrass(land, seed, height, this.level.grass, wheat), wheat ? null : makeFlowers(land, seed, height, this.level.flowers), makeRocks(land, seed, height)]) if (extra) root.add(extra);
       if (!(await breathe())) return null;
-      const place = makePlace(spec.land, seed, height, { night: night || spec.sky === "dusk", leaves: this.level.leaves, rich: this.quality === "high", room });
+      const place = makePlace(spec.land, seed, height, { night: night || spec.sky === "dusk", leaves: this.level.leaves, rich: this.quality === "high", room, home: builder(actors, night || spec.sky === "dusk") });
       root.add(place.group);
       ticks.push(...place.ticks);
     }
@@ -325,7 +330,11 @@ export class CinemaEngine {
         props.push({ prop: { group: new Group(), size: 2, aim: 1.4 }, at: new Vector3() });
         continue;
       }
-      const prop = makeProp(id, seed + index * 101, { night, burning: spec.props.includes("fire"), leaves: this.level.leaves, flood, babel, bush: key.includes("burning-bush") });
+      let prop = actors && makeHerd(actors, id, seed + index);
+      if (!prop) {
+        prop = makeProp(id, seed + index * 101, { night, burning: spec.props.includes("fire"), leaves: this.level.leaves, flood, babel, bush: key.includes("burning-bush") });
+        if (actors) prop = castAnimals(actors, id, prop, seed + index);
+      }
       const at = new Vector3();
       if (["star", "rainbow", "cloud", "dove", "raven", "ladder"].includes(id)) at.set(id === "ladder" ? 3 : 0, 0, id === "ladder" ? -5 : 0);
       else if (id === "ark" && afloat) at.set(0, -0.75, 0);
@@ -354,13 +363,18 @@ export class CinemaEngine {
     if (afloat !== "ark")
       for (const [index, [kind, percent]] of spec.figs.entries()) {
         if (!(await breathe())) return null;
-        const person = makePerson(kind, seed + index * 37, this.level.head, spec.traits?.[index]);
+        const person = (actors && makeActor(actors, kind, seed + index * 37, spec.traits?.[index])) ?? makePerson(kind, seed + index * 37, this.level.head, spec.traits?.[index]);
         const x = afloat ? -1.6 + index * 1.25 : ((percent - 48) / 26) * 2.05;
         const z = afloat ? 0 : (index % 2 ? -0.85 : 0.15) - (kind === "angel" ? 0.8 : 0);
         const at = new Vector3(x, afloat ? 0.85 : height(x, z), z);
         person.group.position.copy(at);
         // Jesus is seen from behind or in profile, never as a detailed face.
         person.group.rotation.y = kind === "jesus" ? Math.PI * (x > 0 ? 1.16 : 0.84) : (x > 0.4 ? -0.6 : x < -0.4 ? 0.6 : 0.15) + ((seed >> index) % 5) * 0.05;
+        if (meadow) {
+          // Clear of the landing page panel and turned to the audience, beside the flock.
+          person.group.position.x += 0.85;
+          person.group.rotation.y -= 0.42;
+        }
         holder.add(person.group);
         people.push({ person, at });
       }
@@ -424,8 +438,8 @@ export class CinemaEngine {
         focus = person.at.clone().add(v(0, h * 0.9, 0));
       }
     } else if (move === "poster") {
-      at = v(-1.6 * big, 1.95 * big, 8.4 * wide * big);
-      look = v(0.35, 1.45 * big, -2.5);
+      at = v(-1.35 * big, 1.75 * big, (big > 1 ? 8.4 : 7.8) * wide * big);
+      look = v(0.35, (big > 1 ? 1.45 : 1.3) * big, -2.5);
     } else if (move === "low") {
       at = v(-2.8 + ease * 1.7, 0.55, 6.4 * wide * big);
       look = v(0.3, 1.75 * big, -2);
@@ -601,6 +615,7 @@ export class CinemaEngine {
     document.removeEventListener("visibilitychange", this.wake);
     this.observer.disconnect();
     if (this.stage) release(this.stage.root);
+    restPictures();
     this.score?.dispose();
     this.lens?.dispose();
     this.composer?.dispose();

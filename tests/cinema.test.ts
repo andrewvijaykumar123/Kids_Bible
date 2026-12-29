@@ -1,6 +1,8 @@
-import { describe, expect, it } from "vitest";
+import { readFileSync, statSync } from "node:fs";
+import { describe, expect, it, vi } from "vitest";
 import { CAST_SLUGS } from "@/components/scene/cast";
 import { sceneSpecFor } from "@/components/scene/spec";
+import { once } from "@/cinema/actors";
 import { backdropFor, litForTheme } from "@/cinema/backdrops";
 import { buildFilm, splitLines } from "@/cinema/film";
 import { ambienceFor, moodFor } from "@/cinema/score";
@@ -118,5 +120,43 @@ describe("sculpting", () => {
     expect([...edges.values()].every((count) => count === 2)).toBe(true);
     expect(volume).toBeGreaterThan(0.45);
     expect(volume).toBeLessThan(0.6);
+  });
+});
+
+describe("3D figures", () => {
+  const model = (name: string) => {
+    const file = readFileSync(`public/actors/${name}.glb`);
+    return JSON.parse(file.toString("utf8", 20, 20 + file.readUInt32LE(12))) as { animations?: { name: string }[]; materials: { name: string }[]; images?: unknown[] };
+  };
+
+  it("has a small model for everyone and everything the stories call for", () => {
+    const people = ["man", "woman", "child", "king", "angel", "shepherd", "warrior", "prophet", "jesus"];
+    for (const name of [...people, "sheep", "lion", "donkey", "camel", "bull", "horse", "house1", "house2", "house3"]) {
+      expect(statSync(`public/actors/${name}.glb`).size, name).toBeLessThan(1_100_000);
+      // The security policy blocks pictures packed inside a model.
+      expect(model(name).images, name).toBeUndefined();
+    }
+    for (const name of people) expect(model(name).animations?.map((clip) => clip.name), name).toEqual(["idle", "talk"]);
+  });
+
+  it("gives up on a stalled download, then uses it if it arrives late", async () => {
+    vi.useFakeTimers();
+    try {
+      let arrive: (value: string) => void = () => {};
+      const stalled = once("/slow", () => new Promise<string>((resolve) => { arrive = resolve; }));
+      const failed = expect(stalled).rejects.toThrow("too long");
+      await vi.advanceTimersByTimeAsync(9000);
+      await failed;
+      arrive("late");
+      await vi.advanceTimersByTimeAsync(0);
+      await expect(once("/slow", async () => "again")).resolves.toBe("late");
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it("can always leave the eyes and brows off Jesus", () => {
+    const parts = model("jesus").materials.map(({ name }) => name);
+    expect(parts).toEqual(expect.arrayContaining(["eyes", "brow", "skin"]));
   });
 });
